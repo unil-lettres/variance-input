@@ -469,9 +469,8 @@
         "unil.ops.lane": "reader-refactor"
       },
       "command": [
-        "sh",
-        "-c",
-        "while true; do php artisan schedule:run --no-interaction; sleep 60; done"
+        "bash",
+        "/var/www/html/scripts/run-scheduler.sh"
       ],
       "stop_signal": "SIGTERM",
       "env_file": [
