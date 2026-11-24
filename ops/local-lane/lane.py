@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Bounded local-only lifecycle for an independent Variance lane."""
-import argparse, json, os, subprocess, sys, time, urllib.request
+import argparse, json, os, subprocess, sys, time, urllib.request, urllib.error, http.client
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -63,12 +63,21 @@ def check():
   with urllib.request.urlopen(req,timeout=20) as r:
    body=r.read().decode();assert r.status==200 and text in body,(path,r.status,body[:150]);out.append({'path':path,'status':r.status,'contentAsserted':True})
  return {'lane':META['lane'],'checks':out}
+def wait_ready():
+ end=time.monotonic()+45
+ while True:
+  try:return check()
+  except urllib.error.HTTPError as exc:
+   if exc.code not in (502,503,504) or time.monotonic()>=end:raise
+  except (urllib.error.URLError,http.client.HTTPException,TimeoutError,ConnectionError):
+   if time.monotonic()>=end:raise
+  time.sleep(1)
 def main():
  p=argparse.ArgumentParser();p.add_argument('action',choices=['validate','init','up','check','stop','status']);a=p.parse_args()
  if a.action=='validate':validate();out={'valid':True,'lane':META['lane']}
  elif a.action=='init':out=seed()
  elif a.action=='up':
-  validate();assert (ROOT/'.lane/fixture-initialized.json').exists(),'Run init first';compose('up','-d','--pull','never');out={'started':META['lane']}
+  validate();assert (ROOT/'.lane/fixture-initialized.json').exists(),'Run init first';compose('up','-d','--pull','never');out={'started':META['lane'],'ready':wait_ready()}
  elif a.action=='check':out=check()
  elif a.action=='stop':validate();compose('stop','--timeout','20');out={'stopped':META['lane'],'dataPreserved':True}
  else:validate();print(compose('ps'));return
