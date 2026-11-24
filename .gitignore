@@ -79,3 +79,10 @@ laravel/storage/app/tmp/
 laravel/public/uploads/
 laravel/public/uploads_images/
 laravel/public/uploads/pdf/
+
+# Isolated local lane data and private configuration
+/.lane/
+/.worktrees/
+
+/variance/.env
+/variance/dev/php/settings.inc.php

@@ -1,0 +1,1061 @@
+{
+  "name": "variance-refactor-local",
+  "services": {
+    "mariadb": {
+      "image": "sha256:6762622f48b1e7804673436ec353f18ae453100c4a19b2cbedc1add4f4a389f2",
+      "platform": "linux/amd64",
+      "pull_policy": "never",
+      "restart": "no",
+      "networks": [
+        "lane"
+      ],
+      "labels": {
+        "unil.ops.operation": "326",
+        "unil.ops.lane": "reader-refactor"
+      },
+      "env_file": [
+        "./.lane/database.env"
+      ],
+      "volumes": [
+        {
+          "type": "volume",
+          "source": "database",
+          "target": "/var/lib/mysql"
+        }
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "healthcheck.sh",
+          "--connect",
+          "--innodb_initialized"
+        ],
+        "interval": "3s",
+        "timeout": "3s",
+        "retries": 40
+      },
+      "mem_limit": "768m"
+    },
+    "redis": {
+      "image": "sha256:22870bfaf0ac54368f0f3c2bcdb50adb5c540b287e11cda8433624501d5479d3",
+      "platform": "linux/amd64",
+      "pull_policy": "never",
+      "restart": "no",
+      "networks": [
+        "lane"
+      ],
+      "labels": {
+        "unil.ops.operation": "326",
+        "unil.ops.lane": "reader-refactor"
+      },
+      "command": [
+        "redis-server",
+        "--save",
+        "",
+        "--appendonly",
+        "no"
+      ],
+      "mem_limit": "128m"
+    },
+    "laravel": {
+      "image": "${LANE_LARAVEL_IMAGE:?Use the lane launcher}",
+      "platform": "linux/amd64",
+      "pull_policy": "never",
+      "restart": "no",
+      "networks": [
+        "lane"
+      ],
+      "labels": {
+        "unil.ops.operation": "326",
+        "unil.ops.lane": "reader-refactor"
+      },
+      "command": [
+        "php-fpm",
+        "-F"
+      ],
+      "env_file": [
+        "./.lane/laravel.env"
+      ],
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "./laravel/app",
+          "target": "/var/www/html/app",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./laravel/config",
+          "target": "/var/www/html/config",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./laravel/routes",
+          "target": "/var/www/html/routes",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./laravel/resources",
+          "target": "/var/www/html/resources",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./laravel/database",
+          "target": "/var/www/html/database",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./laravel/scripts",
+          "target": "/var/www/html/scripts",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./laravel/composer.json",
+          "target": "/var/www/html/composer.json",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./laravel/composer.lock",
+          "target": "/var/www/html/composer.lock",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./laravel/package.json",
+          "target": "/var/www/html/package.json",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./laravel/package-lock.json",
+          "target": "/var/www/html/package-lock.json",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/laravel.env",
+          "target": "/var/www/html/.env",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/storage",
+          "target": "/var/www/html/storage",
+          "read_only": false,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/variance_data",
+          "target": "/var/www/html/storage/app/private/variance_data",
+          "read_only": false,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/uploads",
+          "target": "/var/www/html/public/uploads",
+          "read_only": false,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/uploads_images",
+          "target": "/var/www/html/public/uploads_images",
+          "read_only": false,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/uploads",
+          "target": "/var/www/variance/uploads",
+          "read_only": false,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/uploads_images",
+          "target": "/var/www/variance/uploads_images",
+          "read_only": false,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/uploads/pdf",
+          "target": "/var/www/variance/uploads/pdf",
+          "read_only": false,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/bootstrap-cache",
+          "target": "/var/www/html/bootstrap/cache",
+          "read_only": false,
+          "bind": {
+            "create_host_path": false
+          }
+        }
+      ],
+      "depends_on": {
+        "mariadb": {
+          "condition": "service_healthy"
+        }
+      },
+      "mem_limit": "768m"
+    },
+    "laravel-queue": {
+      "image": "${LANE_LARAVEL_IMAGE:?Use the lane launcher}",
+      "platform": "linux/amd64",
+      "pull_policy": "never",
+      "restart": "no",
+      "networks": [
+        "lane"
+      ],
+      "labels": {
+        "unil.ops.operation": "326",
+        "unil.ops.lane": "reader-refactor"
+      },
+      "command": [
+        "bash",
+        "/var/www/html/scripts/run-queue-workers.sh"
+      ],
+      "stop_signal": "SIGTERM",
+      "env_file": [
+        "./.lane/laravel.env"
+      ],
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "./laravel/app",
+          "target": "/var/www/html/app",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./laravel/config",
+          "target": "/var/www/html/config",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./laravel/routes",
+          "target": "/var/www/html/routes",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./laravel/resources",
+          "target": "/var/www/html/resources",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./laravel/database",
+          "target": "/var/www/html/database",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./laravel/scripts",
+          "target": "/var/www/html/scripts",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./laravel/composer.json",
+          "target": "/var/www/html/composer.json",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./laravel/composer.lock",
+          "target": "/var/www/html/composer.lock",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./laravel/package.json",
+          "target": "/var/www/html/package.json",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./laravel/package-lock.json",
+          "target": "/var/www/html/package-lock.json",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/laravel.env",
+          "target": "/var/www/html/.env",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/storage",
+          "target": "/var/www/html/storage",
+          "read_only": false,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/variance_data",
+          "target": "/var/www/html/storage/app/private/variance_data",
+          "read_only": false,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/uploads",
+          "target": "/var/www/html/public/uploads",
+          "read_only": false,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/uploads_images",
+          "target": "/var/www/html/public/uploads_images",
+          "read_only": false,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/uploads",
+          "target": "/var/www/variance/uploads",
+          "read_only": false,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/uploads_images",
+          "target": "/var/www/variance/uploads_images",
+          "read_only": false,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/uploads/pdf",
+          "target": "/var/www/variance/uploads/pdf",
+          "read_only": false,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/bootstrap-cache",
+          "target": "/var/www/html/bootstrap/cache",
+          "read_only": false,
+          "bind": {
+            "create_host_path": false
+          }
+        }
+      ],
+      "depends_on": {
+        "mariadb": {
+          "condition": "service_healthy"
+        }
+      },
+      "mem_limit": "768m"
+    },
+    "laravel-scheduler": {
+      "image": "${LANE_LARAVEL_IMAGE:?Use the lane launcher}",
+      "platform": "linux/amd64",
+      "pull_policy": "never",
+      "restart": "no",
+      "networks": [
+        "lane"
+      ],
+      "labels": {
+        "unil.ops.operation": "326",
+        "unil.ops.lane": "reader-refactor"
+      },
+      "command": [
+        "sh",
+        "-c",
+        "while true; do php artisan schedule:run --no-interaction; sleep 60; done"
+      ],
+      "stop_signal": "SIGTERM",
+      "env_file": [
+        "./.lane/laravel.env"
+      ],
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "./laravel/app",
+          "target": "/var/www/html/app",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./laravel/config",
+          "target": "/var/www/html/config",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./laravel/routes",
+          "target": "/var/www/html/routes",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./laravel/resources",
+          "target": "/var/www/html/resources",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./laravel/database",
+          "target": "/var/www/html/database",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./laravel/scripts",
+          "target": "/var/www/html/scripts",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./laravel/composer.json",
+          "target": "/var/www/html/composer.json",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./laravel/composer.lock",
+          "target": "/var/www/html/composer.lock",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./laravel/package.json",
+          "target": "/var/www/html/package.json",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./laravel/package-lock.json",
+          "target": "/var/www/html/package-lock.json",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/laravel.env",
+          "target": "/var/www/html/.env",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/storage",
+          "target": "/var/www/html/storage",
+          "read_only": false,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/variance_data",
+          "target": "/var/www/html/storage/app/private/variance_data",
+          "read_only": false,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/uploads",
+          "target": "/var/www/html/public/uploads",
+          "read_only": false,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/uploads_images",
+          "target": "/var/www/html/public/uploads_images",
+          "read_only": false,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/uploads",
+          "target": "/var/www/variance/uploads",
+          "read_only": false,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/uploads_images",
+          "target": "/var/www/variance/uploads_images",
+          "read_only": false,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/uploads/pdf",
+          "target": "/var/www/variance/uploads/pdf",
+          "read_only": false,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/bootstrap-cache",
+          "target": "/var/www/html/bootstrap/cache",
+          "read_only": false,
+          "bind": {
+            "create_host_path": false
+          }
+        }
+      ],
+      "depends_on": {
+        "mariadb": {
+          "condition": "service_healthy"
+        }
+      },
+      "mem_limit": "768m"
+    },
+    "medite": {
+      "image": "${LANE_MEDITE_IMAGE:?Use the lane launcher}",
+      "platform": "linux/amd64",
+      "pull_policy": "never",
+      "restart": "no",
+      "networks": [
+        "lane"
+      ],
+      "labels": {
+        "unil.ops.operation": "326",
+        "unil.ops.lane": "reader-refactor"
+      },
+      "environment": {
+        "CELERY_BROKER_URL": "redis://redis:6379/0",
+        "CELERY_RESULT_BACKEND": "redis://redis:6379/0",
+        "CELERY_WORKER_CONCURRENCY": "1",
+        "CELERY_WORKER_MAX_TASKS_PER_CHILD": "1",
+        "FLASK_APP": "flask_app.py"
+      },
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "./.lane/variance_data",
+          "target": "/app/variance_data",
+          "read_only": false,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/uploads",
+          "target": "/app/uploads",
+          "read_only": false,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/storage/app/public",
+          "target": "/app/storage_public",
+          "read_only": false,
+          "bind": {
+            "create_host_path": false
+          }
+        }
+      ],
+      "depends_on": [
+        "redis"
+      ],
+      "mem_limit": "1g"
+    },
+    "variance-app": {
+      "image": "sha256:695ac4410ffc4ceef9c99a7b4238016224a672499a85ce3d0228e0481d9527ce",
+      "platform": "linux/amd64",
+      "pull_policy": "never",
+      "restart": "no",
+      "networks": [
+        "lane"
+      ],
+      "labels": {
+        "unil.ops.operation": "326",
+        "unil.ops.lane": "reader-refactor"
+      },
+      "entrypoint": [
+        "php-fpm",
+        "-F",
+        "-O"
+      ],
+      "env_file": [
+        "./.lane/reader.env"
+      ],
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "./variance",
+          "target": "/var/www",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/legacy-vendor",
+          "target": "/var/www/vendor",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./variance/php/settings.inc.example.php",
+          "target": "/var/www/php/settings.inc.php",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./variance/dev/php/settings.inc.example.php",
+          "target": "/var/www/dev/php/settings.inc.php",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/reader-dotenv",
+          "target": "/var/www/.env",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/uploads",
+          "target": "/var/www/uploads",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/uploads_images",
+          "target": "/var/www/uploads_images",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/uploads/pdf",
+          "target": "/var/www/uploads/pdf",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/uploads",
+          "target": "/app/uploads",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./variance/docker/config/variance.ini",
+          "target": "/usr/local/etc/php/conf.d/php.ini",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./variance/docker/config/zz-upload-progress.conf",
+          "target": "/usr/local/etc/php-fpm.d/zz-upload-progress.conf",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        }
+      ],
+      "depends_on": {
+        "mariadb": {
+          "condition": "service_healthy"
+        }
+      },
+      "mem_limit": "384m",
+      "working_dir": "/var/www"
+    },
+    "variance-web": {
+      "image": "sha256:8868acb3a21fb06f2c0b633972b5861d35563ac52dde29d029f45d09d7449387",
+      "platform": "linux/amd64",
+      "pull_policy": "never",
+      "restart": "no",
+      "networks": [
+        "lane"
+      ],
+      "labels": {
+        "unil.ops.operation": "326",
+        "unil.ops.lane": "reader-refactor"
+      },
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "./variance",
+          "target": "/var/www",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/legacy-vendor",
+          "target": "/var/www/vendor",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./variance/php/settings.inc.example.php",
+          "target": "/var/www/php/settings.inc.php",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./variance/dev/php/settings.inc.example.php",
+          "target": "/var/www/dev/php/settings.inc.php",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/reader-dotenv",
+          "target": "/var/www/.env",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/uploads",
+          "target": "/var/www/uploads",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/uploads_images",
+          "target": "/var/www/uploads_images",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/uploads/pdf",
+          "target": "/var/www/uploads/pdf",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./variance/docker/config/variance.conf",
+          "target": "/usr/local/apache2/conf/httpd.conf",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        }
+      ],
+      "depends_on": [
+        "variance-app"
+      ],
+      "mem_limit": "128m"
+    },
+    "variance-proxy": {
+      "image": "sha256:390af846ab2fd7c86b69c12fcb189054ead60b0fcf3881275ff1d721a005212f",
+      "platform": "linux/amd64",
+      "pull_policy": "never",
+      "restart": "no",
+      "networks": [
+        "lane"
+      ],
+      "labels": {
+        "unil.ops.operation": "326",
+        "unil.ops.lane": "reader-refactor"
+      },
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "./nginx/default.conf",
+          "target": "/etc/nginx/conf.d/default.conf",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./laravel/public",
+          "target": "/var/www/html/public",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/build",
+          "target": "/var/www/html/public/build",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        },
+        {
+          "type": "bind",
+          "source": "./.lane/storage/app/public",
+          "target": "/var/www/html/storage/app/public",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        }
+      ],
+      "depends_on": [
+        "laravel",
+        "variance-web",
+        "medite"
+      ],
+      "mem_limit": "128m"
+    },
+    "relay": {
+      "image": "sha256:390af846ab2fd7c86b69c12fcb189054ead60b0fcf3881275ff1d721a005212f",
+      "platform": "linux/amd64",
+      "pull_policy": "never",
+      "restart": "no",
+      "networks": [
+        "lane",
+        "ingress"
+      ],
+      "ports": [
+        {
+          "target": 80,
+          "published": "18182",
+          "host_ip": "127.0.0.1",
+          "protocol": "tcp"
+        }
+      ],
+      "labels": {
+        "unil.ops.operation": "326",
+        "unil.ops.lane": "reader-refactor"
+      },
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "./ops/local-lane/relay.conf",
+          "target": "/etc/nginx/conf.d/default.conf",
+          "read_only": true,
+          "bind": {
+            "create_host_path": false
+          }
+        }
+      ],
+      "depends_on": [
+        "variance-proxy"
+      ],
+      "mem_limit": "64m"
+    }
+  },
+  "networks": {
+    "lane": {
+      "internal": true,
+      "ipam": {
+        "config": [
+          {
+            "subnet": "10.253.126.16/28"
+          }
+        ]
+      }
+    },
+    "ingress": {
+      "ipam": {
+        "config": [
+          {
+            "subnet": "10.253.126.48/28"
+          }
+        ]
+      }
+    }
+  },
+  "volumes": {
+    "database": {}
+  }
+}
