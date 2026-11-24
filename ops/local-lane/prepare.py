@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Initialize private local files once; never import production configuration/data."""
-import base64,json,secrets,shutil,subprocess
+import base64,json,secrets,shutil,subprocess,tarfile,hashlib
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 meta=json.loads((ROOT/'ops/local-lane/lane.json').read_text())
@@ -8,8 +8,9 @@ assert meta['productionTarget'] is False and meta['dataKind']=='synthetic-only'
 assert ROOT.parent.name=='.worktrees'
 d=ROOT/'.lane'
 if d.exists():raise SystemExit('Private lane state already exists; preserve it. Use lane.py validate/init/up.')
-vendor=ROOT.parents[1]/'variance/vendor'
-assert (vendor/'autoload.php').is_file(),'Supply the reviewed legacy dependency tree in the canonical worktree first'
+vendor_archive=ROOT.parent/'_private/production-legacy-dependencies.tar'
+assert vendor_archive.is_file(),'Supply the reviewed private legacy dependency archive first'
+expected=json.loads((ROOT/'ops/local-lane/legacy-dependencies.json').read_text())
 for ref in set(meta['runtimeImages'].values()):
  p=subprocess.run(['docker','--context','desktop-linux','image','inspect',ref],capture_output=True)
  assert p.returncode==0,'Missing pinned local image; load the reviewed private artifact before preparation'
@@ -23,7 +24,11 @@ for name,values in [('laravel.env',app),('database.env',db),('reader.env',reader
  p=d/name;p.write_text(''.join(k+'='+v+'\n' for k,v in values.items()));p.chmod(0o600)
 (d/'images.env').write_text('LANE_LARAVEL_IMAGE='+meta['runtimeImages']['laravel']+'\nLANE_MEDITE_IMAGE='+meta['runtimeImages']['medite']+'\n')
 (d/'reader-dotenv').write_text('# Synthetic local connection settings supplied by the container environment.\n')
-shutil.copytree(vendor,d/'legacy-vendor')
+with tarfile.open(vendor_archive) as archive:
+ for member in archive.getmembers():
+  assert member.isfile() and not member.name.startswith('/') and '..' not in Path(member.name).parts
+ archive.extractall(d/'legacy-vendor')
+assert all(hashlib.sha256((d/'legacy-vendor'/r['path']).read_bytes()).hexdigest()==r['sha256'] for r in expected)
 for p in ['variance/uploads/pdf','variance/uploads_images','variance/vendor','laravel/public/build','laravel/storage/app/public']:(ROOT/p).mkdir(parents=True,exist_ok=True)
 for rel in ['php','dev/php']:
  p=ROOT/'variance'/rel/'settings.inc.php'

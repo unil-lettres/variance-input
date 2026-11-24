@@ -57,7 +57,7 @@ There is no synthetic editor login account. The initial acceptance covers the
 catalogue, login page and a small synthetic two-pane comparison.
 
 For a genuinely new empty local lane, after loading the reviewed image artifacts
-and providing the canonical legacy dependency tree:
+and providing the reviewed private legacy dependency archive:
 
 ```sh
 python3 ops/local-lane/prepare.py

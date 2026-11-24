@@ -1,0 +1,78 @@
+[
+  {
+    "path": "autoload.php",
+    "sha256": "8e45e8edbef170d834212425c5ac54bd50a001c4c788bc7fecb2792a81bd9256"
+  },
+  {
+    "path": "composer/ClassLoader.php",
+    "sha256": "d4b2313e562edf942838ec316d983c1a3459ca67da3e5658e861200b0b3693c2"
+  },
+  {
+    "path": "composer/InstalledVersions.php",
+    "sha256": "21f4ba19e7859cb3f85b8b1680c970ee25d972546c1606dcae0e7e5f43f626f0"
+  },
+  {
+    "path": "composer/autoload_classmap.php",
+    "sha256": "375085d0d6690301081436cd75755cb2c882f8a7f6fc385c8814a11734fc413a"
+  },
+  {
+    "path": "composer/autoload_namespaces.php",
+    "sha256": "fce7612474e19c0cd8ac51f7f7970cea775061d756847dcd534c9ec8a800947e"
+  },
+  {
+    "path": "composer/autoload_psr4.php",
+    "sha256": "fba9cc51f6d20bb405fd41d8496349a28151206e4e81f0cd4d7395adfab54e0a"
+  },
+  {
+    "path": "composer/autoload_real.php",
+    "sha256": "07ae3ffbf0e885ecf72db41089a4db3a5fd0d223faa31c7107b5a500bbba6ba9"
+  },
+  {
+    "path": "composer/autoload_static.php",
+    "sha256": "45b6b7e359cdda8a888fffd0d08e0b6fd310d3c698a9f2e7ff82346857bc368c"
+  },
+  {
+    "path": "composer/installed.json",
+    "sha256": "f93dc0cb69c9785ffdb88c96b51db2561cac6a9cfea1045f7bfe4eb32a188401"
+  },
+  {
+    "path": "composer/installed.php",
+    "sha256": "a057a33de135020169bc32d388cc6bd1954172c128f975b48e33957341906b61"
+  },
+  {
+    "path": "composer/platform_check.php",
+    "sha256": "09bf21fd3d36cece041141c0d9bf37fdb4a5a8344cb4d6859b0e89a4bf585de0"
+  },
+  {
+    "path": "neitanod/forceutf8/README.md",
+    "sha256": "82183bb128c9eabed6072b69a83943442344d828a7128d95da630a952546bd19"
+  },
+  {
+    "path": "neitanod/forceutf8/composer.json",
+    "sha256": "bf58c347da3db9f037442519179ff57f1d15d5546f3f827b18cbe51fd8d3f6d4"
+  },
+  {
+    "path": "neitanod/forceutf8/test/ForceUTF8Test.php",
+    "sha256": "f3869408f5db688b33542f16bd89a4fd47b31c652912eb9f145191079d87181f"
+  },
+  {
+    "path": "neitanod/forceutf8/test/Test.class.php",
+    "sha256": "a1356073104fcaed145a2dd828fecc3e130980fdd8de636a7918ca0ebfdb7b39"
+  },
+  {
+    "path": "neitanod/forceutf8/src/ForceUTF8/Encoding.php",
+    "sha256": "f8ebf3941fbd008e4f515e042348eb6046b7a42b61f00f94bc84703db3aa6536"
+  },
+  {
+    "path": "neitanod/forceutf8/test/data/russian.txt",
+    "sha256": "106a512fa34f57a0dc2dddb24709229e12e6ac230c0955a4be5189b6e33cc802"
+  },
+  {
+    "path": "neitanod/forceutf8/test/data/test1.txt",
+    "sha256": "0bb5509f785783b041ca269d92eb0ba1e8a1870241054d39e0642b4706401eb1"
+  },
+  {
+    "path": "neitanod/forceutf8/test/data/test1Latin.txt",
+    "sha256": "d04b00ec9ae7437fe39365fd066dfd878753ea8d941c284eac36a509ac4cfa11"
+  }
+]
