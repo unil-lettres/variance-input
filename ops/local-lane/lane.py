@@ -58,7 +58,11 @@ def seed():
  return {'initialized':True,'lane':META['lane'],'data':'synthetic-only'}
 def check():
  validate();out=[]
- for path,text in [('/', 'Reader fixture (1900)'),('/admin/login','password'),('/lane_fixture/reader_fixture/comparaison/v1-v2','Synthetic source')]:
+ paths=[('/admin/login','password'),('/lane_fixture/reader_fixture/comparaison/v1-v2','Synthetic source')]
+ if META['lane']=='reader-refactor':
+  paths=[('/', 'bibliothèque des réécritures'),('/catalogue','Reader fixture (1900)'),('/index.php','Reader fixture (1900)')]+paths
+ else:paths=[('/', 'Reader fixture (1900)')]+paths
+ for path,text in paths:
   req=urllib.request.Request(f"http://127.0.0.1:{META['port']}"+path)
   with urllib.request.urlopen(req,timeout=20) as r:
    body=r.read().decode();assert r.status==200 and text in body,(path,r.status,body[:150]);out.append({'path':path,'status':r.status,'contentAsserted':True})

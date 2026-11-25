@@ -1,0 +1,41 @@
+{
+  "source": "Variance designers delivery, November20 2026, supplied by operator November25",
+  "files": [
+    {
+      "file": "ISCitadel-Italic.woff2",
+      "sha256": "7b604d7446fa82fd51d97d8521aebe5dd9cd017dbb42fc3b44778ef94747e678"
+    },
+    {
+      "file": "ISCitadel-Regular.woff2",
+      "sha256": "f74fd72b938763d5d07d987d5338dbaab7bb3b3835471bd84eca53e0f8edc6a5"
+    },
+    {
+      "file": "Favicon.svg",
+      "sha256": "10d99d700f51e2b0934a1649433cdc0c4d9adf150c52a5c9e473f49a43d4fe5c"
+    },
+    {
+      "file": "Contact.svg",
+      "sha256": "53a615abec0492ca2ca53deb1f508c5b0431ea87c3bde5a422284ead61a274d5"
+    },
+    {
+      "file": "A_Propos.svg",
+      "sha256": "aa018e137f551ef987c599ea02e00d32b23c93a9ea055d246c810fdd8c4510c8"
+    },
+    {
+      "file": "Variance.svg",
+      "sha256": "8fe37536791a893510ebcb33ac70a02416c0aa18466d775d1009f027c183a2a5"
+    },
+    {
+      "file": "Catalogue.svg",
+      "sha256": "343418ba6a8b7f805e118342ab93d222d24cbd68508f9508418bb75612cab5f8"
+    },
+    {
+      "file": "Tutoriel.svg",
+      "sha256": "d6e888229b7f5a3a404db9f93e16f3d99aed098011be8fa51ae22e0afcf036da"
+    },
+    {
+      "file": "Admin.svg",
+      "sha256": "03e78ffcea8902b61834eba4f02fca6289e7913a9cb6a010de8a003443376a7a"
+    }
+  ]
+}

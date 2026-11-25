@@ -124,3 +124,77 @@ It did not import a production database, copy production credentials, validate
 all real corpora, repair offsite backup metadata, deploy to a VM or implement
 the new reader. Native deployment acceptance and migration acceptance remain
 separate from this local infrastructure qualification.
+
+## Public entry pages (November 25, 2026)
+
+Current local refactor routes:
+
+| Route | Implementation |
+| --- | --- |
+| `/` | New minimal Laravel landing page with supplied designer icons/fonts |
+| `/catalogue` | New Laravel catalogue: authors → works → comparisons |
+| `/index.php` | Preserved legacy catalogue |
+| `/catalogue-preview` | Laravel parity baseline with legacy presentation |
+| `/admin/` | Existing editorial application and authentication |
+
+The exact nginx root location maps to Laravel's internal `/public-entry` route,
+leaving Laravel's existing internal `/` editorial route intact. Public entry
+locations clear forwarded prefixes; the controller rejects admin-prefixed access
+and non-local/non-testing environments. The local launcher checks the new root,
+catalogue, legacy catalogue, login and synthetic reader. This is not a VM release
+recipe: do not deploy the local-only routing guards to production.
+
+The supplied November20 IS Citadel fonts, menu SVGs and favicon are self-hosted
+under `public/variance-design`; provenance hashes accompany the imported assets.
+The new entry pages use no external CSS, JavaScript or fonts. Existing work images,
+PDFs, information pages and comparison URLs still depend on legacy serving.
+No legacy service can be removed based on this entry-page milestone.
+
+Catalogue expansion uses native keyboard-accessible details/summary controls;
+icon hover/focus restores the selected category. Work descriptions and notices
+are retained in a side panel on wide screens and inline on narrow screens.
+The mobile layout is an implementation adaptation, not a separately accepted
+designer mobile specification. Reader transitions and the reader itself remain
+legacy. Reverting the root nginx addition restores the legacy homepage without
+restoring SQL/media or changing the maintenance lane.
+
+### Preserved parity baseline
+
+
+The refactor lane exposes `http://127.0.0.1:18182/catalogue-preview` through
+Laravel. `/index.php` remains the legacy catalogue for direct comparison. The exact nginx
+preview location passes its query string to PHP-FPM and clears any incoming
+forwarded prefix. The existing `/admin` rewrite/authentication is unchanged.
+The controller rejects non-local/non-testing environments and requests forwarded
+through `/admin`. The preview is excluded from editorial maintenance mode only;
+editorial routes retain their existing maintenance/authentication controls.
+
+`PublicCatalogue` performs catalogue queries and preserves author order, trailing
+title-year order with ID ties, 40-work pagination, comparison labels/order and the
+separate unpaginated allographic section. `PublicCatalogueStorage` reads the same
+published mirror as legacy PHP. All six XHTML components must exist. Explicit
+`dev` scope is additionally excluded even if stale files remain in that mirror;
+imported legacy comparisons with null scope remain visible when complete.
+Paths resolving outside the published root are rejected. Existing notices and
+stable comparison links are retained. Empty cover names use the existing fallback
+image directly, avoiding the legacy directory request that returned 403.
+
+The Blade templates preserve legacy content and presentation for comparison.
+CSS, JavaScript and image assets are still served by the legacy stack; Google
+Fonts, jQuery and Font Awesome still involve external browser requests. This is
+not a claim that the public page works with legacy containers or external assets
+removed. The editorial database, media paths and networks have not migrated.
+
+Qualification covers synthetic fixtures, desktop and 390-pixel phone navigation,
+and the catalogue/admin regression suites. Run the tests in an isolated test
+application with the locked development dependencies, a generated testing key,
+SQLite `:memory:` and disposable filesystem roots, never in a lane with retained
+editorial data. The base `Tests\TestCase` performs filesystem cleanup:
+
+```sh
+vendor/bin/phpunit --filter 'PublicCatalogueTest|AdminMaintenanceModeTest|SecurityRouteAccessTest|RoutesAndSchedulerConfigurationTest|LegacyCatalogRenderingTest'
+```
+
+Recovery is source-only: restore the preview additions to nginx/routes and reload
+only the refactor proxy after `nginx -t`. The legacy catalogue remains immediately available at `/index.php`. No database/media restore, image rebuild or maintenance-lane change is
+needed. The new preview has not been deployed to either VM.

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Calque_2" data-name="Calque 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 147.95 118.63">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #663030;
+      }
+    </style>
+  </defs>
+  <g id="Calque_1-2" data-name="Calque 1">
+    <g>
+      <polygon class="cls-1" points="1.38 118.63 60.55 118.63 61.82 115.87 2.65 115.87 1.38 118.63"/>
+      <polygon class="cls-1" points="61.82 34.26 2.65 34.26 1.38 37.02 60.55 37.02 61.82 34.26"/>
+      <polygon class="cls-1" points="2.76 47.49 0 46.22 0 105.39 2.76 106.66 2.76 47.49"/>
+      <polygon class="cls-1" points="61.82 105.4 64.58 106.66 64.58 47.49 61.82 46.22 61.82 105.4"/>
+      <polygon class="cls-1" points="84.74 118.63 143.92 118.63 145.19 115.87 86.01 115.87 84.74 118.63"/>
+      <polygon class="cls-1" points="145.19 34.26 86.01 34.26 84.74 37.02 143.92 37.02 145.19 34.26"/>
+      <polygon class="cls-1" points="86.13 47.49 83.36 46.22 83.36 105.39 86.13 106.66 86.13 47.49"/>
+      <polygon class="cls-1" points="145.19 46.22 145.19 105.39 147.95 106.66 147.95 47.49 145.19 46.22"/>
+      <path class="cls-1" d="M95.54,19.17l-3.15.93,7.05,6.7,2.27-9.45-3.05.9C94.34,7.67,85.79.93,75.6.17c-12.74-1.49-24.49,6.93-29.89,21.24l3.04,1.14c5.9-15.62,17.55-20.11,26.55-19.15C84.18,4.07,91.65,9.94,95.54,19.17Z"/>
+      <rect class="cls-1" x="10.42" y="43.02" width="21.18" height="2.12"/>
+      <rect class="cls-1" x="10.42" y="49.95" width="21.18" height="2.12"/>
+      <rect class="cls-1" x="10.42" y="56.87" width="21.18" height="2.12"/>
+      <rect class="cls-1" x="10.42" y="63.8" width="21.18" height="2.12"/>
+      <rect class="cls-1" x="117.89" y="86.45" width="21.18" height="2.12"/>
+      <rect class="cls-1" x="117.89" y="93.37" width="21.18" height="2.12"/>
+      <rect class="cls-1" x="117.89" y="100.3" width="21.18" height="2.12"/>
+      <rect class="cls-1" x="117.89" y="107.23" width="21.18" height="2.12"/>
+    </g>
+  </g>
+</svg>

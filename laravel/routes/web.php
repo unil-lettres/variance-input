@@ -20,6 +20,17 @@ use App\Http\Controllers\AccountController;
 use App\Models\Author;
 use App\Models\Work;
 
+// Local public-reader migration preview; existing admin routes retain their paths.
+Route::get('/public-entry', [\App\Http\Controllers\PublicCatalogueController::class, 'landing'])
+    ->withoutMiddleware([\App\Http\Middleware\AdminMaintenanceMode::class])
+    ->name('public.landing');
+Route::get('/catalogue', \App\Http\Controllers\PublicCatalogueController::class)
+    ->withoutMiddleware([\App\Http\Middleware\AdminMaintenanceMode::class])
+    ->name('public.catalogue');
+Route::get('/catalogue-preview', \App\Http\Controllers\PublicCatalogueController::class)
+    ->withoutMiddleware([\App\Http\Middleware\AdminMaintenanceMode::class])
+    ->name('public.catalogue.preview');
+
 Route::get('/health', [HealthController::class, 'index']);
 
 Route::get('/maintenance', function (\App\Services\AdminMaintenanceMode $maintenanceMode) {

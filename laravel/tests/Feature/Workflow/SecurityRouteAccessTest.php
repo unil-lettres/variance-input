@@ -16,6 +16,9 @@ class SecurityRouteAccessTest extends TestCase
     {
         $publicRoutes = [
             'GET health',
+            'GET public-entry',
+            'GET catalogue',
+            'GET catalogue-preview', // Local-only public page; its environment/prefix guards are tested separately.
             'GET login',
             'POST login',
             'GET maintenance',
