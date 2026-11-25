@@ -36,8 +36,8 @@ class PublicCatalogue
                 }
                 $work['comparisons'] = [];
                 foreach ($comparisons->get($work['w_id'], []) as $comparison) {
-                    // Explicit draft scope never becomes public, even with a stale mirror.
-                    if ($comparison->publication_scope === 'dev' || ! $this->storage->hasComparison($work['a_folder'], $work['w_folder'], $comparison->c_folder ?? '')) {
+                    // Draft/unknown scope never becomes public, even with a stale mirror.
+                    if (! PublicCatalogueStorage::allowsPublicScope($comparison->publication_scope) || ! $this->storage->hasComparison($work['a_folder'], $work['w_folder'], $comparison->c_folder ?? '')) {
                         continue;
                     }
                     $item = (array) $comparison;

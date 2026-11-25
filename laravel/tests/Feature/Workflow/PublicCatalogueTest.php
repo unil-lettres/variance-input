@@ -45,6 +45,7 @@ class PublicCatalogueTest extends TestCase
         $target = Version::factory()->for($work)->create(['name' => 'Target']);
         $comparison = Comparison::factory()->create(array_merge([
             'source_id' => $source->id, 'target_id' => $target->id,
+            'folder' => 'comparison-'.$source->id.'-'.$target->id,
             'number' => 1, 'prefix_label' => 'Auto', 'publication_scope' => 'prod',
         ], $attributes));
         if ($files) {

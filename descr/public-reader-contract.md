@@ -1,7 +1,7 @@
 # Public comparison reader contract
 
-Technical design under public-interface initiative #179; local entry-page
-preparation is recorded in operation #327. Operations owns task state and dates.
+Technical design under public-interface initiative #179; reader implementation is
+recorded in operation #328 and entry pages in #327. Operations owns task state and dates.
 This specifies a staged local replacement of the integrated legacy reader.
 
 ## Existing compatibility boundary
@@ -27,6 +27,13 @@ regenerate artifacts, or alter runtime networks/mounts. Its contract is the inpu
 tuple `(author folder, work folder, comparison folder)` and an explicit published
 root, returning a uniquely resolved published comparison or not-found.
 
+`PublicComparisonResolver::resolve()` implements this boundary. Its
+`ResolvedPublicComparison` result contains author/work/comparison and source/target
+metadata, the canonical legacy URL, an optional notice URL, and private checked
+component paths available to trusted internal consumers through `componentPath()`.
+The resolver performs one SELECT and no corpus reads, database writes, cache writes
+or queue dispatches. Internal filesystem paths must never enter public responses.
+
 A subsequent view preview uses an explicitly separate local route:
 `/reader-preview/{author}/{work}/comparaison/{comparison}`. This proposed namespace
 is not installed by this document. It must reuse local/testing and public-prefix
@@ -45,10 +52,12 @@ folders. Reject ambiguous duplicate identity tuples rather than choosing an
 arbitrary record. Labels and comparison order follow the catalogue contract.
 
 Published access requires the declared public scope and complete published files.
-Explicit `dev` scope is excluded, including a stale complete public mirror.
-Imported legacy null scope is accepted only with all six components present,
-matching the catalogue compatibility rule. Unexpected scope values must be
-reconciled with catalogue behavior before sharing the resolver. `/dev` public
+Catalogue and resolver share `PublicCatalogueStorage::allowsPublicScope()`:
+only exact `prod` or null is eligible. Null remains a compatibility allowance;
+it does not prove that a record was imported. Explicit `dev`, empty, unknown and
+case-variant scope values are excluded, including a stale complete public mirror.
+All six components must be readable. Inventory real publication scopes before any
+deployment; this local policy does not rewrite existing values. `/dev` public
 validation policy belongs to #106 and is not changed by this public-reader phase.
 
 The authenticated `VersionReaderService` is not a public comparison resolver: it
@@ -59,9 +68,16 @@ pure helpers only after checking their publication and mutation boundaries.
 ## Files and rendering
 
 Initially read the same configured published mirror as `PublicCatalogueStorage`.
-Validate each decoded path segment, resolve real paths within that root, and reject
-traversal, separators, NULs and escaping symlinks. Each component must be a readable
-regular file. Reading means bytes, never PHP `include`/`require` of corpus files.
+Require an absolute configured root; missing, relative, invalid or non-directory
+roots fail closed. Validate each decoded path segment, resolve real paths within
+that root, and reject traversal, separators, NULs and escaping symlinks. Identity
+segments use the existing rewrite alphabet and are never decoded twice. SQL
+candidate matching is followed by exact case-sensitive folder comparison; multiple
+candidates fail closed before scope or target checks could hide a conflict.
+Each component must be a readable regular file. The resolver establishes availability
+at resolution time, not an immutable snapshot: a future content loader must recheck
+and handle replacement/disappearance at read time, including publication consistency.
+Reading means bytes, never PHP `include`/`require` of corpus files.
 Failure during reading must not result in a partially rendered comparison.
 File size/encoding limits must be selected from representative published artifacts
 and tested; do not silently truncate scholarly text.
