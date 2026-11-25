@@ -37,10 +37,12 @@ Pass a freshly resolved result from the current request to
 `PublicComparisonContentLoader`; do not cache it across requests or bypass scope
 resolution with a caller-supplied DTO.
 
-A subsequent view preview uses an explicitly separate local route:
-`/reader-preview/{author}/{work}/comparaison/{comparison}`. This proposed namespace
-is not installed by this document. It must reuse local/testing and public-prefix
-guards, be unavailable through `/admin`, and retain all private-path protections.
+A text-only view preview now uses the explicitly separate local route
+`/reader-preview/{author}/{work}/comparaison/{comparison}`. Its controller requires
+local/testing, an empty forwarded prefix and an exact unencoded raw path. It is
+unavailable through `/admin` and preserves the resolver's private-path protections.
+Only GET/HEAD are supported. This route excludes session/cookie and request-forgery
+middleware; authenticated editorial routes retain their existing middleware.
 Canonical comparison URLs continue to use the legacy reader until their full
 journey is qualified. No public catch-all redirect or silent fallback from an
 invalid preview request to a private/editorial dataset is permitted.
@@ -127,7 +129,8 @@ namespaces and unqualified syntax/attributes/resources are rejected explicitly.
 An error anywhere rejects the whole comparison. Raw originals are never rewritten.
 Validated fragments are available only through `PublicComparisonContent`'s explicit
 accessor, with raw-byte hashes and sizes; they are not automatically rendered or
-included in its JSON representation. There is no new public content endpoint.
+included in its JSON representation. The local preview embeds only the validated
+source/target fragments; it does not expose individual component paths or a file API.
 
 Views must place fragments in neutral reader containers, outside application
 links/forms and in the appropriate text/list context. Keep DOM queries scoped to
@@ -137,6 +140,22 @@ with the actual preview before treating this policy as reader acceptance. Missin
 page-icon resources, facsimiles or text encoding cannot be hidden by silent repair.
 The observed invalid UTF-8 in the sampled Cousine Bette target remains unchanged
 and blocks that comparison's preview content; the existing reader is unaffected.
+
+The implemented view uses two neutral text containers and escapes all catalogue
+metadata. Complete content is rendered together, or neither pane is rendered.
+Missing/unpublished identities or incomplete file sets return 404; controlled
+content incompatibility returns a usable 422 page. A file disappearing/changing
+during loading returns 503 with Retry-After 5. The failure page offers catalogue
+and canonical reader links, without a raw reason, file path or partial text.
+Success and controlled content-error pages use no-store, no session cookies,
+nosniff, frame denial and a restrictive same-origin script/style/image/font CSP
+with network connections, objects, base URLs and forms disabled. Framework 404
+pages remain framework responses, not this reader view/header contract.
+
+The two original page-marker SVGs are served directly by nginx at their existing
+URLs, with identical bytes and tracked provenance. A local dotfile deny rule
+prevents hidden files reaching legacy/static fallbacks, except `.well-known`.
+This is a local refactor configuration change, not a deployed security fix.
 
 Facsimile metadata is optional for text availability. Resolve source/target folders
 from their version records, then comparison-specific manifest names using the
@@ -154,6 +173,16 @@ variation controls as working features. Preserve catalogue return navigation,
 labels/numbering, comparison switching, notices, marker alignment and chapter/tome
 navigation as separately verified contracts. New tutorial instructions follow the
 actual implemented reader; current instructions remain valid for the legacy reader.
+
+The current preview adopts the supplied brown reader colour, Citadel fonts and
+compact sidebar/two-pane layout. It provides pane jump links and scoped fragment
+correspondence: source/target IDs are indexed only inside the reader panes, with
+legacy `corresp` and comma-separated fragment links handled without constructing
+selectors from content. Resolved links highlight, scroll and focus their targets;
+missing targets are marked unavailable. This is not continuous scroll alignment
+or the complete variation/chapter/facsimile interface. Desktop panes scroll
+independently; narrow screens use normal document flow and stacked text below
+650px. Basic texts and catalogue/legacy links remain available without JavaScript.
 
 Acceptance includes keyboard, narrow-screen and no-JavaScript basic text access,
 representative large/long-label works, native reader/media navigation and bounded
@@ -187,6 +216,9 @@ environment rejection, encoded separators, missing identities and unchanged lega
 canonical URLs. Runtime browser checks must follow a real comparison link and
 inspect visible source/target content and representative navigation.
 
-Source-only preview rollback removes its routes/views and validates/reloads only
-the local proxy. It never restores a database or media. Storage/network migration
-has a separate recovery boundary and cannot reuse this source-only claim.
+Preview source rollback removes its routes/views and validates/reloads only the
+local proxy. The accompanying demo preparation changes six synthetic published
+XHTML files, with exact checked recovery bytes and a scoped restore command in
+[parallel development](parallel-development.md#local-reader-text-preview).
+No database or real media restore is involved. Storage/network migration has a
+separate recovery boundary and cannot reuse this limited preview recovery claim.

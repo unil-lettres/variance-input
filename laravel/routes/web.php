@@ -42,6 +42,18 @@ Route::get('/contact', [\App\Http\Controllers\PublicCatalogueController::class, 
     ->withoutMiddleware([\App\Http\Middleware\AdminMaintenanceMode::class])
     ->name('public.contact');
 
+Route::get('/reader-preview/{author}/{work}/comparaison/{comparison}', \App\Http\Controllers\PublicReaderController::class)
+    ->where(['author' => '[A-Za-z0-9_-]{1,255}', 'work' => '[A-Za-z0-9_-]{1,255}', 'comparison' => '[A-Za-z0-9_-]{1,255}'])
+    ->withoutMiddleware([
+        \App\Http\Middleware\AdminMaintenanceMode::class,
+        \Illuminate\Cookie\Middleware\EncryptCookies::class,
+        \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
+        \Illuminate\Session\Middleware\StartSession::class,
+        \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+        \Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class,
+        \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
+    ])->name('public.reader.preview');
+
 Route::get('/health', [HealthController::class, 'index']);
 
 Route::get('/maintenance', function (\App\Services\AdminMaintenanceMode $maintenanceMode) {

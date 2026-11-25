@@ -246,7 +246,54 @@ includes both information pages as well as catalogue, legacy and login checks.
 ### Reader boundary
 
 The [public comparison reader contract](public-reader-contract.md) specifies
-identity resolution, publication checks, the proposed isolated preview namespace,
-XHTML/media boundaries and later storage/network recovery. It is a technical
-specification, not an installed comparison route. Existing comparison URLs and
-reader requests still reach the integrated legacy service.
+identity resolution, publication checks, the isolated preview namespace,
+XHTML/media boundaries and later storage/network recovery. Existing canonical
+comparison URLs still reach the integrated legacy service; the separate local
+preview below now renders qualified source/target text through Laravel.
+
+### Local reader text preview
+
+On the refactor lane only, open
+`http://127.0.0.1:18182/reader-preview/lane_fixture/reader_fixture/comparaison/v1-v2`.
+The first two-pane view includes keyboard-accessible marker correspondence,
+catalogue return and an explicit link to the complete legacy reader. It uses the
+supplied fonts/brown colour, with responsive text flow. Facsimiles, variation
+inventories, chapters and canonical URL replacement are not implemented here.
+Catalogue comparison links deliberately continue to open the complete reader.
+
+The original lane initializer creates block-shaped placeholder XHTML that the
+strict content loader rejects. Prepare the existing synthetic reader comparison:
+
+```sh
+python3 -B ops/local-lane/reader-fixture.py --apply
+```
+
+This checks lane/network/mount identity and a read-only database identity query
+(local database, zero accounts, the exact synthetic comparison). It replaces only
+six known published mirror files with representative inline markup and asymmetric
+French text. It writes no database rows, editorial files or real corpus content.
+Original bytes remain in private `.lane/reader-preview-fixture-backup`; the receipt
+is `.lane/reader-preview-fixture.json`. Repeated preparation verifies the recovery
+and expected bytes; unexpected/partial changes stop for review. Do not use it as a
+general importer or run it with Python assertions disabled.
+
+Source changes are bind mounted. Validate the current mounted proxy configuration
+and reload only `variance-proxy` through the validated local lane helper. No image
+build, container recreation, network or mount change is needed. `lane.py check`
+adds the preview to its existing eight checks when the fixture receipt is prepared.
+The local preview is restricted to local/testing and is inaccessible through
+`/admin`; production deployment is not authorized by these instructions.
+
+To recover this slice, first run the scoped fixture restoration while its script
+is still present:
+
+```sh
+python3 -B ops/local-lane/reader-fixture.py --restore
+```
+
+It checks and restores only those six synthetic mirror files. Then revert the
+preview source commit, validate nginx and reload only the local proxy. Keep the
+fixture backup and `.lane/reader-preview-nginx-before.conf` for review; never copy
+an old proxy preimage over later unrelated changes. There is no SQL or real media
+restore. The independent maintenance worktree/branch remains the production
+hotfix starting point; this preview is not a maintenance release dependency.

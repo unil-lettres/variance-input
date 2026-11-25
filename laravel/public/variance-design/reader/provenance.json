@@ -1,0 +1,15 @@
+{
+  "source": "Existing tracked legacy page-marker icons; identical bytes retained at their original public URLs.",
+  "files": [
+    {
+      "file": "page_left.svg",
+      "source": "variance/img/settings/page_left.svg",
+      "sha256": "4b4798d29ee01f4a65ccd92cb0950e2e5a23f8cc89ab60affe47055d8945bf6a"
+    },
+    {
+      "file": "page_right.svg",
+      "source": "variance/img/settings/page_right.svg",
+      "sha256": "0ec75ae7e54508962bbb76f6a6253c86941efed17823a641d16664af98d7dc2e"
+    }
+  ]
+}

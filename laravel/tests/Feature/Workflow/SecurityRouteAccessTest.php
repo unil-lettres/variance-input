@@ -22,6 +22,7 @@ class SecurityRouteAccessTest extends TestCase
             'GET a-propos',
             'GET contact',
             'GET catalogue-preview', // Local-only public page; its environment/prefix guards are tested separately.
+            'GET reader-preview/{author}/{work}/comparaison/{comparison}', // Local/testing only; PublicReaderPreviewTest covers its guards.
             'GET login',
             'POST login',
             'GET maintenance',

@@ -61,6 +61,9 @@ def check():
  paths=[('/admin/login','password'),('/lane_fixture/reader_fixture/comparaison/v1-v2','Synthetic source')]
  if META['lane']=='reader-refactor':
   paths=[('/', 'bibliothèque des réécritures'),('/catalogue','Reader fixture (1900)'),('/tutoriel','Mode de circulation'),('/a-propos','Variance critique'),('/contact','Comité scientifique'),('/index.php','Reader fixture (1900)')]+paths
+  receipt=ROOT/'.lane/reader-preview-fixture.json'
+  if receipt.exists() and json.loads(receipt.read_text())['state']=='prepared':
+   paths.append(('/reader-preview/lane_fixture/reader_fixture/comparaison/v1-v2','Version remaniée : le voyage commence à la gare.'))
  else:paths=[('/', 'Reader fixture (1900)')]+paths
  for path,text in paths:
   req=urllib.request.Request(f"http://127.0.0.1:{META['port']}"+path)
