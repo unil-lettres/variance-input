@@ -237,7 +237,7 @@ correspondence: source/target IDs are indexed only inside the reader panes, with
 legacy `corresp` and comma-separated fragment links handled without constructing
 selectors from content. Resolved links highlight, scroll and focus their targets;
 missing targets are marked unavailable. This is not continuous scroll alignment
-or the complete variation/settings interface. Desktop panes scroll
+or the complete settings interface. Desktop panes scroll
 independently; narrow screens use normal document flow and stacked text below
 650px. Basic texts and catalogue/legacy links remain available without JavaScript.
 
@@ -245,6 +245,45 @@ Acceptance includes keyboard, narrow-screen and no-JavaScript basic text access,
 representative large/long-label works, native reader/media navigation and bounded
 external-dependency checks. Source/target orientation must be tested using asymmetric
 content; two HTTP 200 responses or matching placeholder text are insufficient.
+
+### Variation inventories and emphasis
+
+The four inventories (`s`, `i`, `r`, `d`) appear in native disclosures with scrollable
+lists, entry counts and explicit empty states. They use the same validated six-file
+result as the text panes, without normalization or a second publication read. An
+unsafe inventory withholds the entire comparison. No inventory appears alongside
+a rejected text. Basic lists remain readable without JavaScript; simultaneous
+navigation and emphasis controls explicitly require it.
+
+Navigation indexes IDs only inside source/target panes, never the surrounding page
+or inventories. Explicit comma-separated fragment pairs take precedence. Older
+replacement/displacement inventory anchors with `sync-twice`, an exact
+`l[ab][rd]_<digits>` ID and its matching single `a`/`b` href resolve both members
+of that same pair. Plain href and separate `corresp` remain supported. Missing
+members produce a partial-correspondence message; wholly missing destinations are
+marked unavailable. No neighbouring passage or ghost anchor is fabricated.
+Blank inventory links get an accessible label and a CSS label without changing
+their corpus text. Keyboard navigation highlights, scrolls and focuses real targets.
+
+Orthographe/Ponctuation controls appear only for categories present in `data-tags`.
+Unchecking a category softens its highlight in texts and inventories; it never
+hides text, removes entries, changes counts or breaks marker navigation. Mixed
+`o, p` variants remain highlighted while either category is enabled. Text-oriented
+replacement-link synthesis, legacy ghost alignment, comparison switching and the
+remaining settings still require separate implementation/qualification.
+
+The November 25 public replay uses five previously captured XHTML bundles and
+fresh public HTML, manifests and a bounded image sample. Four bundles qualify;
+the Cousine Bette target's invalid UTF-8 still rejects the fifth without repair.
+Reconstructed SQLite relationships/chapter rows exercise the actual controllers
+but are not production database ownership evidence. Only captured image ordinals
+are tested; full manifest counts do not establish that every image exists. Legacy
+manifests pointing into `/admin/storage/uploads` are rejected, leaving Tzara's
+source text readable without that facsimile. Across 3,938 inventory entries, ten
+pairs lack one expected text marker and one has neither; these are reported without
+repair. Flaubert's 22 public chapter rows match both exact page occurrences. This
+does not qualify the whole corpus,
+final graphics, Safari or a storage/network cutover.
 
 ## Storage and network transition
 

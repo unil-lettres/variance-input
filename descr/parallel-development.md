@@ -259,8 +259,9 @@ The first two-pane view includes keyboard-accessible marker correspondence,
 catalogue return and an explicit link to the complete legacy reader. It uses the
 supplied fonts/brown colour, with responsive text flow. The initial text-only
 fixture has no media/chapter dataset; the additive navigation demo below covers
-those features. Variation inventories and canonical URL replacement remain outside
-this preview.
+those features. The preview now includes the four variation inventories and
+spelling/punctuation emphasis controls where tagged content is present. Canonical
+URL replacement remains outside this preview.
 Catalogue comparison links deliberately continue to open the complete reader.
 
 The original lane initializer creates block-shaped placeholder XHTML that the
@@ -342,3 +343,19 @@ An invalid/missing image remains an explicit text-only case. The historical fold
 only chapter schema can be ambiguous across works; this preview withholds those
 lists and does not migrate or repair their ownership. Full corpus, native Safari,
 graphic-design and deployment acceptance remain separate.
+
+### Local variation inventory preview
+
+Both retained reader demos now expose their existing replacement inventory. Open
+**Remplacements** and select its entry to navigate both text panes. The other
+three inventories are empty in these synthetic demos and say so. No new fixture
+files or database rows are needed. Orthographe/Ponctuation controls appear only
+when those tags occur; they are intentionally absent in the retained demo.
+
+Public-corpus validation uses temporary captures and a disposable SQLite replay,
+not an import into this retained lane. See the [reader contract](public-reader-contract.md#variation-inventories-and-emphasis)
+for paired-marker compatibility, unchanged text semantics and explicit gaps.
+This slice changes bind-mounted view/script/style and tests only: revert its source
+to recover the earlier interface. It requires no proxy reload, SQL restore or
+fixture restoration. The separate recovery obligations for earlier text/navigation
+fixtures still apply if reverting those earlier implementations.

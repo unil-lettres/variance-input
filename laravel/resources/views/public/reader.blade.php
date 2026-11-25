@@ -7,8 +7,8 @@
     <link rel="icon" type="image/svg+xml" href="/variance-design/Favicon.svg">
     <link rel="preload" href="/variance-design/ISCitadel-Regular.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/variance-design/entry.css">
-    <link rel="stylesheet" href="/variance-design/reader.css?v=reader-navigation-1">
-    <script src="/variance-design/reader.js?v=reader-navigation-1" defer></script>
+    <link rel="stylesheet" href="/variance-design/reader.css?v=reader-variations-1">
+    <script src="/variance-design/reader.js?v=reader-variations-1" defer></script>
 </head>
 <body class="variance-entry reader-page">
     <a class="skip-link" href="#reader-main">Aller aux textes</a>
@@ -28,12 +28,34 @@
             </div>
             <div class="reader-preview-note">
                 <p>Aperçu des textes comparés.</p>
-                <p>Les inventaires de variantes restent disponibles dans le lecteur complet.</p>
                 <a class="reader-legacy-link" href="{{ $resolved->href }}">Ouvrir le lecteur complet</a>
                 @if($resolved->notice)
                     <a class="reader-notice-link" href="{{ $resolved->notice }}" target="_blank" rel="noopener">Notice <span class="visually-hidden">(nouvel onglet)</span></a>
                 @endif
             </div>
+            @if($content !== null)
+                <section class="reader-variations" aria-labelledby="reader-variations-label">
+                    <h2 id="reader-variations-label">Variantes</h2>
+                    <fieldset class="reader-variation-filters" data-variation-filters hidden>
+                        <legend>Mettre en évidence</legend>
+                        <label hidden><input type="checkbox" data-variation-filter="o" checked> Orthographe</label>
+                        <label hidden><input type="checkbox" data-variation-filter="p" checked> Ponctuation</label>
+                        <p>Décochez pour atténuer ces variantes, sans masquer le texte.</p>
+                    </fieldset>
+                    @foreach(['s' => 'Suppressions', 'i' => 'Insertions', 'r' => 'Remplacements', 'd' => 'Déplacements'] as $kind => $label)
+                        <details class="reader-inventory">
+                            <summary id="reader-inventory-{{ $kind }}">{{ $label }}<span data-inventory-count="{{ $kind }}"></span></summary>
+                            @if(trim($content->componentHtml($kind.'.xhtml')) === '')
+                                <p class="reader-inventory-empty">Aucune variante dans cet inventaire.</p>
+                            @else
+                                <ul data-reader-inventory="{{ $kind }}" tabindex="0" aria-labelledby="reader-inventory-{{ $kind }}">{!! $content->componentHtml($kind.'.xhtml') !!}</ul>
+                            @endif
+                        </details>
+                    @endforeach
+                    <p data-variation-status role="status"></p>
+                    <noscript><p>Les inventaires sont consultables. La navigation simultanée dans les deux textes et les filtres nécessitent JavaScript.</p></noscript>
+                </section>
+            @endif
             @if($chapters['state'] === 'available')
                 <details class="reader-chapters">
                     <summary>Chapitres</summary>

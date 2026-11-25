@@ -85,6 +85,29 @@ class PublicReaderPreviewTest extends TestCase
         $this->assertSame([], DB::getQueryLog()); DB::disableQueryLog();
     }
 
+    public function test_variation_inventories_preserve_published_fragments_and_empty_lists_are_explicit(): void
+    {
+        $replacement = '<li><a id="lbr_00000" class="sync sync-twice" href="#ac_1,#bc_1" data-tags="o, p"><em>promenade</em> → voyage</a></li>';
+        File::put($this->directory.'/r.xhtml', $replacement);
+        $response = $this->get($this->url);
+        $response->assertOk()->assertSee($replacement, false)
+            ->assertSee('data-reader-inventory="r"', false)->assertSee('Suppressions')->assertSee('Insertions')
+            ->assertSee('Remplacements')->assertSee('Déplacements')->assertSee('Aucune variante dans cet inventaire.')
+            ->assertSee('data-variation-filter="o"', false)->assertSee('data-variation-filter="p"', false)
+            ->assertSee('sans masquer le texte')->assertSee('nécessitent JavaScript');
+        $this->assertSame($replacement, File::get($this->directory.'/r.xhtml'));
+        $this->assertSame(3, substr_count($response->getContent(), 'class="reader-inventory-empty"'));
+    }
+
+    public function test_an_unsafe_inventory_withholds_all_texts_and_inventories(): void
+    {
+        File::put($this->directory.'/s.xhtml', '<li><a href="#ac_1">Safe inventory entry</a></li>');
+        File::put($this->directory.'/r.xhtml', '<li><a href="https://external.invalid">Unsafe entry</a></li>');
+        $this->get($this->url)->assertStatus(422)->assertDontSee('data-reader-inventory=', false)
+            ->assertDontSee('Safe inventory entry')->assertDontSee('Unsafe entry')
+            ->assertDontSee('La promenade commence')->assertDontSee('data-variation-filter=', false);
+    }
+
     public function test_encoded_paths_extra_segments_and_other_methods_do_not_resolve_a_reader(): void
     {
         foreach (['%2e%2e', '%252e%252e', 'author%2fprivate', 'author%5cprivate', '%00', 'author.php'] as $author) {

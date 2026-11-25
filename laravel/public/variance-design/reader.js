@@ -1,6 +1,8 @@
 (() => {
     'use strict';
     const panes = [...document.querySelectorAll('[data-reader-text]')];
+    const inventories = [...document.querySelectorAll('[data-reader-inventory]')];
+    const variationStatus = document.querySelector('[data-variation-status]');
     const media = new Map();
     for (const box of document.querySelectorAll('[data-reader-media]')) {
         const count = Number(box.dataset.imageCount);
@@ -63,11 +65,24 @@
     const targetsFor = link => {
         // Legacy generations use either href or a separate corresp marker.
         const correspondence = link.getAttribute('corresp');
-        const references = correspondence ? [correspondence] : (link.getAttribute('href') || '').split(',').map(value => value.slice(1));
-        return references.flatMap(id => markers.get(id) || []);
+        const explicit = (link.getAttribute('href') || '').split(',').map(value => value.slice(1));
+        let references = explicit.length > 1 ? explicit : correspondence ? [correspondence] : explicit;
+        // Older replacement/displacement inventories name only one pane in
+        // href. Their strict paired-marker convention supplies the other.
+        // Prefer explicit paired hrefs; never guess a neighbouring passage.
+        const paired = /^l[ab]([rd]_[0-9]+)$/.exec(link.id);
+        if (link.closest('[data-reader-inventory]') && link.classList.contains('sync-twice')
+            && paired && references.length === 1 && ['a'+paired[1], 'b'+paired[1]].includes(references[0])) {
+            references = ['a'+paired[1], 'b'+paired[1]];
+        }
+        references = [...new Set(references)];
+        return {targets:[...new Set(references.flatMap(id => markers.get(id) || []))],
+            missing:references.filter(id => !markers.has(id)).length};
     };
     const follow = link => {
-        const targets = targetsFor(link);
+        const {targets, missing} = targetsFor(link);
+        if (variationStatus) variationStatus.textContent = !targets.length ? 'Correspondance indisponible dans cet aperçu.'
+            : missing ? 'Correspondance partielle : un repère manque dans les textes.' : 'Passage correspondant affiché.';
         if (!targets.length) return;
         for (const pane of panes) {
             for (const marker of pane.querySelectorAll('.reader-marker-active')) marker.classList.remove('reader-marker-active');
@@ -80,15 +95,23 @@
         if (!last.matches('a[href], [tabindex]')) last.setAttribute('tabindex', '-1');
         last.focus({preventScroll:true});
     };
-    for (const pane of panes) {
+    for (const pane of [...panes, ...inventories]) {
         for (const link of pane.querySelectorAll('a[href], span[href]')) {
-            if (!targetsFor(link).length) {
+            const {targets, missing} = targetsFor(link);
+            if (pane.hasAttribute('data-reader-inventory') && !link.textContent.trim()) {
+                link.classList.add('reader-empty-marker');
+                link.setAttribute('aria-label', 'Repère sans texte');
+            }
+            if (!targets.length) {
                 link.setAttribute('aria-disabled', 'true');
                 link.setAttribute('tabindex', '-1');
                 link.setAttribute('title', 'Correspondance indisponible dans cet aperçu');
-            } else if (link.tagName === 'SPAN') {
-                link.setAttribute('role', 'link');
-                link.setAttribute('tabindex', '0');
+            } else {
+                if (missing) link.setAttribute('title', 'Correspondance partielle : un repère manque dans les textes');
+                if (link.tagName === 'SPAN') {
+                    link.setAttribute('role', 'link');
+                    link.setAttribute('tabindex', '0');
+                }
             }
         }
         const role = pane.dataset.readerText;
@@ -112,6 +135,27 @@
             follow(event.target);
         });
     }
+    for (const count of document.querySelectorAll('[data-inventory-count]')) {
+        const inventory = inventories.find(list => list.dataset.readerInventory === count.dataset.inventoryCount);
+        count.textContent = ` (${inventory?.querySelectorAll('li').length || 0})`;
+    }
+    const tagged = [...panes, ...inventories].flatMap(root => [...root.querySelectorAll('[data-tags]')])
+        .map(element => ({element, tags:element.dataset.tags.split(',').map(tag => tag.trim()).filter(Boolean)}))
+        .filter(item => item.tags.length);
+    const filters = [...document.querySelectorAll('[data-variation-filter]')];
+    const applyFilters = () => {
+        const active = new Set(filters.filter(input => input.checked).map(input => input.dataset.variationFilter));
+        // A mixed spelling/punctuation variant remains highlighted while either
+        // category is enabled. Preserve every corpus byte and navigation target.
+        for (const {element, tags} of tagged) element.classList.toggle('reader-variation-muted', tags.every(tag => !active.has(tag)));
+    };
+    for (const input of filters) {
+        if (!tagged.some(item => item.tags.includes(input.dataset.variationFilter))) continue;
+        input.closest('label').hidden = false;
+        input.closest('[data-variation-filters]').hidden = false;
+        input.addEventListener('change', applyFilters);
+    }
+    applyFilters();
     const pageFor = (role, label, volume) => {
         const pane = panes.find(p => p.dataset.readerText === role);
         return [...(pane?.querySelectorAll('.page-number') || [])].filter(p => p.textContent === label)[Number(volume)];
