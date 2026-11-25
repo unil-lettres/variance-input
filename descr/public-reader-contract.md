@@ -33,6 +33,9 @@ metadata, the canonical legacy URL, an optional notice URL, and private checked
 component paths available to trusted internal consumers through `componentPath()`.
 The resolver performs one SELECT and no corpus reads, database writes, cache writes
 or queue dispatches. Internal filesystem paths must never enter public responses.
+Pass a freshly resolved result from the current request to
+`PublicComparisonContentLoader`; do not cache it across requests or bypass scope
+resolution with a caller-supplied DTO.
 
 A subsequent view preview uses an explicitly separate local route:
 `/reader-preview/{author}/{work}/comparaison/{comparison}`. This proposed namespace
@@ -79,8 +82,21 @@ at resolution time, not an immutable snapshot: a future content loader must rech
 and handle replacement/disappearance at read time, including publication consistency.
 Reading means bytes, never PHP `include`/`require` of corpus files.
 Failure during reading must not result in a partially rendered comparison.
-File size/encoding limits must be selected from representative published artifacts
-and tested; do not silently truncate scholarly text.
+The loader caps each component at 4 MiB and the whole comparison at 16 MiB.
+It requires UTF-8 without lossy conversion and nonblank source/target text; empty
+variation inventories are valid. These local preview limits exceed the selected
+five-comparison public sample (largest component 1,861,758 bytes; largest bundle
+3,846,236 bytes); they are not a qualification of the entire corpus. Oversized
+content is rejected, never truncated.
+
+All six paths are revalidated against the resolved paths. File identity, mode,
+size and timestamps are compared before/after reading held descriptors; a second
+bounded read and checksum comparison detects in-place changes as well. Handles
+close on every exit. Only a complete validated result is returned. This detects
+the tested concurrent-change cases, not an atomic publication generation: the
+current publisher replaces files individually. A pre-existing mixed generation
+or adversarial filesystem races require a future publisher/manifest protocol;
+do not claim those are solved by stat/checksum checks.
 
 | Published component | Meaning |
 | --- | --- |
@@ -91,11 +107,36 @@ and tested; do not silently truncate scholarly text.
 | `d.xhtml` | Displacement inventory |
 
 Keep text, generated IDs, cross-pane references and page-marker semantics intact.
-Before rendering, inventory the emitted markup and define a compatible presentation
-policy with #105: preserve supported scholarly markup and marker attributes while
-excluding executable code/attributes and unsafe resource URLs. Unsupported content
-must be explicit; original artifacts stay untouched. A data resolver alone does
-not establish safe browser rendering or reader acceptance.
+The reader-only `PublicComparisonMarkup` policy validates a narrow fragment language
+and preserves accepted bytes exactly. It is not a general HTML sanitizer or a
+change to publication cleanup under #105. PHP's HTML4 DOM normalization changed
+italic nesting in two sampled Flaubert components, so it is not used here.
+
+| Fragment feature | Reader preview rule |
+| --- | --- |
+| Elements | `a`, `span`, `br`, `em`, `i`, `b`, `strong`, `sup`, `sub`, `li`, self-closing `pb`, `img` |
+| Identity/style | Bounded marker IDs and the existing sync/variation/page-marker class vocabulary |
+| Links | Local marker fragments only, including the legacy comma-separated pair convention |
+| Cross-pane metadata | `corresp`, `data-tags` (`o`/`p`) and inert page labels/facsimile basenames |
+| Images | Only `/img/settings/page_left.svg` and `/img/settings/page_right.svg`; no arbitrary inline/remote resources |
+| Syntax | Quoted attributes and full tag consumption; balanced counts for nonvoid elements, bounded open-tag balance and token count |
+| Duplicate attributes | Rejected except legacy duplicate `class` attributes; every class value must qualify and original browser semantics are preserved |
+
+Scripts, event handlers, CSS, document wrappers, comments/declarations, foreign
+namespaces and unqualified syntax/attributes/resources are rejected explicitly.
+An error anywhere rejects the whole comparison. Raw originals are never rewritten.
+Validated fragments are available only through `PublicComparisonContent`'s explicit
+accessor, with raw-byte hashes and sizes; they are not automatically rendered or
+included in its JSON representation. There is no new public content endpoint.
+
+Views must place fragments in neutral reader containers, outside application
+links/forms and in the appropriate text/list context. Keep DOM queries scoped to
+their pane and escape identifiers used in selectors; metadata stays text, never
+HTML or a fetch URL. Qualify this integration, response headers and navigation
+with the actual preview before treating this policy as reader acceptance. Missing
+page-icon resources, facsimiles or text encoding cannot be hidden by silent repair.
+The observed invalid UTF-8 in the sampled Cousine Bette target remains unchanged
+and blocks that comparison's preview content; the existing reader is unaffected.
 
 Facsimile metadata is optional for text availability. Resolve source/target folders
 from their version records, then comparison-specific manifest names using the
