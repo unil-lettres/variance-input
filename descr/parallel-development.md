@@ -359,3 +359,20 @@ This slice changes bind-mounted view/script/style and tests only: revert its sou
 to recover the earlier interface. It requires no proxy reload, SQL restore or
 fixture restoration. The separate recovery obligations for earlier text/navigation
 fixtures still apply if reverting those earlier implementations.
+
+### Switching between local reader comparisons
+
+Open **Comparaisons** in either retained reader demo. The original `v1-v2` text
+preview and `v1-v2-preview` image/chapter demo link to each other, with the current
+choice identified. Native links also work without JavaScript. Each destination
+rechecks publication and loads its own text, media and chapter data; the original
+text fixture still has no images and its ambiguous chapter folder remains withheld.
+The catalogue and complete-reader link retain their canonical legacy destinations.
+
+The selector reads existing data only. No fixture preparation, SQL mutation,
+proxy reload, image build or container recreation is required. Recover this slice
+by reverting its source commit, preserving later unrelated work. Previous fixture
+restoration commands apply only when reverting their earlier source/data slices.
+See [comparison switching](public-reader-contract.md#switching-comparisons-within-a-work)
+for identity, ordering, label and bounded-candidate rules. Operations #328 retains
+the remaining reader work and acceptance scope.

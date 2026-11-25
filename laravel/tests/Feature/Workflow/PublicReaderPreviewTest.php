@@ -66,7 +66,7 @@ class PublicReaderPreviewTest extends TestCase
         foreach (["default-src 'none'", "script-src 'self'", "base-uri 'none'", "frame-ancestors 'none'", "form-action 'none'"] as $rule) $this->assertStringContainsString($rule, $csp);
         $this->assertStringNotContainsString('unsafe-inline', $csp);
         $response->assertHeader('X-Content-Type-Options', 'nosniff')->assertHeader('X-Frame-Options', 'DENY');
-        $this->assertCount(3, $queries); // Resolver, unambiguous chapter ownership, chapter rows.
+        $this->assertCount(4, $queries); // Resolver, chapter ownership/rows, same-work comparisons.
         foreach ($queries as $query) $this->assertStringStartsWith('select ', strtolower($query['query']));
     }
 

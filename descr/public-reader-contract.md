@@ -31,7 +31,7 @@ root, returning a uniquely resolved published comparison or not-found.
 `ResolvedPublicComparison` result contains author/work/comparison and source/target
 metadata, the canonical legacy URL, an optional notice URL, and private checked
 component paths available to trusted internal consumers through `componentPath()`.
-The resolver performs one SELECT and no corpus reads, database writes, cache writes
+Single-comparison resolution performs one SELECT and no corpus reads, database writes, cache writes
 or queue dispatches. Internal filesystem paths must never enter public responses.
 Pass a freshly resolved result from the current request to
 `PublicComparisonContentLoader`; do not cache it across requests or bypass scope
@@ -223,6 +223,42 @@ URLs or guess a suffix-to-row mapping. Those deep links require separate evidenc
 
 ## Navigation and presentation
 
+### Switching comparisons within a work
+
+`PublicComparisonResolver::forWork()` supplies the preview's native comparison
+links. It shares row validation with direct resolution: exact author/work ownership,
+one unambiguous route identity, public scope and all six contained readable files.
+It adds one SELECT, with no XHTML body reads or writes. The SQL window count groups
+comparison folders under the database's own collation, across all matching route-
+prefix candidates, before scope/relationship filtering or LIMIT. A conflicting
+draft or same-folder work therefore cannot make a route appear unique. Only the
+current resolved work/author IDs can contribute a destination.
+
+Ordering follows null-last `COALESCE(sort_order, number)`, then comparison ID.
+`PublicComparisonLabels` shares the catalogue's decimal numbering, legacy prefix
+spelling and modern automatic-prefix suppression; missing modern numbers use the
+eligible list position. Labels are escaped, and only generated `/reader-preview/`
+URLs enter the selector. More than 500 identity candidates withholds the whole
+selector with an explicit message rather than presenting a truncated list. This
+includes invalid/draft candidates; the published catalogue sample's maximum of
+32 is not evidence about all unpublished rows or full-corpus capacity.
+
+When more than one eligible choice exists, a **Comparaisons** disclosure shows
+source → target labels and marks the current page. Ordinary links perform full
+navigation and work without JavaScript. The destination repeats all request,
+identity, publication and content checks; a choice revoked after display returns
+404. Candidate text markup is qualified only on opening, so a published but
+incompatible comparison can still return its explicit 422/503 page. That page
+keeps the selector available for another published comparison. This is not an
+atomic publication snapshot or a guarantee that every listed comparison renders.
+
+Switching starts the destination's own text/media/chapter view. Reading position
+and filter selection are not carried into unrelated comparison markers. Canonical
+catalogue/legacy links and `/admin` behavior remain unchanged. This slice changes
+neither routes nor proxy/storage/network configuration.
+
+### Reader layout
+
 The supplied design defines a compact catalogue/tool column, two text panes,
 facsimile panes and controls for chapters, settings and variation types. A staged
 preview may implement text panes first, but must not present inactive facsimile or
@@ -269,7 +305,7 @@ Orthographe/Ponctuation controls appear only for categories present in `data-tag
 Unchecking a category softens its highlight in texts and inventories; it never
 hides text, removes entries, changes counts or breaks marker navigation. Mixed
 `o, p` variants remain highlighted while either category is enabled. Text-oriented
-replacement-link synthesis, legacy ghost alignment, comparison switching and the
+replacement-link synthesis, legacy ghost alignment and the
 remaining settings still require separate implementation/qualification.
 
 The November 25 public replay uses five previously captured XHTML bundles and
@@ -282,8 +318,7 @@ manifests pointing into `/admin/storage/uploads` are rejected, leaving Tzara's
 source text readable without that facsimile. Across 3,938 inventory entries, ten
 pairs lack one expected text marker and one has neither; these are reported without
 repair. Flaubert's 22 public chapter rows match both exact page occurrences. This
-does not qualify the whole corpus,
-final graphics, Safari or a storage/network cutover.
+does not qualify the whole corpus, final graphics, Safari or a storage/network cutover.
 
 ## Storage and network transition
 

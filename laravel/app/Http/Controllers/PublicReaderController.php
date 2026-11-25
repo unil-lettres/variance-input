@@ -33,7 +33,8 @@ class PublicReaderController extends Controller
         }
         $media = $content === null ? [] : $mediaLoader->describe($resolved);
         $chapters = $content === null ? ['state' => 'empty', 'rows' => []] : $chapterLoader->forComparison($resolved);
-        $response = response()->view('public.reader', compact('resolved', 'content', 'status', 'media', 'chapters'), $status);
+        $comparisons = $resolver->forWork($resolved);
+        $response = response()->view('public.reader', compact('resolved', 'content', 'status', 'media', 'chapters', 'comparisons'), $status);
         $response->headers->set('Cache-Control', 'no-store, private');
         $response->headers->set('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
         $response->headers->set('X-Content-Type-Options', 'nosniff');

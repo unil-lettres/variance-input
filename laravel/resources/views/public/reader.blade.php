@@ -7,7 +7,7 @@
     <link rel="icon" type="image/svg+xml" href="/variance-design/Favicon.svg">
     <link rel="preload" href="/variance-design/ISCitadel-Regular.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/variance-design/entry.css">
-    <link rel="stylesheet" href="/variance-design/reader.css?v=reader-variations-1">
+    <link rel="stylesheet" href="/variance-design/reader.css?v=reader-comparisons-1">
     <script src="/variance-design/reader.js?v=reader-variations-1" defer></script>
 </head>
 <body class="variance-entry reader-page">
@@ -26,6 +26,24 @@
                 <h1>{{ $resolved->work['title'] }}</h1>
                 <p>Comparaison {{ $resolved->comparison['number'] }}</p>
             </div>
+            @if($comparisons['state'] === 'available' && count($comparisons['items']) > 1)
+                <details class="reader-comparisons">
+                    <summary>Comparaisons</summary>
+                    <nav aria-label="Comparaisons de cette œuvre">
+                        <ul>
+                        @foreach($comparisons['items'] as $item)
+                            <li><a href="{{ $item['href'] }}" @if($item['current']) aria-current="page" @endif>
+                                <span>{{ $item['source'] }}</span>
+                                <span class="reader-comparison-target"><span aria-hidden="true">→ </span><span class="visually-hidden">Texte cible : </span>{{ $item['target'] }}</span>
+                                @if($item['current'])<span class="reader-comparison-current">Comparaison affichée</span>@endif
+                            </a></li>
+                        @endforeach
+                        </ul>
+                    </nav>
+                </details>
+            @elseif($comparisons['state'] === 'unavailable')
+                <p class="reader-comparison-help">Les autres comparaisons ne sont pas disponibles dans cet aperçu.</p>
+            @endif
             <div class="reader-preview-note">
                 <p>Aperçu des textes comparés.</p>
                 <a class="reader-legacy-link" href="{{ $resolved->href }}">Ouvrir le lecteur complet</a>

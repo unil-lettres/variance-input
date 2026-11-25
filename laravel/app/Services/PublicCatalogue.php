@@ -41,17 +41,8 @@ class PublicCatalogue
                         continue;
                     }
                     $item = (array) $comparison;
-                    $prefix = (string) ($item['c_prefix_label'] ?? '');
-                    if ($work['w_is_legacy']) {
-                        $prefix .= $prefix !== '' && ! preg_match('/\s$/u', $prefix) ? ' ' : '';
-                        $label = (isset($item['c_number']) ? $item['c_number'].'. ' : '').$prefix.$item['s_name'];
-                    } else {
-                        $prefix = trim($prefix);
-                        if (stripos($prefix, 'auto') === 0) {
-                            $prefix = '';
-                        }
-                        $label = ($item['c_number'] ?? count($work['comparisons']) + 1).'. '.trim(($prefix === '' ? '' : $prefix.' ').$item['s_name']);
-                    }
+                    $label = PublicComparisonLabels::source((bool) $work['w_is_legacy'], $item['c_number'],
+                        $item['c_prefix_label'], $item['s_name'], count($work['comparisons']) + 1);
                     $item['label'] = $label;
                     $item['short_source'] = self::shortLabel($label);
                     $item['short_target'] = self::shortLabel($item['t_name']);
