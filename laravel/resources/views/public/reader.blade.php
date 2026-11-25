@@ -8,7 +8,7 @@
     <link rel="preload" href="/variance-design/ISCitadel-Regular.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/variance-design/entry.css">
     <link rel="stylesheet" href="/variance-design/reader.css?v=reader-display-2">
-    <script src="/variance-design/reader.js?v=reader-display-2" defer></script>
+    <script src="/variance-design/reader.js?v=reader-display-3" defer></script>
 </head>
 <body class="variance-entry reader-page">
     <a class="skip-link" href="#reader-main">Aller aux textes</a>

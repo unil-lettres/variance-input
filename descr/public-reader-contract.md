@@ -342,6 +342,9 @@ keyboard, no-JavaScript and per-navigation reset behavior, with no persistence.
 Each facsimile has its own **Zoom ×2** toggle, which doubles the fitted image canvas
 inside a bounded scroll region. Pointer double-click also toggles zoom. Arrow keys
 work when the region has focus; native scrolling and mouse dragging pan the image.
+Arrow-key panning is handled explicitly while enlarged because the WebKit test
+browser did not scroll this focused region natively. Unmodified arrow keys move
+40px; keys outside that region, modified keys and fitted images retain browser behavior.
 Touch retains native scrolling/browser pinch behavior. No gesture library, inline
 style, new file endpoint or enlarged access scope is introduced. The original-image
 link stays available, including without JavaScript. Images are never colour-inverted;

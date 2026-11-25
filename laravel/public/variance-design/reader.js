@@ -32,6 +32,12 @@
         const toggleZoom = () => {if (!zoom.disabled) setZoom(zoom.getAttribute('aria-pressed') !== 'true');};
         zoom.addEventListener('click', toggleZoom);
         viewport.addEventListener('dblclick', toggleZoom);
+        viewport.addEventListener('keydown', event => {
+            if (event.target !== viewport || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || zoom.getAttribute('aria-pressed') !== 'true') return;
+            const step = {ArrowLeft:[-40, 0], ArrowRight:[40, 0], ArrowUp:[0, -40], ArrowDown:[0, 40]}[event.key];
+            if (!step) return;
+            event.preventDefault();viewport.scrollLeft += step[0];viewport.scrollTop += step[1];
+        });
         img.addEventListener('dragstart', event => event.preventDefault());
         viewport.addEventListener('pointerdown', event => {
             // Touch keeps native scrolling/pinch zoom; only mouse dragging is added.
