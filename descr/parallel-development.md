@@ -198,3 +198,25 @@ vendor/bin/phpunit --filter 'PublicCatalogueTest|AdminMaintenanceModeTest|Securi
 Recovery is source-only: restore the preview additions to nginx/routes and reload
 only the refactor proxy after `nginx -t`. The legacy catalogue remains immediately available at `/index.php`. No database/media restore, image rebuild or maintenance-lane change is
 needed. The new preview has not been deployed to either VM.
+
+### Expanded synthetic catalogue review
+
+From the refactor worktree, after starting its lane:
+
+```sh
+python3 ops/local-lane/catalogue-fixtures.py --apply
+```
+
+This one-time guarded addition requires local environment, the isolated MariaDB
+name/host, the refactor identity file, no users, and the original single-author,
+single-work synthetic database. It adds four labelled demo authors, 47 works and
+synthetic comparisons. Including the original fixture, 43 main works and two
+allographic works are public; three draft/incomplete cases are deliberately
+hidden. It supplies a synthetic cover and valid PDF notice. The existing reader
+fixture remains unchanged. There are no real editorial records or new accounts.
+
+A transaction rolls back failed SQL inserts; files written by a failed attempt
+are removed. The successful receipt in private storage makes subsequent runs a
+no-op, not a repair/resynchronization. Unexpected baseline or asset drift stops
+for review. Do not remove volumes or reset the database to retry. These fixtures
+remain local for visual review and must not be imported to a VM.
