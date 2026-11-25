@@ -12,11 +12,45 @@
         const next = box.querySelector('[data-image-next]');
         const status = box.querySelector('[data-image-status]');
         const open = box.querySelector('[data-image-open]');
+        const viewport = box.querySelector('[data-image-viewport]');
+        const zoom = box.querySelector('[data-image-zoom]');
+        const zoomHelp = box.querySelector('[data-image-zoom-help]');
         const role = box.dataset.readerMedia;
         let current = 1;
-        const unavailable = () => {img.hidden = true;status.textContent = 'Image indisponible. Le texte reste accessible.';};
+        let drag = null;
+        const stopDrag = () => {drag = null;viewport.classList.remove('reader-image-dragging');};
+        const setZoom = enlarged => {
+            stopDrag();
+            viewport.dataset.imageZoomed = String(enlarged);
+            zoom.setAttribute('aria-pressed', String(enlarged));
+            zoomHelp.hidden = !enlarged;
+            if (enlarged) viewport.setAttribute('aria-describedby', zoomHelp.id);
+            else viewport.removeAttribute('aria-describedby');
+            viewport.scrollLeft = enlarged ? (viewport.scrollWidth - viewport.clientWidth) / 2 : 0;
+            viewport.scrollTop = enlarged ? (viewport.scrollHeight - viewport.clientHeight) / 2 : 0;
+        };
+        const toggleZoom = () => {if (!zoom.disabled) setZoom(zoom.getAttribute('aria-pressed') !== 'true');};
+        zoom.addEventListener('click', toggleZoom);
+        viewport.addEventListener('dblclick', toggleZoom);
+        img.addEventListener('dragstart', event => event.preventDefault());
+        viewport.addEventListener('pointerdown', event => {
+            // Touch keeps native scrolling/pinch zoom; only mouse dragging is added.
+            if (event.pointerType !== 'mouse' || event.button !== 0 || zoom.getAttribute('aria-pressed') !== 'true') return;
+            if (event.target !== img && event.target !== img.parentElement) return;
+            viewport.focus({preventScroll:true});
+            drag = {id:event.pointerId, x:event.clientX, y:event.clientY, left:viewport.scrollLeft, top:viewport.scrollTop};
+            viewport.setPointerCapture(event.pointerId);viewport.classList.add('reader-image-dragging');
+            event.preventDefault();
+        });
+        viewport.addEventListener('pointermove', event => {
+            if (!drag || event.pointerId !== drag.id) return;
+            viewport.scrollLeft = drag.left + drag.x - event.clientX;
+            viewport.scrollTop = drag.top + drag.y - event.clientY;
+        });
+        for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) viewport.addEventListener(event, stopDrag);
+        const unavailable = () => {setZoom(false);zoom.disabled = true;img.hidden = true;status.textContent = 'Image indisponible. Le texte reste accessible.';};
         img.addEventListener('error', unavailable);
-        img.addEventListener('load', () => {img.hidden = false;status.textContent = '';});
+        img.addEventListener('load', () => {img.hidden = false;zoom.disabled = false;status.textContent = '';});
         const show = value => {
             const index = Number(value);
             if (!Number.isInteger(index) || index < 1 || index > count) {input.value = current;return;}
@@ -27,7 +61,7 @@
             const url = box.dataset.imageBase + index;
             open.href = url;
             img.alt = `Fac-similé ${role === 'source' ? 'source' : 'cible'}, image ${index} sur ${count}`;
-            if (img.getAttribute('src') !== url) {status.textContent = 'Chargement…';img.hidden = true;img.src = url;}
+            if (img.getAttribute('src') !== url) {setZoom(false);zoom.disabled = true;status.textContent = 'Chargement…';img.hidden = true;img.src = url;}
         };
         input.disabled = false;
         previous.addEventListener('click', () => show(current - 1));
@@ -35,7 +69,8 @@
         input.addEventListener('change', () => show(input.value));
         input.addEventListener('keydown', event => {if(event.key === 'Enter') {event.preventDefault();show(input.value);}});
         show(1);
-        if (img.complete && !img.naturalWidth) unavailable();
+        setZoom(false);
+        if (img.complete) {if (img.naturalWidth) zoom.disabled = false;else unavailable();}
         media.set(role, {count, show});
     }
     const imageIndex = (marker, role) => {
@@ -258,10 +293,16 @@
         input.addEventListener('change', applyFilters);
     }
     applyFilters();
+    const settings = {
+        size:{attribute:'readerSize', values:['small', 'medium', 'big']},
+        leading:{attribute:'readerLeading', values:['small', 'medium', 'big']},
+        font:{attribute:'readerFont', values:['serif', 'sans']},
+        contrast:{attribute:'readerContrast', values:['light', 'dark']},
+    };
     for (const input of document.querySelectorAll('[data-reader-setting]')) {
         const key = input.dataset.readerSetting;
-        if (!['size', 'leading'].includes(key) || !['small', 'medium', 'big'].includes(input.value)) continue;
-        const apply = () => {if (input.checked) document.body.dataset[key === 'size' ? 'readerSize' : 'readerLeading'] = input.value;};
+        if (!Object.hasOwn(settings, key) || !settings[key].values.includes(input.value)) continue;
+        const apply = () => {if (input.checked) document.body.dataset[settings[key].attribute] = input.value;};
         input.disabled = false;input.addEventListener('change', apply);apply();
     }
     const pageFor = (role, label, volume) => {

@@ -328,9 +328,31 @@ writes or server call. A newly opened comparison starts with standard settings.
 Native radio groups support keyboard operation. Without JavaScript they are
 disabled and their limitation is stated; standard text remains readable.
 
-Typeface/contrast settings, embedded image zoom and complete graphic-design/Safari
-acceptance remain outside this slice. The current Citadel fonts and colour scheme
-remain the default.
+### Typeface, contrast and embedded facsimile zoom
+
+**Affichage** also offers Citadel/system sans-serif and light/dark radio groups.
+The supplied Citadel and light brown-on-white design remain the defaults. Typeface
+changes affect the text panes; contrast changes the reader surface, controls,
+inventories and text together. Selected/muted passages and page icons retain
+distinct readable states in both modes. The optional dark palette is a local
+implementation of the legacy contrast choice, not final designer acceptance.
+System sans-serif adds no font download. These choices share the size/spacing
+keyboard, no-JavaScript and per-navigation reset behavior, with no persistence.
+
+Each facsimile has its own **Zoom ×2** toggle, which doubles the fitted image canvas
+inside a bounded scroll region. Pointer double-click also toggles zoom. Arrow keys
+work when the region has focus; native scrolling and mouse dragging pan the image.
+Touch retains native scrolling/browser pinch behavior. No gesture library, inline
+style, new file endpoint or enlarged access scope is introduced. The original-image
+link stays available, including without JavaScript. Images are never colour-inverted;
+only the small page-marker icons adapt to dark mode.
+
+Changing the selected image resets fit and scrolling, disables zoom while loading,
+then reenables it after successful decoding. Failure hides that image and disables
+zoom while preserving both texts; returning to a valid image recovers the control.
+Zoom state never crosses panes or comparison navigation. Native pinch/touch-device,
+Safari, assistive-technology and final graphic-design acceptance remain distinct
+from the automated Firefox and desktop/phone-viewport checks.
 
 ### Variation inventories and emphasis
 

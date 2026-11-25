@@ -387,11 +387,19 @@ replacement/displacement markers. Public-corpus and synthetic checks cover the
 different cases; the retained demo has simple paired text and keeps its original
 fixture bytes.
 
-Open **Affichage** in either demo for text-size and line-spacing radio controls.
-Standard preserves the existing design. Settings affect only the two text panes
-and start at standard on a newly opened comparison. No JavaScript means standard
+Open **Affichage** in either demo for text-size, line-spacing, typeface and contrast
+radio controls. Standard preserves Citadel and the light palette. Text settings
+affect the two text panes; contrast adapts the full reader interface. Settings
+start at standard on a newly opened comparison. No JavaScript means standard
 reading with the controls explicitly disabled. The retained demo, canonical reader,
 editorial login and independent maintenance lane remain available.
+
+Each facsimile offers **Zoom ×2** with native scrolling, arrow-key navigation when
+focused and mouse dragging. The original-image link remains available. A different
+image resets zoom; loading/failure disables it until a valid image loads. Source
+and target retain independent state. Zoom uses the existing bounded image routes;
+no new publication/file-access decision is made by this UI slice. Touch-device,
+Safari and final design acceptance remain separate from local Firefox validation.
 
 This slice changes bind-mounted source only; revert its source commit to recover
 the preceding interface. No fixture restore, SQL write/restore, proxy reload or

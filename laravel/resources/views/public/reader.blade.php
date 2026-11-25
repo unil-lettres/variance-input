@@ -7,8 +7,8 @@
     <link rel="icon" type="image/svg+xml" href="/variance-design/Favicon.svg">
     <link rel="preload" href="/variance-design/ISCitadel-Regular.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/variance-design/entry.css">
-    <link rel="stylesheet" href="/variance-design/reader.css?v=reader-correspondence-1">
-    <script src="/variance-design/reader.js?v=reader-correspondence-1" defer></script>
+    <link rel="stylesheet" href="/variance-design/reader.css?v=reader-display-2">
+    <script src="/variance-design/reader.js?v=reader-display-2" defer></script>
 </head>
 <body class="variance-entry reader-page">
     <a class="skip-link" href="#reader-main">Aller aux textes</a>
@@ -59,6 +59,14 @@
                             <legend>{{ $label }}</legend>
                             @foreach(['small' => ($setting === 'size' ? 'Petite' : 'Serré'), 'medium' => 'Standard', 'big' => ($setting === 'size' ? 'Grande' : 'Aéré')] as $value => $name)
                                 <label><input type="radio" name="reader-{{ $setting }}" value="{{ $value }}" data-reader-setting="{{ $setting }}" @checked($value === 'medium') disabled> {{ $name }}</label>
+                            @endforeach
+                        </fieldset>
+                    @endforeach
+                    @foreach(['font' => ['Police', ['serif' => 'Citadel', 'sans' => 'Sans empattement']], 'contrast' => ['Contraste', ['light' => 'Clair', 'dark' => 'Sombre']]] as $setting => [$label, $choices])
+                        <fieldset>
+                            <legend>{{ $label }}</legend>
+                            @foreach($choices as $value => $name)
+                                <label><input type="radio" name="reader-{{ $setting }}" value="{{ $value }}" data-reader-setting="{{ $setting }}" @checked($loop->first) disabled> {{ $name }}</label>
                             @endforeach
                         </fieldset>
                     @endforeach
@@ -134,9 +142,13 @@
                                         <input id="reader-image-{{ $role }}" type="number" min="1" max="{{ $media[$role]['count'] }}" value="1" data-image-index aria-label="Numéro du fac-similé {{ $role === 'source' ? 'source' : 'cible' }}" disabled>
                                         <span>sur {{ $media[$role]['count'] }}</span>
                                         <button type="button" data-image-next disabled aria-label="Fac-similé suivant">→</button>
-                                        <a data-image-open href="{{ $media[$role]['base'] }}1" target="_blank" rel="noopener">Agrandir <span class="visually-hidden">(nouvel onglet)</span></a>
+                                        <button type="button" data-image-zoom disabled aria-pressed="false" aria-controls="reader-image-viewport-{{ $role }}">Zoom ×2</button>
+                                        <a data-image-open href="{{ $media[$role]['base'] }}1" target="_blank" rel="noopener">Ouvrir l’image <span class="visually-hidden">(nouvel onglet)</span></a>
                                     </div>
-                                    <img data-facsimile-image src="{{ $media[$role]['base'] }}1" alt="Fac-similé {{ $role === 'source' ? 'source' : 'cible' }}, image 1 sur {{ $media[$role]['count'] }}">
+                                    <div id="reader-image-viewport-{{ $role }}" class="reader-image-viewport" data-image-viewport tabindex="0" role="region" aria-label="Fac-similé {{ $role === 'source' ? 'source' : 'cible' }}">
+                                        <div class="reader-image-canvas"><img data-facsimile-image src="{{ $media[$role]['base'] }}1" alt="Fac-similé {{ $role === 'source' ? 'source' : 'cible' }}, image 1 sur {{ $media[$role]['count'] }}"></div>
+                                    </div>
+                                    <p id="reader-zoom-help-{{ $role }}" data-image-zoom-help hidden>Image agrandie : faites défiler ou glissez l’image pour la parcourir. Au clavier, placez le focus sur l’image puis utilisez les flèches.</p>
                                     <p data-image-status role="status"></p>
                                     <noscript><p>La première image est affichée. La navigation entre images nécessite JavaScript.</p></noscript>
                                 </div>
