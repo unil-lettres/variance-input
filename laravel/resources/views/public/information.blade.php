@@ -1,14 +1,11 @@
 @extends('public.design-layout')
-@section('title', ($activePage === 'tutorial' ? 'Tutoriel' : 'À propos').' — Variance')
+@php($informationTitle = ['tutorial' => 'Tutoriel', 'about' => 'À propos', 'contact' => 'Contact'][$activePage])
+@section('title', $informationTitle.' — Variance')
 @section('body-class', 'information-page')
 @section('content')
     @include('public.entry-menu', ['catalogueOpen' => false])
-    <article class="information-content" tabindex="0" aria-labelledby="information-title">
-        <h1 id="information-title">{{ $activePage === 'tutorial' ? 'Tutoriel' : 'À propos' }}</h1>
-        @if($activePage === 'tutorial')
-            @include('public.information.tutorial')
-        @else
-            @include('public.information.about')
-        @endif
+    <article class="information-content{{ $activePage === 'contact' ? ' contact-content' : '' }}" tabindex="0" aria-labelledby="information-title">
+        <h1 id="information-title">{{ $informationTitle }}</h1>
+        @include('public.information.'.$activePage)
     </article>
 @endsection

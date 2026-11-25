@@ -38,6 +38,10 @@ Route::get('/a-propos', [\App\Http\Controllers\PublicCatalogueController::class,
     ->withoutMiddleware([\App\Http\Middleware\AdminMaintenanceMode::class])
     ->name('public.about');
 
+Route::get('/contact', [\App\Http\Controllers\PublicCatalogueController::class, 'information'])
+    ->withoutMiddleware([\App\Http\Middleware\AdminMaintenanceMode::class])
+    ->name('public.contact');
+
 Route::get('/health', [HealthController::class, 'index']);
 
 Route::get('/maintenance', function (\App\Services\AdminMaintenanceMode $maintenanceMode) {

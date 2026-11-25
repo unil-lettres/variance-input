@@ -52,3 +52,8 @@ summary:hover{text-decoration:underline;text-underline-offset:.15em}
 .information-content .span_r{background:#6293b2;color:white}
 .information-content .span_d{background:#b2b162;color:white}
 @media(min-width:1100px) and (min-height:600px){.information-content{position:fixed;top:32px;left:max(24px,calc((100vw - 1440px)/2 + 40px));width:min(35vw,450px);max-height:calc(100svh - 64px);overflow:auto;margin:0;padding:4px 12px 4px 4px}}
+
+.contact-content{text-align:center}
+.contact-content h2{max-width:none;font:inherit;margin:2em 0 1.5em}
+.contact-content h3{font:inherit;font-style:italic;margin:1.5em 0 0}
+.contact-content hr{border:0;border-top:1px dashed #49754a55;margin:2em 0}

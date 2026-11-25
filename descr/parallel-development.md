@@ -135,7 +135,7 @@ Current local refactor routes:
 | `/catalogue` | New Laravel catalogue: authors → works → comparisons |
 | `/index.php` | Preserved legacy catalogue |
 | `/catalogue-preview` | Laravel parity baseline with legacy presentation |
-| `/tutoriel`, `/a-propos` | Laravel information pages with retained reader help and project text |
+| `/tutoriel`, `/a-propos`, `/contact` | Laravel information pages with retained reader help, project text and public scientific contacts |
 | `/tutoriel.php`, `/apropos.php` | Preserved legacy information pages |
 | `/admin/` | Existing editorial application and authentication |
 
@@ -236,8 +236,17 @@ smaller windows. Original page text and seven tutorial illustrations are retaine
 the illustrations now live under `public/variance-design/tutorial`, with source
 hashes in its provenance file. The tutorial still describes the existing reader;
 its content must evolve with the later reader interface. No legacy CSS/JavaScript
-is required by these two pages. Contact remains the existing mail link.
+is required by these two pages. Contact opens a dedicated page containing the existing public mailbox, scientific direction, coordinator and committee. Its Partners link still reaches the legacy page.
 
 To revert this phase, revert its source commit, validate nginx and reload only the
 refactor proxy. Do not restore data or recreate services. The local lane checker
 includes both information pages as well as catalogue, legacy and login checks.
+
+
+### Reader boundary
+
+The [public comparison reader contract](public-reader-contract.md) specifies
+identity resolution, publication checks, the proposed isolated preview namespace,
+XHTML/media boundaries and later storage/network recovery. It is a technical
+specification, not an installed comparison route. Existing comparison URLs and
+reader requests still reach the integrated legacy service.

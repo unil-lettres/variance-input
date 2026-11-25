@@ -26,7 +26,12 @@ class PublicCatalogueController extends Controller
     {
         $this->assertLocalPublicRequest($request);
         return view('public.information', [
-            'activePage' => $request->routeIs('public.tutorial') ? 'tutorial' : 'about',
+            'activePage' => match ($request->route()->getName()) {
+                'public.tutorial' => 'tutorial',
+                'public.about' => 'about',
+                'public.contact' => 'contact',
+                default => abort(404),
+            },
         ]);
     }
 

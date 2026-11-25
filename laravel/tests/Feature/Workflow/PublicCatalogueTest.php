@@ -142,7 +142,7 @@ class PublicCatalogueTest extends TestCase
         $this->get('/catalogue')->assertOk()->assertSee('Designed public work')
             ->assertSee('Editorial description')->assertDontSee('Hidden draft')
             ->assertSee('<details', false)->assertSee('/comparaison/'.$comparison->folder, false);
-        foreach (['/public-entry', '/catalogue', '/tutoriel', '/a-propos'] as $path) {
+        foreach (['/public-entry', '/catalogue', '/tutoriel', '/a-propos', '/contact'] as $path) {
             $this->withHeaders(['X-Forwarded-Prefix' => '/admin'])->get($path)->assertNotFound();
         }
         $this->flushHeaders();
@@ -152,6 +152,7 @@ class PublicCatalogueTest extends TestCase
             $this->get('/catalogue')->assertOk();
             $this->get('/tutoriel')->assertOk();
             $this->get('/a-propos')->assertOk();
+            $this->get('/contact')->assertOk();
             $this->get('/')->assertStatus(503);
         } finally {
             app(AdminMaintenanceMode::class)->deactivate();
@@ -171,6 +172,16 @@ class PublicCatalogueTest extends TestCase
             ->assertSee('href="/catalogue"', false);
     }
 
+    public function test_contact_preserves_public_contacts_and_scientific_credits(): void
+    {
+        $this->get('/public-entry')->assertOk()->assertSee('href="/contact"', false);
+        $this->get('/contact')->assertOk()->assertSee('data-default-icon="Contact"', false)
+            ->assertSee('mailto:variance@unil.ch', false)->assertSee('Rudolf Mahrer')
+            ->assertSee('Joël Zufferey')->assertSee('Maxime Hoffmann')
+            ->assertSee('Comité scientifique')->assertSee('Anne Réach-Ngô')
+            ->assertSee('href="/partenaires.php"', false);
+    }
+
     public function test_preview_is_not_available_in_production(): void
     {
         $this->app->instance('env', 'production');
@@ -179,5 +190,6 @@ class PublicCatalogueTest extends TestCase
         $this->get('/catalogue')->assertNotFound();
         $this->get('/tutoriel')->assertNotFound();
         $this->get('/a-propos')->assertNotFound();
+        $this->get('/contact')->assertNotFound();
     }
 }
