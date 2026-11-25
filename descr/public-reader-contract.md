@@ -130,7 +130,7 @@ An error anywhere rejects the whole comparison. Raw originals are never rewritte
 Validated fragments are available only through `PublicComparisonContent`'s explicit
 accessor, with raw-byte hashes and sizes; they are not automatically rendered or
 included in its JSON representation. The local preview embeds only the validated
-source/target fragments; it does not expose individual component paths or a file API.
+source/target fragments; it does not expose individual XHTML component paths.
 
 Views must place fragments in neutral reader containers, outside application
 links/forms and in the appropriate text/list context. Keep DOM queries scoped to
@@ -164,6 +164,63 @@ within the published media boundary; never trust arbitrary remote URLs or expose
 editorial source trees. Missing/empty images need a usable text-only presentation.
 The six XHTML components remain required for comparison publication.
 
+### Published facsimile access
+
+`PublicReaderMedia` resolves each version folder from the already resolved source/
+target record, not by splitting the comparison folder. It reads the publisher's
+lowercased `images_{role}_{author--work--comparison}.json` in that version's published
+directory. A manifest is a JSON list capped at 1 MiB and 5,000 entries. Its `big`
+path (or `small` when `big` is absent) must be exactly `/uploads/{author}/{work}/
+{resolved version}/{filename}`, with a bounded plain JPEG/PNG filename. Remote,
+encoded, nested, cross-version and unsupported paths reject the entire role.
+Unused thumbnail/other fields are not fetched or emitted. Ordering and missing
+image slots are retained: filtering a missing page must never renumber later pages.
+Missing/empty/invalid media does not invalidate otherwise readable text.
+
+Images use GET/HEAD `/reader-preview/{author}/{work}/comparaison/{comparison}/
+facsimiles/{source|target}/{one-based ordinal}`. Each request repeats local/testing,
+raw-URI/prefix, fresh publication and manifest-membership checks. No general file
+path, editorial dataset or remote fetch parameter is accepted. `PublicReaderFile`
+reads exact regular files beneath the configured published root, rejects symlinks
+including aliases within that root, checks descriptor/path identity and performs a
+second bounded read. It returns bytes, never includes PHP or streams a later reopen.
+Files are capped at 24 MiB; image headers and MIME must agree on JPEG/PNG, with at
+most 100 million pixels. These preview limits are not a full-corpus qualification.
+Images are served from the validated bytes with fixed MIME, no-store, nosniff and
+a restrictive sandbox CSP. Missing/invalid/out-of-range requests return 404.
+Per-request checks do not provide an atomic publication-generation guarantee.
+
+The browser displays one image per role with previous/next, numeric selection and
+a separate full-image link. Numeric `data-image-name` on existing page markers
+selects that one-based manifest slot, preserving the legacy convention (including
+leading zeroes). Out-of-range markers are not silently clamped. Image load failure
+is explicit and preserves both texts; a later valid selection restores the image.
+Raw TEI `pb` facsimile basenames are not mapped to images by this slice.
+
+### Chapter ownership and navigation
+
+The historical `chapters` table has a folder key and no comparison foreign key.
+`PublicReaderChapters` first requires that the resolved comparison alone owns that
+folder across all comparisons, including drafts and other works. Ambiguity withholds
+the chapter list; it must not borrow another work's chapters. No schema or data
+repair is performed. A later ownership migration needs a separately qualified
+mapping and recovery boundary.
+
+The bounded chapter read accepts at most 2,000 rows, both NULL/0 roots and a complete
+acyclic parent tree of depth at most 20, preserving ID order within each level.
+Orphans/cycles/invalid rows withhold the whole list. Source and target labels are
+escaped separately and blank labels remain blank. Navigation matches each exact
+visible `.page-number` label, then its zero-based `id_tome_source/target` occurrence,
+as the existing public reader does. It scrolls both available destinations and
+selects their facsimiles. A missing destination is reported; it never silently
+chooses the first occurrence. No-JavaScript users retain the texts, first images
+and full-image links, with the navigation limitation stated explicitly.
+
+The legacy Apache rewrite accepts an optional numeric chapter suffix, but the
+reviewed `display.php` does not consume that request parameter; its chapter UI
+uses `goToPageNumber` instead. This preview does not introduce canonical chapter
+URLs or guess a suffix-to-row mapping. Those deep links require separate evidence.
+
 ## Navigation and presentation
 
 The supplied design defines a compact catalogue/tool column, two text panes,
@@ -180,7 +237,7 @@ correspondence: source/target IDs are indexed only inside the reader panes, with
 legacy `corresp` and comma-separated fragment links handled without constructing
 selectors from content. Resolved links highlight, scroll and focus their targets;
 missing targets are marked unavailable. This is not continuous scroll alignment
-or the complete variation/chapter/facsimile interface. Desktop panes scroll
+or the complete variation/settings interface. Desktop panes scroll
 independently; narrow screens use normal document flow and stacked text below
 650px. Basic texts and catalogue/legacy links remain available without JavaScript.
 
@@ -220,5 +277,8 @@ Preview source rollback removes its routes/views and validates/reloads only the
 local proxy. The accompanying demo preparation changes six synthetic published
 XHTML files, with exact checked recovery bytes and a scoped restore command in
 [parallel development](parallel-development.md#local-reader-text-preview).
-No database or real media restore is involved. Storage/network migration has a
-separate recovery boundary and cannot reuse this limited preview recovery claim.
+The later additive navigation demo has its own scoped recovery: verify/delete its
+one comparison and two chapter rows plus twelve exact new synthetic files, retaining
+the private SQL capture. Restore that demo before reverting its helper/source.
+Neither step restores a real database or corpus. Storage/network migration has a
+separate recovery boundary and cannot reuse these limited preview recovery claims.

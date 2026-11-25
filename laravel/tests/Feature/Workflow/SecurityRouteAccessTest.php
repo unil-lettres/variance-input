@@ -23,6 +23,7 @@ class SecurityRouteAccessTest extends TestCase
             'GET contact',
             'GET catalogue-preview', // Local-only public page; its environment/prefix guards are tested separately.
             'GET reader-preview/{author}/{work}/comparaison/{comparison}', // Local/testing only; PublicReaderPreviewTest covers its guards.
+            'GET reader-preview/{author}/{work}/comparaison/{comparison}/facsimiles/{role}/{index}', // Fresh publication/manifest checks on each image request.
             'GET login',
             'POST login',
             'GET maintenance',

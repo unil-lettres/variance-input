@@ -257,8 +257,10 @@ On the refactor lane only, open
 `http://127.0.0.1:18182/reader-preview/lane_fixture/reader_fixture/comparaison/v1-v2`.
 The first two-pane view includes keyboard-accessible marker correspondence,
 catalogue return and an explicit link to the complete legacy reader. It uses the
-supplied fonts/brown colour, with responsive text flow. Facsimiles, variation
-inventories, chapters and canonical URL replacement are not implemented here.
+supplied fonts/brown colour, with responsive text flow. The initial text-only
+fixture has no media/chapter dataset; the additive navigation demo below covers
+those features. Variation inventories and canonical URL replacement remain outside
+this preview.
 Catalogue comparison links deliberately continue to open the complete reader.
 
 The original lane initializer creates block-shaped placeholder XHTML that the
@@ -297,3 +299,46 @@ fixture backup and `.lane/reader-preview-nginx-before.conf` for review; never co
 an old proxy preimage over later unrelated changes. There is no SQL or real media
 restore. The independent maintenance worktree/branch remains the production
 hotfix starting point; this preview is not a maintenance release dependency.
+
+### Local facsimile and chapter demo
+
+The additive demo is
+`http://127.0.0.1:18182/reader-preview/lane_fixture/reader_fixture/comparaison/v1-v2-preview`.
+It has distinct source/target images, two chapters and repeated printed page label
+`1` in separate volumes, exercising zero-based occurrence selection. All images
+are visibly labelled synthetic. The existing `v1-v2` fixture is preserved.
+
+```sh
+python3 -B ops/local-lane/reader-navigation-fixture.py apply
+python3 -B ops/local-lane/reader-navigation-fixture.py verify
+```
+
+The helper verifies the isolated lane, zero accounts and exact existing fixture
+relationships. Before adding data it captures the local database in private
+`.lane/reader-navigation-recovery/`, checking its nonempty dump structure/footer.
+This capture is retained; it is not a claimed full database restore rehearsal.
+It creates one synthetic comparison and two chapter rows, plus twelve exact new
+published files (six XHTML, four generated PNGs, two manifests). It never overwrites
+pre-existing paths. The receipt records row/file hashes and created directories.
+Unknown files, changed rows or an interrupted preparation stop for review.
+
+For scoped recovery, while the helper/source is still present:
+
+```sh
+python3 -B ops/local-lane/reader-navigation-fixture.py restore
+```
+
+It verifies the exact recorded database rows and file hashes, deletes only its
+three rows/twelve files and removes only its newly created directories when empty.
+Other rows/files and the earlier fixture remain. Do not replay the full SQL capture
+over later work as a routine rollback. Restore this demo before reverting the
+navigation implementation; bind-mounted application source needs no proxy change,
+container recreation or network/storage migration. If also recovering the earlier
+text-only preview, follow its separate six-file recovery above afterwards.
+
+The reader now offers image selection, full-image access and chapter navigation
+only through fresh publication/manifest checks and unambiguous chapter ownership.
+An invalid/missing image remains an explicit text-only case. The historical folder-
+only chapter schema can be ambiguous across works; this preview withholds those
+lists and does not migrate or repair their ownership. Full corpus, native Safari,
+graphic-design and deployment acceptance remain separate.

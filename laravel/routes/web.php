@@ -54,6 +54,19 @@ Route::get('/reader-preview/{author}/{work}/comparaison/{comparison}', \App\Http
         \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
     ])->name('public.reader.preview');
 
+Route::get('/reader-preview/{author}/{work}/comparaison/{comparison}/facsimiles/{role}/{index}', \App\Http\Controllers\PublicReaderMediaController::class)
+    ->where(['author' => '[A-Za-z0-9_-]{1,255}', 'work' => '[A-Za-z0-9_-]{1,255}', 'comparison' => '[A-Za-z0-9_-]{1,255}',
+        'role' => 'source|target', 'index' => '[1-9][0-9]{0,3}'])
+    ->withoutMiddleware([
+        \App\Http\Middleware\AdminMaintenanceMode::class,
+        \Illuminate\Cookie\Middleware\EncryptCookies::class,
+        \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
+        \Illuminate\Session\Middleware\StartSession::class,
+        \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+        \Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class,
+        \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
+    ])->name('public.reader.facsimile');
+
 Route::get('/health', [HealthController::class, 'index']);
 
 Route::get('/maintenance', function (\App\Services\AdminMaintenanceMode $maintenanceMode) {

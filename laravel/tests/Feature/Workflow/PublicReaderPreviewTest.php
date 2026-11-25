@@ -66,8 +66,8 @@ class PublicReaderPreviewTest extends TestCase
         foreach (["default-src 'none'", "script-src 'self'", "base-uri 'none'", "frame-ancestors 'none'", "form-action 'none'"] as $rule) $this->assertStringContainsString($rule, $csp);
         $this->assertStringNotContainsString('unsafe-inline', $csp);
         $response->assertHeader('X-Content-Type-Options', 'nosniff')->assertHeader('X-Frame-Options', 'DENY');
-        $this->assertCount(1, $queries);
-        $this->assertStringStartsWith('select ', strtolower($queries[0]['query']));
+        $this->assertCount(3, $queries); // Resolver, unambiguous chapter ownership, chapter rows.
+        foreach ($queries as $query) $this->assertStringStartsWith('select ', strtolower($query['query']));
     }
 
     public function test_request_boundaries_reject_before_reading_the_database(): void
