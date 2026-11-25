@@ -259,6 +259,20 @@ neither routes nor proxy/storage/network configuration.
 
 ### Reader layout
 
+The November20 charter and Figma reader frame `27:1807` were reviewed again on
+November25. The preview uses the supplied Chapitrage, Reglages and four variation
+SVGs, with original bytes/hashes in the design asset provenance. They are decorative
+CSS masks following the control colour in either contrast mode; native disclosure
+labels and keyboard behavior remain available independently of the artwork. The
+reader menu includes the same `/admin/` entry as the supplied frame and entry pages.
+
+This is not full visual parity: the mockup has larger facsimile areas, image-pane
+hide/expand controls, pictogram-led tool groups and a catalogue-to-tool transition.
+The preview retains its compact images and labelled disclosures while those layout
+behaviors are qualified. The dark palette and small-screen stacking are local
+adaptations, not approved mobile/dark design frames. Catalogue work descriptions
+remain available in a side panel or inline even where the sketch omits that content.
+
 The supplied design defines a compact catalogue/tool column, two text panes,
 facsimile panes and controls for chapters, settings and variation types. A staged
 preview may implement text panes first, but must not present inactive facsimile or

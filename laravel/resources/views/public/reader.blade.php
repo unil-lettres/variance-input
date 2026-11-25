@@ -7,7 +7,7 @@
     <link rel="icon" type="image/svg+xml" href="/variance-design/Favicon.svg">
     <link rel="preload" href="/variance-design/ISCitadel-Regular.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/variance-design/entry.css">
-    <link rel="stylesheet" href="/variance-design/reader.css?v=reader-display-2">
+    <link rel="stylesheet" href="/variance-design/reader.css?v=reader-design-1">
     <script src="/variance-design/reader.js?v=reader-display-3" defer></script>
 </head>
 <body class="variance-entry reader-page">
@@ -20,6 +20,7 @@
                 <a href="/tutoriel">Tutoriel</a>
                 <a href="/a-propos">À propos</a>
                 <a href="/contact">Contact</a>
+                <a href="/admin/">Admin</a>
             </nav>
             <div class="reader-context">
                 <p>{{ $resolved->author['name'] }}</p>
@@ -53,7 +54,7 @@
             </div>
             @if($content !== null)
                 <details class="reader-display">
-                    <summary>Affichage</summary>
+                    <summary><span class="reader-tool-icon" data-tool-icon="Reglages" aria-hidden="true"></span>Affichage</summary>
                     @foreach(['size' => 'Taille du texte', 'leading' => 'Interligne'] as $setting => $label)
                         <fieldset>
                             <legend>{{ $label }}</legend>
@@ -82,7 +83,7 @@
                     </fieldset>
                     @foreach(['s' => 'Suppressions', 'i' => 'Insertions', 'r' => 'Remplacements', 'd' => 'Déplacements'] as $kind => $label)
                         <details class="reader-inventory">
-                            <summary id="reader-inventory-{{ $kind }}">{{ $label }}<span data-inventory-count="{{ $kind }}"></span></summary>
+                            <summary id="reader-inventory-{{ $kind }}"><span class="reader-tool-icon" data-tool-icon="{{ ['s' => 'Suppression', 'i' => 'Insertion', 'r' => 'Remplacement', 'd' => 'Deplacement'][$kind] }}" aria-hidden="true"></span>{{ $label }}<span data-inventory-count="{{ $kind }}"></span></summary>
                             @if(trim($content->componentHtml($kind.'.xhtml')) === '')
                                 <p class="reader-inventory-empty">Aucune variante dans cet inventaire.</p>
                             @else
@@ -96,7 +97,7 @@
             @endif
             @if($chapters['state'] === 'available')
                 <details class="reader-chapters">
-                    <summary>Chapitres</summary>
+                    <summary><span class="reader-tool-icon" data-tool-icon="Chapitrage" aria-hidden="true"></span>Chapitres</summary>
                     <p class="reader-chapter-help">Chaque titre rejoint les pages correspondantes des deux textes.</p>
                     <table><thead><tr><th>Source</th><th>Cible</th></tr></thead><tbody>
                     @foreach($chapters['rows'] as $chapter)

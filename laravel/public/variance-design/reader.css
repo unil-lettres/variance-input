@@ -103,3 +103,11 @@
 .reader-page[data-reader-contrast=dark]{color-scheme:dark;--tool:#f3ece6;--reader-surface:#241f1f;--reader-border:#9b8585;--reader-border-subtle:#6b5959;--reader-mark:#ffffff12;--reader-muted:#cbbbbb;--reader-active-text:#241f1f}
 .reader-page[data-reader-contrast=dark] .page-marker img{filter:invert(1)}
 .reader-page button:focus-visible,.reader-page input:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+.reader-tool-icon{display:inline-block;width:28px;height:28px;margin-right:8px;vertical-align:middle;background:currentColor;-webkit-mask:var(--reader-tool-icon) center/contain no-repeat;mask:var(--reader-tool-icon) center/contain no-repeat}
+.reader-tool-icon[data-tool-icon=Chapitrage]{--reader-tool-icon:url("Chapitrage.svg")}
+.reader-tool-icon[data-tool-icon=Reglages]{--reader-tool-icon:url("Reglages.svg")}
+.reader-tool-icon[data-tool-icon=Suppression]{--reader-tool-icon:url("Suppression.svg")}
+.reader-tool-icon[data-tool-icon=Insertion]{--reader-tool-icon:url("Insertion.svg")}
+.reader-tool-icon[data-tool-icon=Remplacement]{--reader-tool-icon:url("Remplacement.svg")}
+.reader-tool-icon[data-tool-icon=Deplacement]{--reader-tool-icon:url("Deplacement.svg")}

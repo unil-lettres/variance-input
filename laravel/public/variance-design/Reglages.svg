@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Calque_2" data-name="Calque 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90.99 88.82">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #663030;
+      }
+    </style>
+  </defs>
+  <g id="Calque_1-2" data-name="Calque 1">
+    <g>
+      <rect class="cls-1" x="87.9" y="34.36" width="3.09" height="20.1"/>
+      <rect class="cls-1" x="73.55" y="52.91" width="11.89" height="3.09"/>
+      <rect class="cls-1" x="73.55" y="32.81" width="11.89" height="3.09"/>
+      <polygon class="cls-1" points="76.94 9.98 59.49 0 57.95 2.68 75.41 12.66 76.94 9.98"/>
+      <polygon class="cls-1" points="72.84 14.03 66.94 24.35 69.62 25.89 75.52 15.57 72.84 14.03"/>
+      <polygon class="cls-1" points="58.07 5.59 55.39 4.05 49.49 14.37 52.17 15.91 58.07 5.59"/>
+      <polygon class="cls-1" points="33.04 2.68 31.5 0 14.05 9.98 15.59 12.66 33.04 2.68"/>
+      <rect class="cls-1" x="35.66" y="4.03" width="3.09" height="11.89" transform="translate(-.04 19.8) rotate(-29.78)"/>
+      <polygon class="cls-1" points="18.15 14.03 15.47 15.57 21.37 25.89 24.05 24.35 18.15 14.03"/>
+      <rect class="cls-1" y="34.36" width="3.09" height="20.1"/>
+      <rect class="cls-1" x="5.55" y="32.81" width="11.89" height="3.09"/>
+      <rect class="cls-1" x="5.55" y="52.91" width="11.89" height="3.09"/>
+      <polygon class="cls-1" points="14.05 78.84 31.5 88.82 33.04 86.14 15.59 76.16 14.05 78.84"/>
+      <polygon class="cls-1" points="15.47 73.25 18.15 74.79 24.05 64.47 21.37 62.93 15.47 73.25"/>
+      <rect class="cls-1" x="31.26" y="77.29" width="11.89" height="3.09" transform="translate(-49.69 71.91) rotate(-60.18)"/>
+      <polygon class="cls-1" points="57.95 86.14 59.49 88.82 76.94 78.84 75.41 76.16 57.95 86.14"/>
+      <rect class="cls-1" x="52.24" y="72.89" width="3.09" height="11.89" transform="translate(-32.09 37.19) rotate(-29.82)"/>
+      <polygon class="cls-1" points="72.84 74.79 75.52 73.25 69.62 62.93 66.94 64.47 72.84 74.79"/>
+    </g>
+  </g>
+</svg>

@@ -36,6 +36,30 @@
     {
       "file": "Admin.svg",
       "sha256": "03e78ffcea8902b61834eba4f02fca6289e7913a9cb6a010de8a003443376a7a"
+    },
+    {
+      "file": "Chapitrage.svg",
+      "sha256": "429a069827302236d6c54367fb4c08964234314e86a587f8de23917c5f55025e"
+    },
+    {
+      "file": "Reglages.svg",
+      "sha256": "d2165ab373af559a4614783d4e14f2673f14e14952a393e5dad7600879f92ac4"
+    },
+    {
+      "file": "Suppression.svg",
+      "sha256": "8badf53b76ccb621ee8c6566cd61e84ffb7f4404f5c9f675f8dc4a487806e348"
+    },
+    {
+      "file": "Insertion.svg",
+      "sha256": "2bc9fcfa933509162e0c27bd2844c1fb57eb850dd08ddae56213193d379a49d8"
+    },
+    {
+      "file": "Remplacement.svg",
+      "sha256": "2d4cef5f399b0c1c0c6730ffc227a3a8d7a0efdd366de83c6cb3085bd272b2b3"
+    },
+    {
+      "file": "Deplacement.svg",
+      "sha256": "17221b3c324d286b01dc81cd8a41853b9d13e1fd4288d766f89f455e93601857"
     }
   ]
 }
