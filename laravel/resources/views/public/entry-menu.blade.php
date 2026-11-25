@@ -1,5 +1,9 @@
-<nav class="entry-menu" aria-label="Navigation principale" data-default-icon="{{ $catalogueOpen ? 'Catalogue' : 'Variance' }}">
-    <a class="brand" href="/" data-icon="Variance" @if(!$catalogueOpen) aria-current="page" @endif>Variance</a>
+@php
+    $activePage = $activePage ?? ($catalogueOpen ? 'catalogue' : 'landing');
+    $defaultIcon = ['landing' => 'Variance', 'catalogue' => 'Catalogue', 'tutorial' => 'Tutoriel', 'about' => 'A_Propos'][$activePage];
+@endphp
+<nav class="entry-menu" aria-label="Navigation principale" data-default-icon="{{ $defaultIcon }}">
+    <a class="brand" href="/" data-icon="Variance" @if($activePage === 'landing') aria-current="page" @endif>Variance</a>
     <a href="/catalogue" data-icon="Catalogue" @if($catalogueOpen) aria-current="page" @endif>Catalogue</a>
     @if($catalogueOpen)
         <div class="catalogue-tree">
@@ -10,9 +14,9 @@
             @include('public.design-pagination')
         </div>
     @endif
-    <a href="/tutoriel.php" data-icon="Tutoriel">Tutoriel</a>
-    <a href="/apropos.php" data-icon="A_Propos">À propos</a>
+    <a href="/tutoriel" data-icon="Tutoriel" @if($activePage === 'tutorial') aria-current="page" @endif>Tutoriel</a>
+    <a href="/a-propos" data-icon="A_Propos" @if($activePage === 'about') aria-current="page" @endif>À propos</a>
     <a href="mailto:variance@unil.ch" data-icon="Contact">Contact</a>
     <a href="/admin/" data-icon="Admin">Admin</a>
-    <img class="entry-pictogram" src="/variance-design/{{ $catalogueOpen ? 'Catalogue' : 'Variance' }}.svg" alt="" aria-hidden="true" width="180" height="130">
+    <img class="entry-pictogram" src="/variance-design/{{ $defaultIcon }}.svg" alt="" aria-hidden="true" width="180" height="130">
 </nav>

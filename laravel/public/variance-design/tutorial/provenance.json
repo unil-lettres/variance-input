@@ -1,0 +1,13 @@
+{
+  "source": "existing tracked variance/img/tutoriel illustrations",
+  "purpose": "preserve current reader instructions during the public-page migration",
+  "files": {
+    "comparaison1.jpg": "3fcbd8131bb6afe79b15a23dbdee60d69502ae6ea2a54202e48f1c3d10d92336",
+    "comparaison_couleurs.jpg": "71cb3b58b501b562bb82e1ea4ee5b3ea53178642e88c0f885fef36aaa91bc743",
+    "icone_op.jpg": "9ad838cb8600301f7d5be30b38c9bb8d0f8d02114f876d3a251f362e7c0e6f45",
+    "icone_settings.jpg": "18214360cb19fa8519cb660f542013f9482334720baa59d3c2e5e1cc59ee1423",
+    "icone_tm.jpg": "61b896952e49cc784993e7c865436568c9c26c5c9fedf84729ba396b11c0dc75",
+    "icones_livre.jpg": "36b81567dead8554069ceff364d2759460347b86fd5f684eea78922d4a5d9e06",
+    "icones_pages.jpg": "dc859ee8432f8eec9c8906a6a765823ecb0212b3f9aa69f51657dd23b77855cd"
+  }
+}

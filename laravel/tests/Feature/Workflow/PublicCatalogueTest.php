@@ -142,7 +142,7 @@ class PublicCatalogueTest extends TestCase
         $this->get('/catalogue')->assertOk()->assertSee('Designed public work')
             ->assertSee('Editorial description')->assertDontSee('Hidden draft')
             ->assertSee('<details', false)->assertSee('/comparaison/'.$comparison->folder, false);
-        foreach (['/public-entry', '/catalogue'] as $path) {
+        foreach (['/public-entry', '/catalogue', '/tutoriel', '/a-propos'] as $path) {
             $this->withHeaders(['X-Forwarded-Prefix' => '/admin'])->get($path)->assertNotFound();
         }
         $this->flushHeaders();
@@ -150,10 +150,25 @@ class PublicCatalogueTest extends TestCase
         try {
             $this->get('/public-entry')->assertOk();
             $this->get('/catalogue')->assertOk();
+            $this->get('/tutoriel')->assertOk();
+            $this->get('/a-propos')->assertOk();
             $this->get('/')->assertStatus(503);
         } finally {
             app(AdminMaintenanceMode::class)->deactivate();
         }
+    }
+
+    public function test_public_information_pages_preserve_reader_help_and_use_local_assets(): void
+    {
+        $this->get('/tutoriel')->assertOk()
+            ->assertSee('Mode de circulation')->assertSee('Table des matières')
+            ->assertSee('/variance-design/tutorial/comparaison_couleurs.jpg', false)
+            ->assertSee('data-default-icon="Tutoriel"', false)
+            ->assertDontSee('jquery')->assertDontSee('bootstrap.min.css');
+        $this->get('/a-propos')->assertOk()
+            ->assertSee('Variance critique')->assertSee('mailto:variance@unil.ch', false)
+            ->assertSee('data-default-icon="A_Propos"', false)
+            ->assertSee('href="/catalogue"', false);
     }
 
     public function test_preview_is_not_available_in_production(): void
@@ -162,5 +177,7 @@ class PublicCatalogueTest extends TestCase
         $this->get('/catalogue-preview')->assertNotFound();
         $this->get('/public-entry')->assertNotFound();
         $this->get('/catalogue')->assertNotFound();
+        $this->get('/tutoriel')->assertNotFound();
+        $this->get('/a-propos')->assertNotFound();
     }
 }

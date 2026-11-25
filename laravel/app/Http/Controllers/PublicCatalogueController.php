@@ -22,6 +22,14 @@ class PublicCatalogueController extends Controller
         return view('public.landing');
     }
 
+    public function information(Request $request): View
+    {
+        $this->assertLocalPublicRequest($request);
+        return view('public.information', [
+            'activePage' => $request->routeIs('public.tutorial') ? 'tutorial' : 'about',
+        ]);
+    }
+
     private function assertLocalPublicRequest(Request $request): void
     {
         abort_unless(app()->environment(['local', 'testing']), 404);

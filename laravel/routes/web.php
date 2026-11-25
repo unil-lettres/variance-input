@@ -31,6 +31,13 @@ Route::get('/catalogue-preview', \App\Http\Controllers\PublicCatalogueController
     ->withoutMiddleware([\App\Http\Middleware\AdminMaintenanceMode::class])
     ->name('public.catalogue.preview');
 
+Route::get('/tutoriel', [\App\Http\Controllers\PublicCatalogueController::class, 'information'])
+    ->withoutMiddleware([\App\Http\Middleware\AdminMaintenanceMode::class])
+    ->name('public.tutorial');
+Route::get('/a-propos', [\App\Http\Controllers\PublicCatalogueController::class, 'information'])
+    ->withoutMiddleware([\App\Http\Middleware\AdminMaintenanceMode::class])
+    ->name('public.about');
+
 Route::get('/health', [HealthController::class, 'index']);
 
 Route::get('/maintenance', function (\App\Services\AdminMaintenanceMode $maintenanceMode) {

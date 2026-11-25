@@ -135,6 +135,8 @@ Current local refactor routes:
 | `/catalogue` | New Laravel catalogue: authors → works → comparisons |
 | `/index.php` | Preserved legacy catalogue |
 | `/catalogue-preview` | Laravel parity baseline with legacy presentation |
+| `/tutoriel`, `/a-propos` | Laravel information pages with retained reader help and project text |
+| `/tutoriel.php`, `/apropos.php` | Preserved legacy information pages |
 | `/admin/` | Existing editorial application and authentication |
 
 The exact nginx root location maps to Laravel's internal `/public-entry` route,
@@ -220,3 +222,22 @@ are removed. The successful receipt in private storage makes subsequent runs a
 no-op, not a repair/resynchronization. Unexpected baseline or asset drift stops
 for review. Do not remove volumes or reset the database to retry. These fixtures
 remain local for visual review and must not be imported to a VM.
+
+### Information pages
+
+The local public routes `/tutoriel` and `/a-propos` reuse the same environment and
+forwarded-admin-prefix guards as the catalogue. They remain accessible during
+editorial maintenance; their `/admin/...` counterparts and production-environment
+Laravel requests are rejected. Their legacy `.php` URLs remain unchanged.
+
+The new menu selects each page’s supplied icon. Long information content scrolls
+in a keyboard-focusable left panel on wide/tall windows and in document flow on
+smaller windows. Original page text and seven tutorial illustrations are retained;
+the illustrations now live under `public/variance-design/tutorial`, with source
+hashes in its provenance file. The tutorial still describes the existing reader;
+its content must evolve with the later reader interface. No legacy CSS/JavaScript
+is required by these two pages. Contact remains the existing mail link.
+
+To revert this phase, revert its source commit, validate nginx and reload only the
+refactor proxy. Do not restore data or recreate services. The local lane checker
+includes both information pages as well as catalogue, legacy and login checks.
