@@ -62,7 +62,26 @@
             markers.get(element.id).push(element);
         }
     }
-    const targetsFor = link => {
+    const paneFor = element => panes.find(pane => pane.contains(element));
+    // HTML5 formatting repair can split one validated anchor into identical-ID
+    // fragments (published Flaubert does this). Accept that logical marker only
+    // within one pane and with identical original tags/attributes. Cross-pane or
+    // conflicting IDs remain ambiguous. Keep every fragment's text unchanged.
+    const markerHeads = new Map();
+    const signature = element => JSON.stringify([element.tagName,
+        [...element.attributes].map(attribute => [attribute.name, attribute.value]).sort(([a], [b]) => a.localeCompare(b))]);
+    for (const [id, elements] of markers) {
+        const first = elements[0];
+        if (elements.length === 1 || elements.every(element => paneFor(element) === paneFor(first) && signature(element) === signature(first))) {
+            markerHeads.set(id, first);
+        }
+    }
+    const uniqueMarker = id => markerHeads.get(id) || null;
+    const highlight = (element, className) => {
+        const fragments = markerHeads.has(element.id) ? markers.get(element.id) : [element];
+        for (const fragment of fragments) fragment.classList.add(className);
+    };
+    const referencesFor = link => {
         // Legacy generations use either href or a separate corresp marker.
         const correspondence = link.getAttribute('corresp');
         const explicit = (link.getAttribute('href') || '').split(',').map(value => value.slice(1));
@@ -75,43 +94,125 @@
             && paired && references.length === 1 && ['a'+paired[1], 'b'+paired[1]].includes(references[0])) {
             references = ['a'+paired[1], 'b'+paired[1]];
         }
-        references = [...new Set(references)];
-        return {targets:[...new Set(references.flatMap(id => markers.get(id) || []))],
-            missing:references.filter(id => !markers.has(id)).length};
+        return [...new Set(references)];
     };
+    const noDestination = element => {
+        const references = referencesFor(element);
+        return references.every(id => !id || id === element.id);
+    };
+    // An inventory can provide a missing/self-link's explicit pair. Require a
+    // unique one-to-one pair across the two panes; conflicting proposals stay inert.
+    const proposals = new Map();
+    for (const list of inventories.filter(list => ['r', 'd'].includes(list.dataset.readerInventory))) {
+        for (const link of list.querySelectorAll('a[href], span[href]')) {
+            const references = referencesFor(link);
+            if (references.length !== 2) continue;
+            const [a, b] = references.map(uniqueMarker);
+            if (!a || !b || paneFor(a) === paneFor(b)) continue;
+            for (const [from, to] of [[a, b], [b, a]]) {
+                if (!proposals.has(from)) proposals.set(from, new Set());
+                proposals.get(from).add(to);
+            }
+        }
+    }
+    const inferredPartner = element => {
+        const choices = proposals.get(element);
+        if (!choices || choices.size !== 1) return null;
+        const partner = [...choices][0];
+        if (proposals.get(partner)?.size !== 1) return null;
+        const reverse = referencesFor(partner).filter(id => id !== partner.id);
+        return noDestination(partner) || (reverse.length === 1 && reverse[0] === element.id) ? partner : null;
+    };
+    const targetsFor = link => {
+        const references = referencesFor(link);
+        if (paneFor(link) && noDestination(link)) {
+            const partner = inferredPartner(link);
+            return {targets:partner ? [partner] : [], missing:partner ? 0 : 1};
+        }
+        return {targets:[...new Set(references.map(uniqueMarker).filter(Boolean))],
+            missing:references.filter(id => !uniqueMarker(id)).length};
+    };
+    const oneSided = element => noDestination(element) && uniqueMarker(element.id) === element
+        && ((paneFor(element)?.dataset.readerText === 'source' && element.classList.contains('span_s'))
+            || (paneFor(element)?.dataset.readerText === 'target' && element.classList.contains('span_i')));
+    // Use an actual neighbouring common passage with a unique explicit partner.
+    // No ordinal common-text pairing, fabricated marker, or end-of-text fallback.
+    const contexts = new Map();
+    for (const pane of panes) {
+        const ordered = [...pane.querySelectorAll('[id]')];
+        const common = element => {
+            if (!element.classList.contains('span_c') || uniqueMarker(element.id) !== element) return null;
+            const {targets, missing} = targetsFor(element);
+            if (missing || targets.length !== 1 || paneFor(targets[0]) === pane || !targets[0].classList.contains('span_c')) return null;
+            const reverse = targetsFor(targets[0]);
+            return !reverse.missing && reverse.targets.length === 1 && reverse.targets[0] === element ? targets[0] : null;
+        };
+        const before = new Map();let previous = null;
+        for (const element of ordered) {
+            if (oneSided(element) && previous && !previous.element.contains(element)) before.set(element, previous.partner);
+            const partner = common(element);
+            if (partner) previous = {element, partner};
+        }
+        let next = null;
+        for (const element of [...ordered].reverse()) {
+            if (oneSided(element)) contexts.set(element, before.get(element) || (next && !element.contains(next.element) ? next.partner : null));
+            const partner = common(element);
+            if (partner) next = {element, partner};
+        }
+    }
+    const reveal = element => element.scrollIntoView({block:'center', inline:'nearest', behavior:'instant'});
+    const focusMarker = element => {
+        if (!element.matches('a[href], [tabindex]')) element.setAttribute('tabindex', '-1');
+        element.focus({preventScroll:true});
+    };
+
     const follow = link => {
-        const {targets, missing} = targetsFor(link);
-        if (variationStatus) variationStatus.textContent = !targets.length ? 'Correspondance indisponible dans cet aperçu.'
-            : missing ? 'Correspondance partielle : un repère manque dans les textes.' : 'Passage correspondant affiché.';
-        if (!targets.length) return;
+        const result = oneSided(link) ? {targets:[link], missing:0} : targetsFor(link);
+        const {targets, missing} = result;
         for (const pane of panes) {
-            for (const marker of pane.querySelectorAll('.reader-marker-active')) marker.classList.remove('reader-marker-active');
+            for (const marker of pane.querySelectorAll('.reader-marker-active, .reader-context-marker')) {
+                marker.classList.remove('reader-marker-active', 'reader-context-marker');
+            }
         }
-        for (const target of targets) {
-            target.classList.add('reader-marker-active');
-            target.scrollIntoView({block:'center', inline:'nearest', behavior:'instant'});
+        if (!targets.length) {
+            if (variationStatus) variationStatus.textContent = 'Correspondance indisponible dans cet aperçu.';
+            return;
         }
-        const last = targets[targets.length - 1];
-        if (!last.matches('a[href], [tabindex]')) last.setAttribute('tabindex', '-1');
-        last.focus({preventScroll:true});
+        if (!missing && targets.length === 1 && oneSided(targets[0])) {
+            const selected = targets[0], context = contexts.get(selected);
+            highlight(selected, 'reader-marker-active');reveal(selected);
+            if (context) {highlight(context, 'reader-context-marker');reveal(context);}
+            const kind = selected.classList.contains('span_s') ? 'supprimé' : 'ajouté';
+            if (variationStatus) variationStatus.textContent = context
+                ? `Passage ${kind} ; l’autre texte est positionné sur le contexte voisin.`
+                : `Passage ${kind}, sans correspondant dans l’autre texte. Aucun contexte voisin disponible.`;
+            focusMarker(selected);return;
+        }
+        if (paneFor(link)) highlight(link, 'reader-marker-active');
+        for (const target of targets) {highlight(target, 'reader-marker-active');reveal(target);}
+        if (variationStatus) variationStatus.textContent = missing
+            ? 'Correspondance partielle : un repère manque dans les textes.' : 'Passage correspondant affiché.';
+        focusMarker(targets[targets.length - 1]);
     };
     for (const pane of [...panes, ...inventories]) {
-        for (const link of pane.querySelectorAll('a[href], span[href]')) {
+        const links = pane.matches('[data-reader-text]')
+            ? pane.querySelectorAll('a[href], span[href], a[corresp], span[corresp], .span_c[id], .span_r[id], .span_d[id], .span_s[id], .span_i[id]')
+            : pane.querySelectorAll('a[href], span[href]');
+        for (const link of links) {
             const {targets, missing} = targetsFor(link);
+            link.dataset.readerLink = '';
             if (pane.hasAttribute('data-reader-inventory') && !link.textContent.trim()) {
-                link.classList.add('reader-empty-marker');
-                link.setAttribute('aria-label', 'Repère sans texte');
+                link.classList.add('reader-empty-marker');link.setAttribute('aria-label', 'Repère sans texte');
             }
-            if (!targets.length) {
-                link.setAttribute('aria-disabled', 'true');
-                link.setAttribute('tabindex', '-1');
-                link.setAttribute('title', 'Correspondance indisponible dans cet aperçu');
+            if (oneSided(link)) {
+                link.setAttribute('role', 'button');link.setAttribute('tabindex', '0');
+                link.title = link.classList.contains('span_s') ? 'Situer ce passage supprimé' : 'Situer ce passage ajouté';
+            } else if (!targets.length) {
+                link.setAttribute('aria-disabled', 'true');link.setAttribute('tabindex', '-1');
+                link.title = 'Correspondance indisponible dans cet aperçu';
             } else {
-                if (missing) link.setAttribute('title', 'Correspondance partielle : un repère manque dans les textes');
-                if (link.tagName === 'SPAN') {
-                    link.setAttribute('role', 'link');
-                    link.setAttribute('tabindex', '0');
-                }
+                if (missing) link.title = 'Correspondance partielle : un repère manque dans les textes';
+                if (!link.matches('a[href]')) {link.setAttribute('role', 'link');link.setAttribute('tabindex', '0');}
             }
         }
         const role = pane.dataset.readerText;
@@ -120,19 +221,20 @@
             if (pageMarker && pane.contains(pageMarker) && imageIndex(pageMarker, role) !== null && event.button === 0) {
                 event.preventDefault();openMarker(pageMarker, role);return;
             }
-            const link = event.target.closest('a[href], span[href]');
+            const link = event.target.closest('[data-reader-link]');
             if (!link || !pane.contains(link) || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-            event.preventDefault();
-            follow(link);
+            event.preventDefault();follow(link);
         });
         pane.addEventListener('keydown', event => {
             const pageMarker = event.target.closest('.page-marker[role=button]');
             if (['Enter', ' '].includes(event.key) && pageMarker && pane.contains(pageMarker)) {
                 event.preventDefault();openMarker(pageMarker, role);return;
             }
-            if (event.key !== 'Enter' || !event.target.matches('span[role=link]')) return;
-            event.preventDefault();
-            follow(event.target);
+            const link = event.target.closest('[data-reader-link]');
+            if (!link || !pane.contains(link) || !['Enter', ' '].includes(event.key)) return;
+            if (link.matches('[role=button]') || (event.key === 'Enter' && link.matches('[role=link]'))) {
+                event.preventDefault();follow(link);
+            }
         });
     }
     for (const count of document.querySelectorAll('[data-inventory-count]')) {
@@ -156,6 +258,12 @@
         input.addEventListener('change', applyFilters);
     }
     applyFilters();
+    for (const input of document.querySelectorAll('[data-reader-setting]')) {
+        const key = input.dataset.readerSetting;
+        if (!['size', 'leading'].includes(key) || !['small', 'medium', 'big'].includes(input.value)) continue;
+        const apply = () => {if (input.checked) document.body.dataset[key === 'size' ? 'readerSize' : 'readerLeading'] = input.value;};
+        input.disabled = false;input.addEventListener('change', apply);apply();
+    }
     const pageFor = (role, label, volume) => {
         const pane = panes.find(p => p.dataset.readerText === role);
         return [...(pane?.querySelectorAll('.page-number') || [])].filter(p => p.textContent === label)[Number(volume)];

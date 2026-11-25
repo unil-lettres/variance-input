@@ -376,3 +376,25 @@ restoration commands apply only when reverting their earlier source/data slices.
 See [comparison switching](public-reader-contract.md#switching-comparisons-within-a-work)
 for identity, ordering, label and bounded-candidate rules. Operations #328 retains
 the remaining reader work and acceptance scope.
+
+### Direct passage navigation and reading settings
+
+The reader highlights both ends of a paired text link. Published additions and
+deletions can be selected by pointer or Enter/Space; the opposite pane shows a
+verified neighbouring common passage when one exists, distinguished by a dashed
+outline and a context status. It does not manufacture a counterpart for missing
+replacement/displacement markers. Public-corpus and synthetic checks cover the
+different cases; the retained demo has simple paired text and keeps its original
+fixture bytes.
+
+Open **Affichage** in either demo for text-size and line-spacing radio controls.
+Standard preserves the existing design. Settings affect only the two text panes
+and start at standard on a newly opened comparison. No JavaScript means standard
+reading with the controls explicitly disabled. The retained demo, canonical reader,
+editorial login and independent maintenance lane remain available.
+
+This slice changes bind-mounted source only; revert its source commit to recover
+the preceding interface. No fixture restore, SQL write/restore, proxy reload or
+container/network/storage change is required. Earlier fixture recovery rules remain
+applicable when reverting their owning implementations. The technical limits are
+in the [reader contract](public-reader-contract.md#direct-text-correspondence-and-one-sided-context).

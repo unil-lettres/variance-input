@@ -61,6 +61,8 @@ class PublicReaderPreviewTest extends TestCase
             ->assertSee('Titre &lt;em&gt;littéral&lt;/em&gt;', false)
             ->assertDontSee('<script>metadata()', false)->assertDontSee($this->root, false);
         $this->assertEmpty($response->headers->getCookies());
+        $this->assertSame(6, substr_count($response->getContent(), 'data-reader-setting='));
+        $response->assertSee('Taille du texte')->assertSee('Interligne')->assertSee('Les réglages d’affichage nécessitent JavaScript');
         $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
         $csp = $response->headers->get('Content-Security-Policy');
         foreach (["default-src 'none'", "script-src 'self'", "base-uri 'none'", "frame-ancestors 'none'", "form-action 'none'"] as $rule) $this->assertStringContainsString($rule, $csp);
@@ -105,7 +107,8 @@ class PublicReaderPreviewTest extends TestCase
         File::put($this->directory.'/r.xhtml', '<li><a href="https://external.invalid">Unsafe entry</a></li>');
         $this->get($this->url)->assertStatus(422)->assertDontSee('data-reader-inventory=', false)
             ->assertDontSee('Safe inventory entry')->assertDontSee('Unsafe entry')
-            ->assertDontSee('La promenade commence')->assertDontSee('data-variation-filter=', false);
+            ->assertDontSee('La promenade commence')->assertDontSee('data-variation-filter=', false)
+            ->assertDontSee('data-reader-setting=', false);
     }
 
     public function test_encoded_paths_extra_segments_and_other_methods_do_not_resolve_a_reader(): void

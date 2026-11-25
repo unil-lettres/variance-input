@@ -271,7 +271,8 @@ The current preview adopts the supplied brown reader colour, Citadel fonts and
 compact sidebar/two-pane layout. It provides pane jump links and scoped fragment
 correspondence: source/target IDs are indexed only inside the reader panes, with
 legacy `corresp` and comma-separated fragment links handled without constructing
-selectors from content. Resolved links highlight, scroll and focus their targets;
+selectors from content. Direct paired links highlight both the origin and its
+counterpart, scroll and focus the destination;
 missing targets are marked unavailable. This is not continuous scroll alignment
 or the complete settings interface. Desktop panes scroll
 independently; narrow screens use normal document flow and stacked text below
@@ -281,6 +282,55 @@ Acceptance includes keyboard, narrow-screen and no-JavaScript basic text access,
 representative large/long-label works, native reader/media navigation and bounded
 external-dependency checks. Source/target orientation must be tested using asymmetric
 content; two HTTP 200 responses or matching placeholder text are insufficient.
+
+### Direct text correspondence and one-sided context
+
+Existing fragment/corresp references remain authoritative. A missing/self-link can
+gain a counterpart from an explicit replacement/displacement inventory pair only
+when both markers exist in opposite panes, the pair is unique in both directions
+and an existing reverse link does not contradict it. The relationship remains in
+memory: published hrefs, IDs and text bytes are unchanged. Corresp-only spans and
+derived links support keyboard activation. Competing pairs, unknown destinations
+and self-linked common passages without evidence remain unavailable; common text
+is never paired merely by ordinal position.
+
+Each raw component has unique IDs under the markup validator, but browser HTML5
+formatting repair can split one anchor into multiple DOM elements. Flaubert's
+`ac_01695`/`bc_01695` demonstrate this. Fragments count as one logical marker only
+when they remain in the same pane and have identical original tags/attributes.
+All fragments are highlighted; the first is the navigation/focus destination.
+An ID shared across panes or with conflicting attributes remains ambiguous.
+
+Source suppressions and target insertions without a declared counterpart are
+intrinsically one-sided. Selecting them directly or through their inventory
+highlights that passage. When available, the other pane scrolls to a neighbouring
+common passage with a unique reciprocal common-text reference: prefer the preceding
+common passage, otherwise the following one. A dashed outline and explicit status
+distinguish this contextual position from an exact counterpart. Keyboard Enter/
+Space are supported. Without qualified context, the other pane stays unchanged
+and the limitation is stated.
+
+This is a bounded alternative to legacy ghost-marker positioning. It does not
+insert synthetic anchors, pair common segments by order, use a previous arbitrary
+ghost, or fall back to the end of the opposite text. Missing replacement/displacement
+markers retain their existing unavailable/partial behavior and never use this
+context fallback. Exact legacy scroll-position parity and complete corpus/editorial
+acceptance are not implied.
+
+### Text size and line spacing
+
+The **Affichage** disclosure applies three text-size and three line-spacing choices
+to both text panes. Standard retains the designed 20px desktop/19px narrow-screen
+size and 1.45 line-height. Small/large size factors are 0.8/1.2; compact/airy spacing
+is 1.2/2, following the legacy control semantics. These are presentation-only data
+attributes and fixed CSS rules; no corpus mutation, inline CSS, cookies, storage
+writes or server call. A newly opened comparison starts with standard settings.
+Native radio groups support keyboard operation. Without JavaScript they are
+disabled and their limitation is stated; standard text remains readable.
+
+Typeface/contrast settings, embedded image zoom and complete graphic-design/Safari
+acceptance remain outside this slice. The current Citadel fonts and colour scheme
+remain the default.
 
 ### Variation inventories and emphasis
 
@@ -304,9 +354,8 @@ their corpus text. Keyboard navigation highlights, scrolls and focuses real targ
 Orthographe/Ponctuation controls appear only for categories present in `data-tags`.
 Unchecking a category softens its highlight in texts and inventories; it never
 hides text, removes entries, changes counts or breaks marker navigation. Mixed
-`o, p` variants remain highlighted while either category is enabled. Text-oriented
-replacement-link synthesis, legacy ghost alignment and the
-remaining settings still require separate implementation/qualification.
+`o, p` variants remain highlighted while either category is enabled. Direct pairing,
+one-sided context positioning and remaining presentation limits are specified above.
 
 The November 25 public replay uses five previously captured XHTML bundles and
 fresh public HTML, manifests and a bounded image sample. Four bundles qualify;

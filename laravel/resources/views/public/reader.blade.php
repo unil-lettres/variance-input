@@ -7,8 +7,8 @@
     <link rel="icon" type="image/svg+xml" href="/variance-design/Favicon.svg">
     <link rel="preload" href="/variance-design/ISCitadel-Regular.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/variance-design/entry.css">
-    <link rel="stylesheet" href="/variance-design/reader.css?v=reader-comparisons-1">
-    <script src="/variance-design/reader.js?v=reader-variations-1" defer></script>
+    <link rel="stylesheet" href="/variance-design/reader.css?v=reader-correspondence-1">
+    <script src="/variance-design/reader.js?v=reader-correspondence-1" defer></script>
 </head>
 <body class="variance-entry reader-page">
     <a class="skip-link" href="#reader-main">Aller aux textes</a>
@@ -52,6 +52,18 @@
                 @endif
             </div>
             @if($content !== null)
+                <details class="reader-display">
+                    <summary>Affichage</summary>
+                    @foreach(['size' => 'Taille du texte', 'leading' => 'Interligne'] as $setting => $label)
+                        <fieldset>
+                            <legend>{{ $label }}</legend>
+                            @foreach(['small' => ($setting === 'size' ? 'Petite' : 'Serré'), 'medium' => 'Standard', 'big' => ($setting === 'size' ? 'Grande' : 'Aéré')] as $value => $name)
+                                <label><input type="radio" name="reader-{{ $setting }}" value="{{ $value }}" data-reader-setting="{{ $setting }}" @checked($value === 'medium') disabled> {{ $name }}</label>
+                            @endforeach
+                        </fieldset>
+                    @endforeach
+                    <noscript><p>Les réglages d’affichage nécessitent JavaScript. Le texte reste lisible avec les réglages standard.</p></noscript>
+                </details>
                 <section class="reader-variations" aria-labelledby="reader-variations-label">
                     <h2 id="reader-variations-label">Variantes</h2>
                     <fieldset class="reader-variation-filters" data-variation-filters hidden>
