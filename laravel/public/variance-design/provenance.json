@@ -60,6 +60,71 @@
     {
       "file": "Deplacement.svg",
       "sha256": "17221b3c324d286b01dc81cd8a41853b9d13e1fd4288d766f89f455e93601857"
+    },
+    {
+      "file": "Contraste-01.svg",
+      "sha256": "8b92e1973255ecbd8f2172862286107ff7cae8a7de1832b86a663d7362d0608b",
+      "archive_entry": "_Variance-20261120-Emilie_Candice/__ASSETS/01 PICTO/REGLAGES/Contraste-01.svg"
+    },
+    {
+      "file": "Contraste-02.svg",
+      "sha256": "8d4cc2a5a6ddb8af40ebd520ff3abebcef0f665c219a1febb89b632bf8d42832",
+      "archive_entry": "_Variance-20261120-Emilie_Candice/__ASSETS/01 PICTO/REGLAGES/Contraste-02.svg"
+    },
+    {
+      "file": "Style-01.svg",
+      "sha256": "b3b8a3ee492b4b469f7d65d91c8f69b3c5e79cccd8b110194eda37e3a34e6db1",
+      "archive_entry": "_Variance-20261120-Emilie_Candice/__ASSETS/01 PICTO/REGLAGES/Style-01.svg"
+    },
+    {
+      "file": "Style-02.svg",
+      "sha256": "26442da5d64e828cac2b122b5fe9f9db17468144ca915e3dc9c30f1f682f67ca",
+      "archive_entry": "_Variance-20261120-Emilie_Candice/__ASSETS/01 PICTO/REGLAGES/Style-02.svg"
+    },
+    {
+      "file": "Taille-01.svg",
+      "sha256": "6270e44f48e632ab1a615c8ad1db25790b40a3ab219166ac68516ae000cf9833",
+      "archive_entry": "_Variance-20261120-Emilie_Candice/__ASSETS/01 PICTO/REGLAGES/Taille-01.svg"
+    },
+    {
+      "file": "Taille-03.svg",
+      "sha256": "3f03cb19e4a711c7ce81775d0033422ea31772371d13d271be52bf440f9be962",
+      "archive_entry": "_Variance-20261120-Emilie_Candice/__ASSETS/01 PICTO/REGLAGES/Taille-03.svg"
+    },
+    {
+      "file": "Taille-02.svg",
+      "sha256": "8d4cc2a5a6ddb8af40ebd520ff3abebcef0f665c219a1febb89b632bf8d42832",
+      "archive_entry": "_Variance-20261120-Emilie_Candice/__ASSETS/01 PICTO/REGLAGES/Taille-02.svg"
+    },
+    {
+      "file": "Interlignage-03.svg",
+      "sha256": "ec3c9921ccac9f411426582c3f04502f9c673eeb5dc1c3018f1f9f46feed8127",
+      "archive_entry": "_Variance-20261120-Emilie_Candice/__ASSETS/01 PICTO/REGLAGES/Interlignage-03.svg"
+    },
+    {
+      "file": "Interlignage-02.svg",
+      "sha256": "a1884e4e8dc726040d68c45a9db8163ddc0fbe7eac19967e8a6d103a5c0fe711",
+      "archive_entry": "_Variance-20261120-Emilie_Candice/__ASSETS/01 PICTO/REGLAGES/Interlignage-02.svg"
+    },
+    {
+      "file": "Interlignage-01.svg",
+      "sha256": "3d34d3bfa326059b9be4289a95620f52470cc3204d9278985da5aac921e76f0b",
+      "archive_entry": "_Variance-20261120-Emilie_Candice/__ASSETS/01 PICTO/REGLAGES/Interlignage-01.svg"
+    },
+    {
+      "file": "Navigation-02.svg",
+      "sha256": "9ede6d09a0102b1ff9581872ce0b070a448292325069544e0e18c9dafb92b8b0",
+      "archive_entry": "_Variance-20261120-Emilie_Candice/__ASSETS/01 PICTO/NAVIGATION/Navigation-02.svg"
+    },
+    {
+      "file": "Navigation-03.svg",
+      "sha256": "1ad59e7cc9392e45709a7b6ba67ef725ee4422e5294991bc7f2e407409ab3e85",
+      "archive_entry": "_Variance-20261120-Emilie_Candice/__ASSETS/01 PICTO/NAVIGATION/Navigation-03.svg"
+    },
+    {
+      "file": "Navigation-04.svg",
+      "sha256": "1fedb926bb693e6442678cccefd4d88e98d81c219f2a7b0535797900098092bc",
+      "archive_entry": "_Variance-20261120-Emilie_Candice/__ASSETS/01 PICTO/NAVIGATION/Navigation-04.svg"
     }
   ]
 }

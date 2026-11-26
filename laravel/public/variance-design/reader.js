@@ -3,6 +3,62 @@
     const panes = [...document.querySelectorAll('[data-reader-text]')];
     const inventories = [...document.querySelectorAll('[data-reader-inventory]')];
     const variationStatus = document.querySelector('[data-variation-status]');
+    const drawer = document.querySelector('[data-transformation-drawer]');
+    if (drawer) {
+        const base = document.querySelector('[data-sidebar-base]');
+        const buttons = document.querySelector('[data-transformation-buttons]');
+        const title = drawer.querySelector('h2');
+        const content = drawer.querySelector('[data-drawer-content]');
+        const choices = new Map();
+        let active = null;
+        const closeDrawer = () => {
+            if (drawer.hidden) return;
+            drawer.hidden = true;
+            base.inert = false;
+            for (const {button} of choices.values()) {
+                button.setAttribute('aria-expanded', 'false');
+                button.setAttribute('aria-pressed', 'false');
+            }
+            active?.focus({preventScroll:true});
+        };
+        for (const section of document.querySelectorAll('.reader-inventory')) {
+            const summary = section.querySelector('summary');
+            const kind = summary.id.replace('reader-inventory-', '');
+            const label = summary.textContent.trim();
+            const button = document.createElement('button');
+            button.type = 'button';button.dataset.transformation = kind;
+            button.setAttribute('aria-controls', 'reader-transformation-drawer');
+            button.setAttribute('aria-expanded', 'false');
+            button.setAttribute('aria-pressed', 'false');
+            // Move the supplied artwork/label/count once: never duplicate corpus IDs.
+            button.append(...summary.childNodes);buttons.append(button);
+            section.hidden = true;section.open = true;content.append(section);
+            section.querySelector('ul')?.setAttribute('aria-labelledby', title.id);
+            choices.set(kind, {button, section, label});
+            button.addEventListener('click', () => {
+                if (active !== button) content.scrollTop = 0;
+                active = button;
+                for (const [key, item] of choices) {
+                    item.section.hidden = key !== kind;
+                    item.button.setAttribute('aria-expanded', String(key === kind));
+                    item.button.setAttribute('aria-pressed', String(key === kind));
+                }
+                title.textContent = label;
+                drawer.hidden = false;base.inert = true;
+                title.focus({preventScroll:true});
+            });
+        }
+        drawer.id = 'reader-transformation-drawer';
+        buttons.hidden = false;
+        document.body.classList.add('reader-enhanced');
+        drawer.querySelector('[data-drawer-close]').addEventListener('click', closeDrawer);
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && !drawer.hidden && !event.defaultPrevented
+                && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+                event.preventDefault();closeDrawer();
+            }
+        });
+    }
     const media = new Map();
     for (const box of document.querySelectorAll('[data-reader-media]')) {
         const count = Number(box.dataset.imageCount);
@@ -41,7 +97,10 @@
                 if (!visible && panel.contains(document.activeElement)) visibility.focus({preventScroll:true});
                 panel.hidden = !visible;
                 visibility.setAttribute('aria-expanded', String(visible));
-                visibility.firstChild.textContent = visible ? 'Masquer le fac-similé ' : 'Afficher le fac-similé ';
+                const label = visible ? 'Masquer le fac-similé' : 'Afficher le fac-similé';
+                visibility.querySelector('[data-control-label]').textContent = label+' ';
+                visibility.title = label;
+                visibility.dataset.imageHidden = String(!visible);
                 expand.disabled = !visible;
             });
         };
@@ -50,7 +109,7 @@
             const expanded = expand.getAttribute('aria-pressed') !== 'true';
             box.dataset.imageExpanded = String(expanded);
             expand.setAttribute('aria-pressed', String(expanded));
-            expand.firstChild.textContent = expanded ? 'Réduire le panneau ' : 'Agrandir le panneau ';
+            expand.querySelector('[data-control-label]').textContent = expanded ? 'Réduire le panneau ' : 'Agrandir le panneau ';
         }));
         box.querySelector('[data-image-layout-controls]').hidden = false;
         const setZoom = enlarged => {

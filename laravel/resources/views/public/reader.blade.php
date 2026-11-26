@@ -7,13 +7,16 @@
     <link rel="icon" type="image/svg+xml" href="/variance-design/Favicon.svg">
     <link rel="preload" href="/variance-design/ISCitadel-Regular.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/variance-design/entry.css">
-    <link rel="stylesheet" href="/variance-design/reader.css?v=reader-panels-1">
-    <script src="/variance-design/reader.js?v=reader-panels-1" defer></script>
+    <link rel="stylesheet" href="/variance-design/reader.css?v=reader-drawer-1">
+    <script src="/variance-design/reader.js?v=reader-drawer-1" defer></script>
 </head>
 <body class="variance-entry reader-page">
     <a class="skip-link" href="#reader-main">Aller aux textes</a>
     <div class="reader-shell">
         <aside class="reader-sidebar">
+            <div class="reader-sidebar-upper">
+            <div class="reader-sidebar-base" data-sidebar-base>
+            <div class="reader-sidebar-information">
             <nav class="reader-menu" aria-label="Navigation principale">
                 <a class="brand" href="/">Variance</a>
                 <a href="/catalogue">Catalogue</a>
@@ -52,14 +55,17 @@
                     <a class="reader-notice-link" href="{{ $resolved->notice }}" target="_blank" rel="noopener">Notice <span class="visually-hidden">(nouvel onglet)</span></a>
                 @endif
             </div>
+            </div>
+            <div class="reader-sidebar-tools">
             @if($content !== null)
                 <details class="reader-display">
-                    <summary><span class="reader-tool-icon" data-tool-icon="Reglages" aria-hidden="true"></span>Affichage</summary>
+                    <summary><span class="reader-tool-icon" data-tool-icon="Reglages" aria-hidden="true"></span>Réglages</summary>
+                    <div class="reader-tool-content">
                     @foreach(['size' => 'Taille du texte', 'leading' => 'Interligne'] as $setting => $label)
                         <fieldset>
                             <legend>{{ $label }}</legend>
                             @foreach(['small' => ($setting === 'size' ? 'Petite' : 'Serré'), 'medium' => 'Standard', 'big' => ($setting === 'size' ? 'Grande' : 'Aéré')] as $value => $name)
-                                <label><input type="radio" name="reader-{{ $setting }}" value="{{ $value }}" data-reader-setting="{{ $setting }}" @checked($value === 'medium') disabled> {{ $name }}</label>
+                                <label><input type="radio" name="reader-{{ $setting }}" value="{{ $value }}" data-reader-setting="{{ $setting }}" @checked($value === 'medium') disabled> <span class="reader-setting-icon" data-setting-icon="{{ $setting }}-{{ $value }}" aria-hidden="true"></span>{{ $name }}</label>
                             @endforeach
                         </fieldset>
                     @endforeach
@@ -67,37 +73,24 @@
                         <fieldset>
                             <legend>{{ $label }}</legend>
                             @foreach($choices as $value => $name)
-                                <label><input type="radio" name="reader-{{ $setting }}" value="{{ $value }}" data-reader-setting="{{ $setting }}" @checked($loop->first) disabled> {{ $name }}</label>
+                                <label><input type="radio" name="reader-{{ $setting }}" value="{{ $value }}" data-reader-setting="{{ $setting }}" @checked($loop->first) disabled> <span class="reader-setting-icon" data-setting-icon="{{ $setting }}-{{ $value }}" aria-hidden="true"></span>{{ $name }}</label>
                             @endforeach
                         </fieldset>
                     @endforeach
-                    <noscript><p>Les réglages d’affichage nécessitent JavaScript. Le texte reste lisible avec les réglages standard.</p></noscript>
-                </details>
-                <section class="reader-variations" aria-labelledby="reader-variations-label">
-                    <h2 id="reader-variations-label">Variantes</h2>
                     <fieldset class="reader-variation-filters" data-variation-filters hidden>
                         <legend>Mettre en évidence</legend>
                         <label hidden><input type="checkbox" data-variation-filter="o" checked> Orthographe</label>
                         <label hidden><input type="checkbox" data-variation-filter="p" checked> Ponctuation</label>
                         <p>Décochez pour atténuer ces variantes, sans masquer le texte.</p>
                     </fieldset>
-                    @foreach(['s' => 'Suppressions', 'i' => 'Insertions', 'r' => 'Remplacements', 'd' => 'Déplacements'] as $kind => $label)
-                        <details class="reader-inventory">
-                            <summary id="reader-inventory-{{ $kind }}"><span class="reader-tool-icon" data-tool-icon="{{ ['s' => 'Suppression', 'i' => 'Insertion', 'r' => 'Remplacement', 'd' => 'Deplacement'][$kind] }}" aria-hidden="true"></span>{{ $label }}<span data-inventory-count="{{ $kind }}"></span></summary>
-                            @if(trim($content->componentHtml($kind.'.xhtml')) === '')
-                                <p class="reader-inventory-empty">Aucune variante dans cet inventaire.</p>
-                            @else
-                                <ul data-reader-inventory="{{ $kind }}" tabindex="0" aria-labelledby="reader-inventory-{{ $kind }}">{!! $content->componentHtml($kind.'.xhtml') !!}</ul>
-                            @endif
-                        </details>
-                    @endforeach
-                    <p data-variation-status role="status"></p>
-                    <noscript><p>Les inventaires sont consultables. La navigation simultanée dans les deux textes et les filtres nécessitent JavaScript.</p></noscript>
-                </section>
+                    <noscript><p>Les réglages d’affichage nécessitent JavaScript. Le texte reste lisible avec les réglages standard.</p></noscript>
+                    </div>
+                </details>
             @endif
             @if($chapters['state'] === 'available')
                 <details class="reader-chapters">
-                    <summary><span class="reader-tool-icon" data-tool-icon="Chapitrage" aria-hidden="true"></span>Chapitres</summary>
+                    <summary><span class="reader-tool-icon" data-tool-icon="Chapitrage" aria-hidden="true"></span>Chapitrage</summary>
+                    <div class="reader-tool-content">
                     <p class="reader-chapter-help">Chaque titre rejoint les pages correspondantes des deux textes.</p>
                     <table><thead><tr><th>Source</th><th>Cible</th></tr></thead><tbody>
                     @foreach($chapters['rows'] as $chapter)
@@ -111,9 +104,45 @@
                     </tbody></table>
                     <p class="reader-chapter-status" role="status"></p>
                     <noscript>Pour suivre les chapitres sans JavaScript, ouvrez le lecteur complet.</noscript>
+                    </div>
                 </details>
-            @elseif(in_array($chapters['state'], ['ambiguous', 'unavailable'], true))
-                <p class="reader-chapter-help">Le chapitrage n’est pas disponible dans cet aperçu.</p>
+            @elseif($content !== null)
+                <div class="reader-chapters-placeholder">
+                    <button type="button" disabled title="Le chapitrage n’est pas disponible dans cet aperçu."><span class="reader-tool-icon" data-tool-icon="Chapitrage" aria-hidden="true"></span>Chapitrage</button>
+                    <span class="visually-hidden">Le chapitrage n’est pas disponible dans cet aperçu.</span>
+                </div>
+            @endif
+            </div>
+            </div>
+            @if($content !== null)
+                <section class="reader-drawer" data-transformation-drawer hidden aria-labelledby="reader-drawer-title">
+                    <header class="reader-drawer-heading">
+                        <h2 id="reader-drawer-title" tabindex="-1">Transformations</h2>
+                        <button type="button" data-drawer-close aria-label="Fermer la liste des transformations" title="Fermer la liste des transformations">
+                            <span class="reader-control-icon" data-control-icon="close" aria-hidden="true"></span>
+                        </button>
+                    </header>
+                    <div class="reader-drawer-content" data-drawer-content></div>
+                </section>
+            @endif
+            </div>
+            @if($content !== null)
+                <section class="reader-variations" aria-labelledby="reader-variations-label">
+                    <h2 id="reader-variations-label">Transformations</h2>
+                    <div class="reader-transformation-buttons" data-transformation-buttons hidden></div>
+                    @foreach(['s' => 'Suppressions', 'i' => 'Insertions', 'd' => 'Déplacements', 'r' => 'Remplacements'] as $kind => $label)
+                        <details class="reader-inventory">
+                            <summary id="reader-inventory-{{ $kind }}"><span class="reader-tool-icon" data-tool-icon="{{ ['s' => 'Suppression', 'i' => 'Insertion', 'r' => 'Remplacement', 'd' => 'Deplacement'][$kind] }}" aria-hidden="true"></span>{{ $label }}<span data-inventory-count="{{ $kind }}"></span></summary>
+                            @if(trim($content->componentHtml($kind.'.xhtml')) === '')
+                                <p class="reader-inventory-empty">Aucune variante dans cet inventaire.</p>
+                            @else
+                                <ul data-reader-inventory="{{ $kind }}" tabindex="0" aria-labelledby="reader-inventory-{{ $kind }}">{!! $content->componentHtml($kind.'.xhtml') !!}</ul>
+                            @endif
+                        </details>
+                    @endforeach
+                    <p data-variation-status role="status"></p>
+                    <noscript><p>Les inventaires sont consultables. La navigation simultanée dans les deux textes et les filtres nécessitent JavaScript.</p></noscript>
+                </section>
             @endif
         </aside>
         <main id="reader-main" class="reader-main" tabindex="-1">
@@ -131,6 +160,7 @@
                 <div class="reader-columns">
                     @foreach(['source' => ['Texte source', $resolved->source], 'target' => ['Texte cible', $resolved->target]] as $role => [$label, $version])
                         <section id="reader-{{ $role }}-pane" class="reader-pane" aria-labelledby="reader-{{ $role }}-label">
+                            <div class="reader-facsimile-zone">
                             <header class="reader-pane-heading">
                                 <p>{{ $label }}</p>
                                 <h2 id="reader-{{ $role }}-label">{{ $version['name'] }}</h2>
@@ -138,17 +168,17 @@
                             @if($media[$role]['count'] > 0)
                                 <div class="reader-facsimile" data-reader-media="{{ $role }}" data-image-count="{{ $media[$role]['count'] }}" data-image-base="{{ $media[$role]['base'] }}">
                                     <div class="reader-image-layout-controls" data-image-layout-controls hidden>
-                                        <button type="button" data-image-toggle aria-expanded="true" aria-controls="reader-image-panel-{{ $role }}">Masquer le fac-similé <span class="visually-hidden">{{ $role === 'source' ? 'source' : 'cible' }}</span></button>
-                                        <button type="button" data-image-expand aria-pressed="false" aria-controls="reader-image-viewport-{{ $role }}">Agrandir le panneau <span class="visually-hidden">{{ $role === 'source' ? 'source' : 'cible' }}</span></button>
+                                        <button type="button" data-image-toggle aria-expanded="true" aria-controls="reader-image-panel-{{ $role }}" title="Masquer le fac-similé"><span data-control-label class="visually-hidden">Masquer le fac-similé </span><span class="reader-control-icon" data-control-icon="close" aria-hidden="true"></span><span class="visually-hidden">{{ $role === 'source' ? 'source' : 'cible' }}</span></button>
+                                        <button type="button" data-image-expand aria-pressed="false" aria-controls="reader-image-viewport-{{ $role }}"><span data-control-label>Agrandir le panneau </span><span class="visually-hidden">{{ $role === 'source' ? 'source' : 'cible' }}</span></button>
                                     </div>
                                     <div id="reader-image-panel-{{ $role }}" data-image-panel>
                                         <div class="reader-image-controls">
-                                            <button type="button" data-image-prev disabled aria-label="Fac-similé précédent">←</button>
+                                            <button type="button" data-image-prev disabled aria-label="Fac-similé précédent" title="Fac-similé précédent"><span class="reader-control-icon" data-control-icon="previous" aria-hidden="true"></span></button>
                                             <label for="reader-image-{{ $role }}">Image</label>
                                             <input id="reader-image-{{ $role }}" type="number" min="1" max="{{ $media[$role]['count'] }}" value="1" data-image-index aria-label="Numéro du fac-similé {{ $role === 'source' ? 'source' : 'cible' }}" disabled>
                                             <span>sur {{ $media[$role]['count'] }}</span>
-                                            <button type="button" data-image-next disabled aria-label="Fac-similé suivant">→</button>
-                                            <button type="button" data-image-zoom disabled aria-pressed="false" aria-controls="reader-image-viewport-{{ $role }}">Zoom ×2</button>
+                                            <button type="button" data-image-next disabled aria-label="Fac-similé suivant" title="Fac-similé suivant"><span class="reader-control-icon" data-control-icon="next" aria-hidden="true"></span></button>
+                                            <button type="button" data-image-zoom disabled aria-pressed="false" aria-controls="reader-image-viewport-{{ $role }}" title="Zoom ×2"><span class="reader-control-icon" data-control-icon="zoom" aria-hidden="true"></span><span class="visually-hidden">Zoom ×2</span></button>
                                             <a data-image-open href="{{ $media[$role]['base'] }}1" target="_blank" rel="noopener">Ouvrir l’image <span class="visually-hidden">(nouvel onglet)</span></a>
                                         </div>
                                         <div id="reader-image-viewport-{{ $role }}" class="reader-image-viewport" data-image-viewport tabindex="0" role="region" aria-label="Fac-similé {{ $role === 'source' ? 'source' : 'cible' }}">
@@ -162,6 +192,7 @@
                             @else
                                 <p class="reader-image-missing">Aucun fac-similé disponible pour ce texte dans cet aperçu.</p>
                             @endif
+                            </div>
                             <div class="reader-text" data-reader-text="{{ $role }}" tabindex="0" role="region" aria-labelledby="reader-{{ $role }}-label">{!! $content->componentHtml($role.'.xhtml') !!}</div>
                         </section>
                     @endforeach

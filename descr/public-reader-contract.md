@@ -266,10 +266,12 @@ CSS masks following the control colour in either contrast mode; native disclosur
 labels and keyboard behavior remain available independently of the artwork. The
 reader menu includes the same `/admin/` entry as the supplied frame and entry pages.
 
-The November 26 layout slice enlarges the facsimile areas and adds independent
-image-pane hide/expand controls. This is not full visual parity: pictogram-led tool
-grouping and the catalogue-to-tool transition remain separate. The preview retains
-labelled native controls and disclosures. The dark palette and small-screen stacking are local
+On November 26 Julien relayed Maxime's preference for six zones: navigation/tools,
+source facsimile and target facsimile above transformation selectors, source text
+and target text. The four transformation selectors stay visible while a list drawer
+covers only the upper-left zone. This confirmed interaction is implemented below.
+The catalogue-to-tool routing transition remains separate. The preview retains
+accessible labels and native controls. The dark palette and small-screen stacking are local
 adaptations, not approved mobile/dark design frames. Catalogue work descriptions
 remain available in a side panel or inline even where the sketch omits that content.
 
@@ -333,7 +335,7 @@ acceptance are not implied.
 
 ### Text size and line spacing
 
-The **Affichage** disclosure applies three text-size and three line-spacing choices
+The **Réglages** disclosure applies three text-size and three line-spacing choices
 to both text panes. Standard retains the designed 20px desktop/19px narrow-screen
 size and 1.45 line-height. Small/large size factors are 0.8/1.2; compact/airy spacing
 is 1.2/2, following the legacy control semantics. These are presentation-only data
@@ -344,7 +346,7 @@ disabled and their limitation is stated; standard text remains readable.
 
 ### Typeface, contrast and embedded facsimile zoom
 
-**Affichage** also offers Citadel/system sans-serif and light/dark radio groups.
+**Réglages** also offers Citadel/system sans-serif and light/dark radio groups.
 The supplied Citadel and light brown-on-white design remain the defaults. Typeface
 changes affect the text panes; contrast changes the reader surface, controls,
 inventories and text together. Selected/muted passages and page icons retain
@@ -376,10 +378,12 @@ from the automated Firefox and desktop/phone-viewport checks.
 Each available facsimile has independent **Masquer/Afficher le fac-similé** and
 **Agrandir/Réduire le panneau** buttons. Panel expansion changes its viewing area;
 **Zoom ×2** remains a separate image magnification control. The default desktop
-image area grows with viewport height up to 500px; expansion permits up to 760px.
-Narrow/short screens use document flow and bounded image heights. Desktop text
-regions retain a 160px minimum, with the enclosing pane scrollable when the
-image, labels and controls need more height than the available window.
+image area fills its upper zone; expansion permits up to 760px inside that zone's
+scrollable area. This preserves the aligned desktop boundary between images and
+texts. Hiding an image releases space to its own text. Narrow/short screens use
+document flow and bounded image heights. Desktop text regions retain a 160px
+minimum. Zoom instructions reserve their layout space, so showing them cannot
+change the fitted image dimensions during zoom.
 
 Hiding keeps a visible, labelled reopening button and removes the image controls
 from keyboard navigation. The selected image, expansion and zoom remain in memory;
@@ -399,8 +403,29 @@ visible and the JavaScript-only panel controls stay hidden.
 
 ### Variation inventories and emphasis
 
-The four inventories (`s`, `i`, `r`, `d`) appear in native disclosures with scrollable
-lists, entry counts and explicit empty states. They use the same validated six-file
+The four inventories (`s`, `i`, `d`, `r`) use a 2×2 selector grid matching the
+mockup: Suppressions / Insertions, then Déplacements / Remplacements. With
+JavaScript, selecting one opens its list in a nonmodal drawer sliding from the
+left over the upper-left navigation and Chapitrage/Réglages area. The selector
+grid stays outside the drawer and marks the active type. Switching types replaces
+the visible list and starts it at the top; selecting an entry follows its existing
+text correspondence and keeps the drawer open. Empty lists state that explicitly.
+
+The drawer has its own supplied close icon. Its title receives focus on opening;
+the covered base is inert, so its links/settings cannot receive keyboard or
+assistive-technology interaction. Closing or pressing unmodified Escape restores
+the active selector and re-enables the base. The texts and facsimiles remain
+accessible: this is not a modal dialog or focus trap. Reduced motion disables the
+slide animation. A bounded scrolling list never covers the four selectors or
+changes the text/facsimile geometry. The mobile adaptation keeps the drawer inside
+the sidebar's upper area, with selectors immediately below it.
+
+The original inventory DOM nodes are moved once, not cloned or fetched again;
+corpus text, IDs and navigation remain unchanged. Without JavaScript the native
+disclosures still expose the lists; the drawer and enhanced selector grid remain
+hidden. Orthographe/Ponctuation filters now live in Réglages.
+
+Lists retain entry counts and explicit empty states. They use the same validated six-file
 result as the text panes, without normalization or a second publication read. An
 unsafe inventory withholds the entire comparison. No inventory appears alongside
 a rejected text. Basic lists remain readable without JavaScript; simultaneous
@@ -433,6 +458,19 @@ source text readable without that facsimile. Across 3,938 inventory entries, ten
 pairs lack one expected text marker and one has neither; these are reported without
 repair. Flaubert's 22 public chapter rows match both exact page occurrences. This
 does not qualify the whole corpus, final graphics, Safari or a storage/network cutover.
+
+### Supplied control artwork
+
+The original Navigation-02 SVG decorates image/drawer close, Navigation-03 decorates
+previous page (rotated 180° for next), and Navigation-04 decorates magnification
+and reopening an image. The ten supplied Réglages SVGs decorate native size,
+spacing, typeface and contrast radio choices. Original file hashes and archive
+entries are recorded in the design provenance; masks inherit the current colour.
+Native accessible names, button states, keyboard handling and tooltips remain.
+Navigation-01 contains a fixed page number 2, so it is not used as a misleading
+dynamic page counter. No separate expansion SVG was supplied; panel expansion
+retains its explicit text label. Unavailable chapters retain a visibly disabled
+Chapitrage control and an explanation, rather than a nonfunctional active button.
 
 ## Storage and network transition
 
