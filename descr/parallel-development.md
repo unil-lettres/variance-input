@@ -24,7 +24,9 @@ The refactor worktree starts from development `6795960` with the source changes
 from the separately tested November 24 #108 candidate, including PHP 8.3.37 and
 the legacy upload-progress pool setting. This is a development baseline, not a
 production-approved release or complete security clearance. The legacy reader
-still runs in this lane for comparison; its Laravel replacement is not implemented.
+still runs in this lane for comparison. Laravel entry pages and the separately
+routed reader preview are described in [the reader contract](public-reader-contract.md).
+Canonical comparison URLs continue to use the legacy reader.
 
 The two worktrees share Git object history only. Each has separate container
 names, private application network, MariaDB volume, Redis, queue workers,

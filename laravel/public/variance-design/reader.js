@@ -16,9 +16,43 @@
         const zoom = box.querySelector('[data-image-zoom]');
         const zoomHelp = box.querySelector('[data-image-zoom-help]');
         const role = box.dataset.readerMedia;
+        const panel = box.querySelector('[data-image-panel]');
+        const visibility = box.querySelector('[data-image-toggle]');
+        const expand = box.querySelector('[data-image-expand]');
+        const text = panes.find(pane => pane.dataset.readerText === role);
         let current = 1;
         let drag = null;
+        let imagePosition = {left:0, top:0};
         const stopDrag = () => {drag = null;viewport.classList.remove('reader-image-dragging');};
+        const updateLayout = change => {
+            stopDrag();
+            const textTop = text.scrollTop;
+            if (!panel.hidden) imagePosition = {left:viewport.scrollLeft, top:viewport.scrollTop};
+            change();
+            text.scrollTop = textTop;
+            if (!panel.hidden) {
+                viewport.scrollLeft = imagePosition.left;
+                viewport.scrollTop = imagePosition.top;
+            }
+        };
+        const setVisible = visible => {
+            updateLayout(() => {
+                // Keep keyboard focus outside the subtree being hidden.
+                if (!visible && panel.contains(document.activeElement)) visibility.focus({preventScroll:true});
+                panel.hidden = !visible;
+                visibility.setAttribute('aria-expanded', String(visible));
+                visibility.firstChild.textContent = visible ? 'Masquer le fac-similé ' : 'Afficher le fac-similé ';
+                expand.disabled = !visible;
+            });
+        };
+        visibility.addEventListener('click', () => setVisible(panel.hidden));
+        expand.addEventListener('click', () => updateLayout(() => {
+            const expanded = expand.getAttribute('aria-pressed') !== 'true';
+            box.dataset.imageExpanded = String(expanded);
+            expand.setAttribute('aria-pressed', String(expanded));
+            expand.firstChild.textContent = expanded ? 'Réduire le panneau ' : 'Agrandir le panneau ';
+        }));
+        box.querySelector('[data-image-layout-controls]').hidden = false;
         const setZoom = enlarged => {
             stopDrag();
             viewport.dataset.imageZoomed = String(enlarged);
@@ -77,7 +111,11 @@
         show(1);
         setZoom(false);
         if (img.complete) {if (img.naturalWidth) zoom.disabled = false;else unavailable();}
-        media.set(role, {count, show});
+        media.set(role, {count, show, reveal:() => {
+            const wasHidden = panel.hidden;
+            setVisible(true);
+            return wasHidden;
+        }});
     }
     const imageIndex = (marker, role) => {
         const value = marker?.dataset.imageName || '';
@@ -86,7 +124,11 @@
     };
     const openMarker = (marker, role) => {
         const index = imageIndex(marker, role);
-        if (index !== null) media.get(role).show(index);
+        if (index !== null) {
+            const reopened = media.get(role).reveal();
+            media.get(role).show(index);
+            if (reopened) marker.scrollIntoView({block:'nearest', inline:'nearest', behavior:'instant'});
+        }
     };
     const markers = new Map();
     for (const pane of panes) {
@@ -324,9 +366,11 @@
             button.addEventListener('click', () => {
                 for (const {role,page} of destinations) {
                     if (!page) continue;
+                    // Reopening an image changes the text viewport's geometry.
+                    // Position the chapter only after that layout has settled.
+                    openMarker(page.closest('.page-marker'), role);
                     page.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
                     page.setAttribute('tabindex','-1');page.focus({preventScroll:true});
-                    openMarker(page.closest('.page-marker'), role);
                 }
                 const missing = destinations.filter(d => !d.page).map(d => d.role === 'source' ? 'source' : 'cible');
                 document.querySelector('.reader-chapter-status').textContent = missing.length

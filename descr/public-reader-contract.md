@@ -266,10 +266,10 @@ CSS masks following the control colour in either contrast mode; native disclosur
 labels and keyboard behavior remain available independently of the artwork. The
 reader menu includes the same `/admin/` entry as the supplied frame and entry pages.
 
-This is not full visual parity: the mockup has larger facsimile areas, image-pane
-hide/expand controls, pictogram-led tool groups and a catalogue-to-tool transition.
-The preview retains its compact images and labelled disclosures while those layout
-behaviors are qualified. The dark palette and small-screen stacking are local
+The November 26 layout slice enlarges the facsimile areas and adds independent
+image-pane hide/expand controls. This is not full visual parity: pictogram-led tool
+grouping and the catalogue-to-tool transition remain separate. The preview retains
+labelled native controls and disclosures. The dark palette and small-screen stacking are local
 adaptations, not approved mobile/dark design frames. Catalogue work descriptions
 remain available in a side panel or inline even where the sketch omits that content.
 
@@ -370,6 +370,32 @@ zoom while preserving both texts; returning to a valid image recovers the contro
 Zoom state never crosses panes or comparison navigation. Native pinch/touch-device,
 Safari, assistive-technology and final graphic-design acceptance remain distinct
 from the automated Firefox and desktop/phone-viewport checks.
+
+### Facsimile panel layout
+
+Each available facsimile has independent **Masquer/Afficher le fac-similé** and
+**Agrandir/Réduire le panneau** buttons. Panel expansion changes its viewing area;
+**Zoom ×2** remains a separate image magnification control. The default desktop
+image area grows with viewport height up to 500px; expansion permits up to 760px.
+Narrow/short screens use document flow and bounded image heights. Desktop text
+regions retain a 160px minimum, with the enclosing pane scrollable when the
+image, labels and controls need more height than the available window.
+
+Hiding keeps a visible, labelled reopening button and removes the image controls
+from keyboard navigation. The selected image, expansion and zoom remain in memory;
+reopening restores image scroll offsets within the current region's bounds.
+Expansion and hiding retain the text's scroll offset where its new scroll range
+allows it. Focus stays on the activating button; any focused descendant of a panel
+being hidden is moved to that panel's visible toggle. Neither text is removed or
+rewritten, and the opposite panel is independent.
+
+Following a valid text page marker or chapter reopens its image panel before
+selecting the corresponding image. This preserves the existing promise to display
+that facsimile, without moving focus from the text/chapter navigation destination.
+Changing images still resets zoom as described above. A new comparison starts
+with visible, standard-size panels. No persistence, server request or media reload
+is added by hide/show/expand itself. Without JavaScript both first images remain
+visible and the JavaScript-only panel controls stay hidden.
 
 ### Variation inventories and emphasis
 
