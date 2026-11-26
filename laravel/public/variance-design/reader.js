@@ -91,7 +91,50 @@
                 viewport.scrollTop = imagePosition.top;
             }
         };
+        let hintTimer = null;
+        let hintFrame = null;
+        let hintedMarker = null;
+        const hint = document.createElement('div');
+        hint.className = 'reader-facsimile-hint';hint.hidden = true;
+        hint.setAttribute('role', 'status');hint.setAttribute('data-reader-ui', '');
+        const finger = document.createElement('span');
+        finger.className = 'reader-hint-finger';finger.textContent = '☟';finger.setAttribute('aria-hidden', 'true');
+        const hintLabel = document.createElement('span');
+        hintLabel.textContent = 'Cliquez sur un numéro de page pour afficher le fac-similé.';
+        hint.append(hintLabel, finger);document.body.append(hint);
+        const clearHint = () => {
+            clearTimeout(hintTimer);cancelAnimationFrame(hintFrame);
+            hintedMarker?.classList.remove('reader-hinted-page');hintedMarker = null;
+            hint.hidden = true;
+        };
+        const showHint = () => {
+            clearHint();
+            // Wait for the closed panel's new text geometry. Never scroll the
+            // reader merely to display a hint or point at an unusable marker.
+            hintFrame = requestAnimationFrame(() => {
+                if (!panel.hidden) return;
+                const bounds = text.getBoundingClientRect();
+                const top = Math.max(0, bounds.top), bottom = Math.min(innerHeight, bounds.bottom);
+                const left = Math.max(0, bounds.left), right = Math.min(innerWidth, bounds.right);
+                hintedMarker = [...text.querySelectorAll('.page-marker[role=button]')].find(marker => {
+                    const rect = marker.getBoundingClientRect();
+                    return rect.height > 0 && rect.top >= top && rect.bottom <= bottom && rect.left >= left && rect.right <= right;
+                });
+                if (!hintedMarker) return;
+                hintedMarker.classList.add('reader-hinted-page');
+                hint.hidden = false;
+                const rect = hintedMarker.getBoundingClientRect();
+                hint.style.left = Math.max(8, Math.min(rect.left, innerWidth - hint.offsetWidth - 8))+'px';
+                hint.style.top = Math.max(8, rect.top - hint.offsetHeight - 8)+'px';
+                hintTimer = setTimeout(clearHint, 5000);
+            });
+        };
+        // Geometry changes dismiss the cue instead of leaving a detached pointer.
+        document.addEventListener('scroll', clearHint, true);
+        window.addEventListener('resize', clearHint);
+        document.addEventListener('keydown', event => {if (event.key === 'Escape') clearHint();});
         const setVisible = visible => {
+            clearHint();
             updateLayout(() => {
                 // Keep keyboard focus outside the subtree being hidden.
                 if (!visible && panel.contains(document.activeElement)) visibility.focus({preventScroll:true});
@@ -100,11 +143,16 @@
                 const label = visible ? 'Masquer le fac-similé' : 'Afficher le fac-similé';
                 visibility.querySelector('[data-control-label]').textContent = label+' ';
                 visibility.title = label;
+                visibility.querySelector('[data-control-label]').classList.toggle('visually-hidden', visible);
                 visibility.dataset.imageHidden = String(!visible);
                 expand.disabled = !visible;
             });
         };
-        visibility.addEventListener('click', () => setVisible(panel.hidden));
+        visibility.addEventListener('click', () => {
+            const opening = panel.hidden;
+            setVisible(opening);
+            if (!opening) showHint();
+        });
         expand.addEventListener('click', () => updateLayout(() => {
             const expanded = expand.getAttribute('aria-pressed') !== 'true';
             box.dataset.imageExpanded = String(expanded);

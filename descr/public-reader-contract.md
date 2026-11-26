@@ -508,3 +508,59 @@ one comparison and two chapter rows plus twelve exact new synthetic files, retai
 the private SQL capture. Restore that demo before reverting its helper/source.
 Neither step restores a real database or corpus. Storage/network migration has a
 separate recovery boundary and cannot reuse these limited preview recovery claims.
+
+
+## Copying comparison text and discovering facsimiles
+
+The local reader handles normal copy actions only for selections contained in the
+comparison text panes (each selected range must stay inside one pane). It writes
+both plain text and a small, separate HTML clipboard tree. Text, paragraph/line
+breaks, italics, bold and superscript/subscript remain; page controls including
+page numbers, images, navigation links, source attributes, focus outlines and the
+reader surface are excluded. The original published DOM and files are untouched.
+Mixed interface/text selections and editing fields retain the browser's normal
+behaviour. Without JavaScript, copying retains the browser's normal formatting.
+
+Transformation highlights use a fixed light-document palette independent of dark
+mode: pale burgundy and underline for visible variants, burgundy/white for an
+active transformation, no background for muted variants. Context/focus outlines
+are not transformation formatting. HTML styles are constructed through CSS
+properties to preserve the existing strict CSP; no clipboard read permission or
+asynchronous clipboard API is needed. Word's paste policy can still discard
+formatting: actual Word acceptance with Keep Source Formatting remains necessary.
+
+Closing a facsimile reveals a visible **Afficher le fac-similé** label. A five-second
+hint with a gently moving downward hand points to the first fully visible usable
+page marker in that text pane after layout settles. The hint stays outside the
+copied text, does not take focus or intercept clicks, and disappears on reopening,
+scrolling, resizing or Escape. Reduced motion keeps the hand still. No cue is
+shown when there is no usable visible marker; the labelled reopen button remains.
+The hand is a Unicode UI glyph, not an additional designer-supplied asset.
+
+The isolated browser check is `ops/local-lane/reader-usability-check.cjs`. Supply
+`PLAYWRIGHT_MODULE`, `BROWSER_BIN`, `ENGINE` (`firefox` or `webkit`) and a private
+`READER_CHECK_OUTPUT` directory. It uses the retained synthetic navigation fixture
+on loopback 18182; browser-only test nodes are removed/reloaded and it writes no
+application data. It verifies rich/plain clipboard contents, native Command-C,
+partial ancestor formatting, light/dark equivalence, marker exclusion, original
+DOM preservation, cue lifecycle, reduced motion, mobile fit and strict CSP.
+
+## Error reporting design boundary
+
+The agreed direction is a **Signaler une erreur** form for the selected comparison:
+identify source/target, confirm the page, describe the issue and supply a reply
+email address, with optional selected passage. Resolve work/version/comparison
+context on the server and use the fixed recipient `variance@unil.ch`; no public
+recipient selector, corpus edits, publication or automatic correction.
+
+The current GET-only preview deliberately excludes sessions/cookies and forbids
+form submissions in its CSP. A separate, narrowly scoped form GET/POST flow must
+be reviewed before implementation rather than weakening all reader or admin
+routes. Preserve exact publication resolution, validation, request-forgery
+protection and rate limits; test failure behaviour as well as success. Local
+acceptance must use captured/faked messages without sending real mail. Mail
+transport acceptance is distinct from delivery to the destination mailbox, and a
+log-only test transport must never claim that mail was delivered. Reporter data
+must not enter the operational evidence or general application logs. No report
+endpoint, mail transport change or delivery has been implemented by the copy/hint
+slice. Implementation timing and the reasoning-switch gate belong to Operations.
