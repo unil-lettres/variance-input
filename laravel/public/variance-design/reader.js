@@ -475,6 +475,30 @@
         const apply = () => {if (input.checked) document.body.dataset[settings[key].attribute] = input.value;};
         input.disabled = false;input.addEventListener('change', apply);apply();
     }
+    const tools = [...document.querySelectorAll('.reader-sidebar-tools details')];
+    for (const tool of tools) {
+        tool.addEventListener('toggle', () => {
+            if (tool.open) for (const other of tools) if (other !== tool) other.open = false;
+        });
+        tool.addEventListener('keydown', event => {
+            if (event.key !== 'Escape' || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || !tool.open) return;
+            event.preventDefault();event.stopPropagation();tool.open = false;
+            tool.querySelector('summary').focus({preventScroll:true});
+        });
+    }
+    const reset = document.querySelector('[data-reader-reset]');
+    if (reset) {
+        reset.disabled = false;
+        reset.addEventListener('click', () => {
+            for (const input of document.querySelectorAll('[data-reader-setting]')) {
+                input.checked = input.defaultChecked;
+                if (input.checked) input.dispatchEvent(new Event('change'));
+            }
+            for (const input of filters) input.checked = input.defaultChecked;
+            applyFilters();
+            document.querySelector('[data-reader-reset-status]').textContent = 'Affichage réinitialisé : taille et interligne standard, Citadel, contraste clair, variantes mises en évidence.';
+        });
+    }
     const pageFor = (role, label, volume) => {
         const pane = panes.find(p => p.dataset.readerText === role);
         return [...(pane?.querySelectorAll('.page-number') || [])].filter(p => p.textContent === label)[Number(volume)];

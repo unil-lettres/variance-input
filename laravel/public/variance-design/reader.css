@@ -201,3 +201,19 @@
 @media(prefers-reduced-motion:reduce){.reader-hint-finger{animation:none}}
 
 .reader-report-link{display:inline-block;margin-top:8px;font-size:15px;text-decoration:underline}
+
+/* Native tool disclosures: readable choices and visible keyboard/selection states. */
+.reader-sidebar-tools summary:focus-visible{outline:2px solid var(--tool);outline-offset:-2px}
+.reader-sidebar-tools details[open]>summary{background:var(--reader-mark);box-shadow:inset 0 -2px var(--tool)}
+.reader-enhanced .reader-display label{display:grid;grid-template-columns:16px 26px minmax(0,1fr);width:100%;min-height:44px;padding:4px 2px;gap:4px;font-size:14px;overflow-wrap:anywhere}
+.reader-enhanced .reader-display label:has(input:checked){background:var(--reader-mark)}
+.reader-enhanced .reader-display label:focus-within{outline:1px solid var(--tool);outline-offset:-1px}
+.reader-enhanced .reader-display .reader-variation-filters label{grid-template-columns:16px minmax(0,1fr)}
+.reader-enhanced .reader-display label[hidden]{display:none}
+.reader-display [data-reader-reset]{width:100%;margin-top:16px;min-height:44px;font-size:15px;overflow-wrap:anywhere}
+.reader-display [data-reader-reset-status]{font-size:14px;line-height:1.4}
+.reader-display [data-reader-reset-status]:empty{display:none}
+.reader-chapters [data-chapter-link]{min-height:44px}
+/* Only one enhanced disclosure is open, so its contents can use both columns. */
+.reader-enhanced .reader-sidebar-tools .reader-tool-content{width:calc(200% + 12px);box-sizing:border-box}
+.reader-enhanced .reader-display .reader-tool-content{margin-left:calc(-100% - 12px)}

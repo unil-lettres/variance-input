@@ -610,3 +610,18 @@ fit and no-JavaScript submission. Supply `PLAYWRIGHT_MODULE`, `BROWSER_BIN`,
 `ENGINE` and a private `READER_REPORT_CHECK_OUTPUT` directory. Its fixed synthetic
 fixture is on 18182. Successful test submissions consume the shared local five/hour
 quota; do not clear unrelated cache entries or change the quota to hide a failure.
+
+## Chapter and display tool accessibility
+
+Enhanced Chapitrage/Réglages disclosures retain their supplied icons and native
+summary controls. Only one is open at a time; its content spans both sidebar
+columns within the upper zone. Transformation selectors retain the lower zone.
+Choices have visible selected/focus states and at least 44px label/button height.
+Escape within an open tool closes it and returns focus to its summary; it does not
+intercept unrelated keys or Escape elsewhere in the reader.
+
+Réinitialiser l’affichage restores the four display defaults and the default
+variation-filter checks, announcing completion without changing corpus contents,
+selected comparison, facsimile state or publication. The button is disabled without
+JavaScript; native disclosures and the pre-existing no-JavaScript explanations
+remain. This is a local accessibility adaptation, not final designer acceptance.

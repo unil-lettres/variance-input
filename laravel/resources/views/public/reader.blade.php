@@ -7,9 +7,9 @@
     <link rel="icon" type="image/svg+xml" href="/variance-design/Favicon.svg">
     <link rel="preload" href="/variance-design/ISCitadel-Regular.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/variance-design/entry.css">
-    <link rel="stylesheet" href="/variance-design/reader.css?v=reader-report-1">
-    <script src="/variance-design/reader-copy.js?v=reader-report-1" defer></script>
-    <script src="/variance-design/reader.js?v=reader-report-1" defer></script>
+    <link rel="stylesheet" href="/variance-design/reader.css?v=reader-tools-1">
+    <script src="/variance-design/reader-copy.js?v=reader-tools-1" defer></script>
+    <script src="/variance-design/reader.js?v=reader-tools-1" defer></script>
 </head>
 <body class="variance-entry reader-page">
     <a class="skip-link" href="#reader-main">Aller aux textes</a>
@@ -84,6 +84,8 @@
                         <label hidden><input type="checkbox" data-variation-filter="p" checked> Ponctuation</label>
                         <p>Décochez pour atténuer ces variantes, sans masquer le texte.</p>
                     </fieldset>
+                    <button type="button" data-reader-reset disabled>Réinitialiser l’affichage</button>
+                    <p data-reader-reset-status role="status"></p>
                     <noscript><p>Les réglages d’affichage nécessitent JavaScript. Le texte reste lisible avec les réglages standard.</p></noscript>
                     </div>
                 </details>
