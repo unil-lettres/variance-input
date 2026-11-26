@@ -173,7 +173,7 @@
 .reader-setting-icon[data-setting-icon=contrast-dark]{--reader-control-icon:url("Contraste-01.svg")}
 .reader-setting-icon[data-setting-icon=contrast-light]{--reader-control-icon:url("Contraste-02.svg")}
 @media(min-width:1000px) and (min-height:600px){
- .reader-enhanced{--reader-upper-height:min(62svh,calc(100svh - 260px))}
+ .reader-enhanced{--reader-upper-height:min(66svh,calc(100svh - 260px))}
  .reader-enhanced .reader-shell{grid-template-columns:260px minmax(0,1fr);gap:20px}
  .reader-enhanced .reader-main{position:relative}
  .reader-enhanced .reader-pane-links{position:absolute;z-index:3;background:var(--reader-surface);margin:0;padding:8px;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
@@ -217,3 +217,19 @@
 /* Only one enhanced disclosure is open, so its contents can use both columns. */
 .reader-enhanced .reader-sidebar-tools .reader-tool-content{width:calc(200% + 12px);box-sizing:border-box}
 .reader-enhanced .reader-display .reader-tool-content{margin-left:calc(-100% - 12px)}
+
+/* Facsimile navigation follows the supplied top/bottom control arrangement. */
+.reader-facsimile{position:relative}
+.reader-facsimile .reader-image-layout-controls{position:absolute;top:0;right:0;margin:0;z-index:1}
+.reader-facsimile .reader-image-top{justify-content:center;min-height:44px;padding:0 50px;margin:0 0 4px}
+.reader-facsimile .reader-image-bottom{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;margin:4px 0}
+.reader-image-bottom [data-image-zoom]{justify-self:start}
+.reader-image-bottom [data-image-next]{justify-self:center}
+.reader-facsimile [data-image-prev],.reader-facsimile [data-image-next],.reader-facsimile [data-image-zoom],.reader-facsimile [data-image-toggle]{min-width:44px;min-height:44px;border:0}
+.reader-facsimile .reader-image-options{gap:6px 10px;font-size:14px;margin:4px 0}
+.reader-image-options [data-image-expand]{margin-left:auto;font-size:14px}
+.reader-image-options [data-image-expand][hidden]{display:none}
+.reader-facsimile:has([data-image-panel][hidden]){min-height:44px}
+.reader-facsimile [data-image-zoom][aria-pressed=true]{background:var(--reader-mark);outline:1px solid var(--tool)}
+
+.reader-image-options [data-image-expand][aria-pressed=true]{background:var(--tool);color:var(--reader-active-text)}

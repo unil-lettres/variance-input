@@ -625,3 +625,19 @@ variation-filter checks, announcing completion without changing corpus contents,
 selected comparison, facsimile state or publication. The button is disabled without
 JavaScript; native disclosures and the pre-existing no-JavaScript explanations
 remain. This is a local accessibility adaptation, not final designer acceptance.
+
+## Facsimile control placement
+
+The original designer artwork now places previous above the image, next below,
+close at the upper right and zoom at the lower left. Number entry, the original
+image link and expansion remain in a supplementary row below. The four primary
+controls have at least 44px targets. Close retains its labelled reopen state and
+the page-marker cue; original event selectors and keyboard behaviour are preserved.
+Without JavaScript, close/expansion remain hidden and first images readable.
+
+The upper desktop row uses up to 66svh (previously 62svh), still capped by the space
+reserved for the lower text/selector zones on short screens. This accommodates the
+separate navigation rows without losing the qualified larger-image baseline.
+This preserves the six-zone structure, not exact pixel parity with every mockup.
+The local check `ops/local-lane/reader-controls-check.cjs` uses PLAYWRIGHT_MODULE,
+ENGINE, BROWSER_BIN and optional READER_CONTROLS_CHECK_OUTPUT for private evidence.

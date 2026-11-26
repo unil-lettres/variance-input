@@ -7,9 +7,9 @@
     <link rel="icon" type="image/svg+xml" href="/variance-design/Favicon.svg">
     <link rel="preload" href="/variance-design/ISCitadel-Regular.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/variance-design/entry.css">
-    <link rel="stylesheet" href="/variance-design/reader.css?v=reader-tools-1">
-    <script src="/variance-design/reader-copy.js?v=reader-tools-1" defer></script>
-    <script src="/variance-design/reader.js?v=reader-tools-1" defer></script>
+    <link rel="stylesheet" href="/variance-design/reader.css?v=reader-facsimile-controls-1">
+    <script src="/variance-design/reader-copy.js?v=reader-facsimile-controls-1" defer></script>
+    <script src="/variance-design/reader.js?v=reader-facsimile-controls-1" defer></script>
 </head>
 <body class="variance-entry reader-page">
     <a class="skip-link" href="#reader-main">Aller aux textes</a>
@@ -173,20 +173,24 @@
                                 <div class="reader-facsimile" data-reader-media="{{ $role }}" data-image-count="{{ $media[$role]['count'] }}" data-image-base="{{ $media[$role]['base'] }}">
                                     <div class="reader-image-layout-controls" data-image-layout-controls hidden>
                                         <button type="button" data-image-toggle aria-expanded="true" aria-controls="reader-image-panel-{{ $role }}" title="Masquer le fac-similé"><span data-control-label class="visually-hidden">Masquer le fac-similé </span><span class="reader-control-icon" data-control-icon="close" aria-hidden="true"></span><span class="visually-hidden">{{ $role === 'source' ? 'source' : 'cible' }}</span></button>
-                                        <button type="button" data-image-expand aria-pressed="false" aria-controls="reader-image-viewport-{{ $role }}"><span data-control-label>Agrandir le panneau </span><span class="visually-hidden">{{ $role === 'source' ? 'source' : 'cible' }}</span></button>
                                     </div>
                                     <div id="reader-image-panel-{{ $role }}" data-image-panel>
-                                        <div class="reader-image-controls">
+                                        <div class="reader-image-controls reader-image-top">
                                             <button type="button" data-image-prev disabled aria-label="Fac-similé précédent" title="Fac-similé précédent"><span class="reader-control-icon" data-control-icon="previous" aria-hidden="true"></span></button>
-                                            <label for="reader-image-{{ $role }}">Image</label>
-                                            <input id="reader-image-{{ $role }}" type="number" min="1" max="{{ $media[$role]['count'] }}" value="1" data-image-index aria-label="Numéro du fac-similé {{ $role === 'source' ? 'source' : 'cible' }}" disabled>
-                                            <span>sur {{ $media[$role]['count'] }}</span>
-                                            <button type="button" data-image-next disabled aria-label="Fac-similé suivant" title="Fac-similé suivant"><span class="reader-control-icon" data-control-icon="next" aria-hidden="true"></span></button>
-                                            <button type="button" data-image-zoom disabled aria-pressed="false" aria-controls="reader-image-viewport-{{ $role }}" title="Zoom ×2"><span class="reader-control-icon" data-control-icon="zoom" aria-hidden="true"></span><span class="visually-hidden">Zoom ×2</span></button>
-                                            <a data-image-open href="{{ $media[$role]['base'] }}1" target="_blank" rel="noopener">Ouvrir l’image <span class="visually-hidden">(nouvel onglet)</span></a>
                                         </div>
                                         <div id="reader-image-viewport-{{ $role }}" class="reader-image-viewport" data-image-viewport tabindex="0" role="region" aria-label="Fac-similé {{ $role === 'source' ? 'source' : 'cible' }}">
                                             <div class="reader-image-canvas"><img data-facsimile-image src="{{ $media[$role]['base'] }}1" alt="Fac-similé {{ $role === 'source' ? 'source' : 'cible' }}, image 1 sur {{ $media[$role]['count'] }}"></div>
+                                        </div>
+                                        <div class="reader-image-controls reader-image-bottom">
+                                            <button type="button" data-image-zoom disabled aria-pressed="false" aria-controls="reader-image-viewport-{{ $role }}" title="Zoom ×2"><span class="reader-control-icon" data-control-icon="zoom" aria-hidden="true"></span><span class="visually-hidden">Zoom ×2</span></button>
+                                            <button type="button" data-image-next disabled aria-label="Fac-similé suivant" title="Fac-similé suivant"><span class="reader-control-icon" data-control-icon="next" aria-hidden="true"></span></button>
+                                        </div>
+                                        <div class="reader-image-controls reader-image-options">
+                                            <label for="reader-image-{{ $role }}">Image</label>
+                                            <input id="reader-image-{{ $role }}" type="number" min="1" max="{{ $media[$role]['count'] }}" value="1" data-image-index aria-label="Numéro du fac-similé {{ $role === 'source' ? 'source' : 'cible' }}" disabled>
+                                            <span>sur {{ $media[$role]['count'] }}</span>
+                                            <a data-image-open href="{{ $media[$role]['base'] }}1" target="_blank" rel="noopener">Ouvrir l’image <span class="visually-hidden">(nouvel onglet)</span></a>
+                                            <button type="button" data-image-expand hidden aria-pressed="false" aria-controls="reader-image-viewport-{{ $role }}"><span data-control-label>Agrandir le panneau </span><span class="visually-hidden">{{ $role === 'source' ? 'source' : 'cible' }}</span></button>
                                         </div>
                                         <p id="reader-zoom-help-{{ $role }}" data-image-zoom-help hidden>Image agrandie : faites défiler ou glissez l’image pour la parcourir. Au clavier, placez le focus sur l’image puis utilisez les flèches.</p>
                                         <p data-image-status role="status"></p>

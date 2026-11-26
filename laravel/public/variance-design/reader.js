@@ -175,6 +175,7 @@
             expand.querySelector('[data-control-label]').textContent = expanded ? 'Réduire le panneau ' : 'Agrandir le panneau ';
         }));
         box.querySelector('[data-image-layout-controls]').hidden = false;
+        expand.hidden = false;
         const setZoom = enlarged => {
             stopDrag();
             viewport.dataset.imageZoomed = String(enlarged);
