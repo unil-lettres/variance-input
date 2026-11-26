@@ -7,9 +7,9 @@
     <link rel="icon" type="image/svg+xml" href="/variance-design/Favicon.svg">
     <link rel="preload" href="/variance-design/ISCitadel-Regular.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/variance-design/entry.css">
-    <link rel="stylesheet" href="/variance-design/reader.css?v=reader-usability-1">
-    <script src="/variance-design/reader-copy.js?v=reader-usability-1" defer></script>
-    <script src="/variance-design/reader.js?v=reader-usability-1" defer></script>
+    <link rel="stylesheet" href="/variance-design/reader.css?v=reader-report-1">
+    <script src="/variance-design/reader-copy.js?v=reader-report-1" defer></script>
+    <script src="/variance-design/reader.js?v=reader-report-1" defer></script>
 </head>
 <body class="variance-entry reader-page">
     <a class="skip-link" href="#reader-main">Aller aux textes</a>
@@ -165,6 +165,7 @@
                             <header class="reader-pane-heading">
                                 <p>{{ $label }}</p>
                                 <h2 id="reader-{{ $role }}-label">{{ $version['name'] }}</h2>
+                                <a class="reader-report-link" data-reader-report="{{ $role }}" href="{{ '/reader-preview'.$resolved->href.'/signaler?side='.$role }}" target="_blank" rel="noopener">Signaler une erreur<span class="visually-hidden"> dans le texte {{ $role === 'source' ? 'source' : 'cible' }} (nouvel onglet)</span></a>
                             </header>
                             @if($media[$role]['count'] > 0)
                                 <div class="reader-facsimile" data-reader-media="{{ $role }}" data-image-count="{{ $media[$role]['count'] }}" data-image-base="{{ $media[$role]['base'] }}">

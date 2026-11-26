@@ -1,6 +1,21 @@
 (() => {
     'use strict';
     const panes = [...document.querySelectorAll('[data-reader-text]')];
+    for (const link of document.querySelectorAll('[data-reader-report]')) {
+        link.addEventListener('click', () => {
+            const pane = panes.find(p => p.dataset.readerText === link.dataset.readerReport);
+            const bounds = pane.getBoundingClientRect();
+            const marker = [...pane.querySelectorAll('.page-marker')].find(m => {
+                const r = m.getBoundingClientRect();
+                return r.bottom > Math.max(0, bounds.top) && r.top < Math.min(innerHeight, bounds.bottom);
+            });
+            const url = new URL(link.href);
+            const page = marker?.querySelector('.page-number')?.textContent.trim();
+            if (page) url.searchParams.set('page', page.slice(0, 120));
+            else url.searchParams.delete('page');
+            link.href = url.href;
+        });
+    }
     const inventories = [...document.querySelectorAll('[data-reader-inventory]')];
     const variationStatus = document.querySelector('[data-variation-status]');
     const drawer = document.querySelector('[data-transformation-drawer]');

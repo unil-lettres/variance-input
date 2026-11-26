@@ -199,3 +199,5 @@
 .reader-hinted-page{outline:2px solid var(--tool);outline-offset:3px}
 @keyframes reader-hint-point{50%{transform:translateY(3px)}}
 @media(prefers-reduced-motion:reduce){.reader-hint-finger{animation:none}}
+
+.reader-report-link{display:inline-block;margin-top:8px;font-size:15px;text-decoration:underline}

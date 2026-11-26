@@ -67,6 +67,12 @@ Route::get('/reader-preview/{author}/{work}/comparaison/{comparison}/facsimiles/
         \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
     ])->name('public.reader.facsimile');
 
+// Only this report flow uses a separate scoped session and normal CSRF middleware.
+Route::match(['get', 'post'], '/reader-preview/{author}/{work}/comparaison/{comparison}/signaler', \App\Http\Controllers\PublicReaderReportController::class)
+    ->where(['author' => '[A-Za-z0-9_-]{1,255}', 'work' => '[A-Za-z0-9_-]{1,255}', 'comparison' => '[A-Za-z0-9_-]{1,255}'])
+    ->withoutMiddleware([\App\Http\Middleware\AdminMaintenanceMode::class])
+    ->block(10, 10)->name('public.reader.report');
+
 Route::get('/health', [HealthController::class, 'index']);
 
 Route::get('/maintenance', function (\App\Services\AdminMaintenanceMode $maintenanceMode) {

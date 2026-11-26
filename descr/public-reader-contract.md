@@ -545,22 +545,68 @@ application data. It verifies rich/plain clipboard contents, native Command-C,
 partial ancestor formatting, light/dark equivalence, marker exclusion, original
 DOM preservation, cue lifecycle, reduced motion, mobile fit and strict CSP.
 
-## Error reporting design boundary
+## Error reporting preview
 
-The agreed direction is a **Signaler une erreur** form for the selected comparison:
-identify source/target, confirm the page, describe the issue and supply a reply
-email address, with optional selected passage. Resolve work/version/comparison
-context on the server and use the fixed recipient `variance@unil.ch`; no public
-recipient selector, corpus edits, publication or automatic correction.
+Each pane heading links to **Signaler une erreur** in a separate tab, preserving
+the open comparison. The link identifies source/target and, with JavaScript,
+suggests the first visible page marker. The reader confirms or edits that reference
+(and volume), describes the issue, supplies a reply email and may paste a passage.
+No passage, description or email is placed in a URL. Without JavaScript the form
+still submits, with the page entered manually.
 
-The current GET-only preview deliberately excludes sessions/cookies and forbids
-form submissions in its CSP. A separate, narrowly scoped form GET/POST flow must
-be reviewed before implementation rather than weakening all reader or admin
-routes. Preserve exact publication resolution, validation, request-forgery
-protection and rate limits; test failure behaviour as well as success. Local
-acceptance must use captured/faked messages without sending real mail. Mail
-transport acceptance is distinct from delivery to the destination mailbox, and a
-log-only test transport must never claim that mail was delivered. Reporter data
-must not enter the operational evidence or general application logs. No report
-endpoint, mail transport change or delivery has been implemented by the copy/hint
-slice. Implementation timing and the reasoning-switch gate belong to Operations.
+GET/POST `/reader-preview/{author}/{work}/comparaison/{comparison}/signaler`
+resolves the public comparison again on every request, including submission.
+`ReaderReportSession` rejects non-local/testing, forwarded-prefix and encoded-path
+aliases before starting its session. The middleware is prepended to the web group
+through `AppServiceProvider::callAfterResolving`, which works both when the HTTP
+kernel already exists (FPM) and when it is resolved later (test bootstrap). This
+registration uses mounted application code; no local image, mount or proxy change
+is required.
+
+Only the report flow uses a separate HttpOnly, SameSite=Lax cookie, suffixed
+`_reader_reports` and scoped to `/reader-preview/`. The original session name and
+configuration are restored after handling. Editorial cookies remain scoped to
+`/admin`; the base reader still excludes sessions/cookies and retains
+`form-action 'none'`. The report retains normal request-forgery middleware and
+uses a separate CSP allowing only same-origin form submissions and local styles,
+fonts and images. The supported runtime is ordinary request-scoped FPM; no
+long-lived Octane/concurrent application-container qualification is implied.
+
+The form validates side, page (120 characters), description (10–5000), optional
+passage (3000), email (254, valid address, no embedded line breaks), and an empty
+honeypot; requests over 32 KiB are rejected. Blade escapes all returned values.
+A random per-form token is session-bound to the comparison path, with at most ten
+retained forms. Successful submission marks it used and redirects with 303;
+repeated use does not prepare another message. Session blocking serializes the
+same session's POSTs. Validation errors return 422, rate limits 429 and capture
+failure 503 with entered values retained in the response, never flashed to session.
+
+A conservative five-attempt/hour limit uses a hash of the socket peer, ignoring
+spoofed forwarding headers. All users behind the local relay share this limit;
+production proxy trust/client identification and final quotas remain unqualified.
+Session/CSRF/used-token and rate-limit metadata are local runtime writes, but no
+reporter payload, publication, comparison or editorial record is stored/changed.
+
+`ReaderErrorReport` prepares a plain-text message for the fixed recipient
+`variance@unil.ch`, with the validated reporter address as Reply-To and server-resolved
+author/work/comparison/version context. It includes canonical and preview paths,
+not a user-provided host or private storage paths. `ReaderErrorReporter` deliberately
+uses Laravel's in-memory array mailer, independent of `MAIL_MAILER`; it never uses
+the default log transport or a network transport. The page prominently requests
+fictitious data and says no email is sent; successful submission confirms only a
+simulation. Report contents live only for the request, without report archival.
+The mail text is plain text (not HTML); raw French punctuation is preserved.
+
+A real delivery adapter, trusted public base URL, production activation, ingress
+limits, privacy/retention wording and delivery/failure acceptance must be qualified
+before enabling real reports. Mail transport acceptance and mailbox delivery are
+distinct. No external message is authorized or sent by the local browser tests.
+The future destination's handling/retention is not established by this preview.
+
+`PublicReaderReportTest` covers server boundaries and captured message contents.
+`ops/local-lane/reader-report-check.cjs` covers actual browser submission, editorial
+cookie preservation, request-forgery rejection, validation redisplay, responsive
+fit and no-JavaScript submission. Supply `PLAYWRIGHT_MODULE`, `BROWSER_BIN`,
+`ENGINE` and a private `READER_REPORT_CHECK_OUTPUT` directory. Its fixed synthetic
+fixture is on 18182. Successful test submissions consume the shared local five/hour
+quota; do not clear unrelated cache entries or change the quota to hide a failure.

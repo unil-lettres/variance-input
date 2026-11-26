@@ -21,6 +21,11 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Registered through mounted application code in the isolated local lane.
+        // The middleware gates only the exact report path before session loading.
+        $this->callAfterResolving(\Illuminate\Contracts\Http\Kernel::class, function ($kernel) {
+            $kernel->prependMiddlewareToGroup('web', \App\Http\Middleware\ReaderReportSession::class);
+        });
         $appUrl = rtrim(config('app.url'), '/');
         $parsed = $appUrl ? parse_url($appUrl) : null;
 
