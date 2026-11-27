@@ -1,6 +1,6 @@
 @php
     $activePage = $activePage ?? ($catalogueOpen ? 'catalogue' : 'landing');
-    $defaultIcon = ['landing' => 'Variance', 'catalogue' => 'Catalogue', 'tutorial' => 'Tutoriel', 'about' => 'A_Propos', 'contact' => 'Contact'][$activePage];
+    $defaultIcon = ['landing' => 'Variance', 'catalogue' => 'Catalogue', 'tutorial' => 'Tutoriel', 'about' => 'A_Propos', 'contact' => 'Contact', 'partners' => 'A_Propos', 'scientific' => 'A_Propos'][$activePage];
 @endphp
 <nav class="entry-menu" aria-label="Navigation principale" data-default-icon="{{ $defaultIcon }}">
     <div class="entry-landing-links">
@@ -9,8 +9,8 @@
             <a href="/catalogue" data-icon="Catalogue" @if($activePage === 'catalogue') aria-current="page" @endif>Catalogue</a>
             <a href="/a-propos" data-icon="A_Propos" @if($activePage === 'about') aria-current="page" @endif>À propos</a>
             <a href="/tutoriel" data-icon="Tutoriel" @if($activePage === 'tutorial') aria-current="page" @endif>Tutoriel</a>
-            <a href="/partenaires.php">Partenaires</a>
-            <a href="/direction-scientifique.php">Direction scientifique</a>
+            <a href="/partenaires.php" data-icon="A_Propos" @if($activePage === 'partners') aria-current="page" @endif>Partenaires</a>
+            <a href="/direction-scientifique.php" data-icon="A_Propos" @if($activePage === 'scientific') aria-current="page" @endif>Direction scientifique</a>
         </div>
         <div class="entry-secondary-links">
             <a href="/admin/" data-icon="Admin">Admin</a>

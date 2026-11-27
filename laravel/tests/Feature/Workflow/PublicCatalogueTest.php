@@ -143,7 +143,7 @@ class PublicCatalogueTest extends TestCase
         $this->get('/catalogue')->assertOk()->assertSee('Designed public work')
             ->assertSee('Editorial description')->assertDontSee('Hidden draft')
             ->assertSee('<details', false)->assertSee('/comparaison/'.$comparison->folder, false);
-        foreach (['/public-entry', '/catalogue', '/tutoriel', '/a-propos', '/contact'] as $path) {
+        foreach (['/public-entry', '/catalogue', '/tutoriel', '/a-propos', '/contact', '/partenaires.php', '/direction-scientifique.php'] as $path) {
             $this->withHeaders(['X-Forwarded-Prefix' => '/admin'])->get($path)->assertNotFound();
         }
         $this->flushHeaders();
@@ -154,6 +154,8 @@ class PublicCatalogueTest extends TestCase
             $this->get('/tutoriel')->assertOk();
             $this->get('/a-propos')->assertOk();
             $this->get('/contact')->assertOk();
+            $this->get('/partenaires.php')->assertOk();
+            $this->get('/direction-scientifique.php')->assertOk();
             $this->get('/')->assertStatus(503);
         } finally {
             app(AdminMaintenanceMode::class)->deactivate();
@@ -183,6 +185,23 @@ class PublicCatalogueTest extends TestCase
             ->assertSee('href="/partenaires.php"', false);
     }
 
+    public function test_legacy_information_urls_use_the_shared_local_layout(): void
+    {
+        $this->get('/partenaires.php')->assertOk()
+            ->assertSee('content-page information-page', false)
+            ->assertSee('Collaborateurs')->assertSee('Mécènes')
+            ->assertSee('Bibliothèque interuniversitaire de la Sorbonne')
+            ->assertSee('Laurent Mauron')->assertSee('La Fondation Me J.-J. van Walsem')
+            ->assertSee('/variance-design/partners/BIS2_final.jpg', false)
+            ->assertSee('https://www.s-a-v.org', false)
+            ->assertDontSee('jquery')->assertDontSee('/dist/js/main.min.js');
+        $this->get('/direction-scientifique.php')->assertOk()
+            ->assertSee('content-page information-page', false)
+            ->assertSee('Rudolf Mahrer')->assertSee('Joël Zufferey')
+            ->assertSee('Maxime Hoffmann')->assertSee('Comité scientifique')
+            ->assertSee('Anne Réach-Ngô')->assertDontSee('jquery');
+    }
+
     public function test_preview_is_not_available_in_production(): void
     {
         $this->app->instance('env', 'production');
@@ -192,5 +211,7 @@ class PublicCatalogueTest extends TestCase
         $this->get('/tutoriel')->assertNotFound();
         $this->get('/a-propos')->assertNotFound();
         $this->get('/contact')->assertNotFound();
+        $this->get('/partenaires.php')->assertNotFound();
+        $this->get('/direction-scientifique.php')->assertNotFound();
     }
 }

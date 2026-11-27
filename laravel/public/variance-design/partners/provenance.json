@@ -1,0 +1,25 @@
+{
+  "source": "Existing legacy Variance public partner images; copied unchanged for local Laravel serving.",
+  "files": [
+    {
+      "file": "unil_final.jpg",
+      "source": "variance/img/partenaires/unil_final.jpg",
+      "sha256": "9f6c155561711802628e672b51ee27b36024d308c0e77f8b277769febc0f23cd"
+    },
+    {
+      "file": "slatkine_final.jpg",
+      "source": "variance/img/partenaires/slatkine_final.jpg",
+      "sha256": "fcfcc9cee8998cbfec899e05a3fb4b20341b3e26a596349493708d8c4277e79b"
+    },
+    {
+      "file": "diabolo_final.jpg",
+      "source": "variance/img/partenaires/diabolo_final.jpg",
+      "sha256": "13b59427a8aa2e15300665cf10ec05309490b9a1a83d4bfe6589c8113239349e"
+    },
+    {
+      "file": "BIS2_final.jpg",
+      "source": "variance/img/partenaires/BIS2_final.jpg",
+      "sha256": "c055d114ede59fa42bd972859d8d62509fa58c9ff74b5cc75cd2d2a8147d67e5"
+    }
+  ]
+}

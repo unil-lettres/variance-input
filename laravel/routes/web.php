@@ -42,6 +42,14 @@ Route::get('/contact', [\App\Http\Controllers\PublicCatalogueController::class, 
     ->withoutMiddleware([\App\Http\Middleware\AdminMaintenanceMode::class])
     ->name('public.contact');
 
+// Preserve the legacy information-page URLs in the isolated refactor lane.
+Route::get('/partenaires.php', [\App\Http\Controllers\PublicCatalogueController::class, 'information'])
+    ->withoutMiddleware([\App\Http\Middleware\AdminMaintenanceMode::class])
+    ->name('public.partners');
+Route::get('/direction-scientifique.php', [\App\Http\Controllers\PublicCatalogueController::class, 'information'])
+    ->withoutMiddleware([\App\Http\Middleware\AdminMaintenanceMode::class])
+    ->name('public.scientific');
+
 Route::get('/reader-preview/{author}/{work}/comparaison/{comparison}', \App\Http\Controllers\PublicReaderController::class)
     ->where(['author' => '[A-Za-z0-9_-]{1,255}', 'work' => '[A-Za-z0-9_-]{1,255}', 'comparison' => '[A-Za-z0-9_-]{1,255}'])
     ->withoutMiddleware([

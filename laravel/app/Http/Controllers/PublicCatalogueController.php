@@ -30,6 +30,8 @@ class PublicCatalogueController extends Controller
                 'public.tutorial' => 'tutorial',
                 'public.about' => 'about',
                 'public.contact' => 'contact',
+                'public.partners' => 'partners',
+                'public.scientific' => 'scientific',
                 default => abort(404),
             },
         ]);

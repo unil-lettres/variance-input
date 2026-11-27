@@ -147,6 +147,7 @@ Current local refactor routes:
 | `/catalogue-preview` | Laravel parity baseline with legacy presentation |
 | `/tutoriel`, `/a-propos`, `/contact` | Laravel information pages with retained reader help, project text and public scientific contacts |
 | `/tutoriel.php`, `/apropos.php` | Preserved legacy information pages |
+| `/partenaires.php`, `/direction-scientifique.php` | Laravel information pages at their preserved public URLs |
 | `/admin/` | Existing editorial application and authentication |
 
 The exact nginx root location maps to Laravel's internal `/public-entry` route,
@@ -186,7 +187,7 @@ proxy, database, media or maintenance-lane change.
 
 ### Shared content-page layout (November 27, 2026)
 
-Landing, Catalogue, Tutoriel, À propos and Contact share a left navigation
+Landing, Catalogue, Tutoriel, À propos, Contact, Partenaires and Direction scientifique share a left navigation
 column and a right content column within the same 1600px desktop shell.
 Navigation scales from 28 to 32px on desktop; content uses 22px text and a prose
 measure capped at 65ch. The selected navigation link is underlined and brown. Admin and local demo
@@ -194,8 +195,8 @@ links remain secondary, with the current designer artwork below the menu.
 Below 900px navigation sits above content and artwork moves alongside it.
 
 The catalogue tree is a separate content region rather than nested in the menu.
-All five page headings are visually hidden for accessibility; the catalogue’s
-two visible section headings use small caps. All five desktop pages use the same
+All seven page headings are visually hidden for accessibility; the catalogue’s
+two visible section headings use small caps. All seven desktop pages use the same
 260px maximum navigation column and gap, keeping menu and content origins stable
 when navigating. A stable scrollbar gutter prevents shifts between short and
 long pages. Grid rows align at the start so short content does not introduce
@@ -218,11 +219,11 @@ Public-page and reader menus retain Variance/Catalogue, then the legacy order
 À propos, Tutoriel, Partenaires, Direction scientifique, Admin and Contact; the
 local demonstration link follows. Partenaires and Direction scientifique use
 their existing `/partenaires.php` and `/direction-scientifique.php` destinations.
-Their legacy content is retained; migrating those full pages to the shared
-Laravel layout is separate from this menu restoration. Reader Catalogue/Tutoriel
+Since November 27, both destinations use the shared Laravel information layout,
+with preserved partner credits and scientific contacts. Reader Catalogue/Tutoriel
 links retain their existing drawer behavior; other links remain full-page links.
 
-All five public pages include a black UNIL vector signature at the foot of the
+All seven public pages include a black UNIL vector signature at the foot of the
 first navigation column, below the designer artwork. It is 100px wide. On desktop
 it sits near the viewport bottom when space permits; on narrow screens it follows
 the navigation in normal flow. The existing application white logotype supplies
@@ -307,11 +308,31 @@ smaller windows. Original page text and seven tutorial illustrations are retaine
 the illustrations now live under `public/variance-design/tutorial`, with source
 hashes in its provenance file. The tutorial still describes the existing reader;
 its content must evolve with the later reader interface. No legacy CSS/JavaScript
-is required by these two pages. Contact opens a dedicated page containing the existing public mailbox, scientific direction, coordinator and committee. Its Partners link still reaches the legacy page.
+is required by these two pages. Contact opens a dedicated page containing the existing public mailbox, scientific direction, coordinator and committee. Its Partners link reaches the shared-layout page at the preserved `/partenaires.php` URL.
 
 To revert this phase, revert its source commit, validate nginx and reload only the
 refactor proxy. Do not restore data or recreate services. The local lane checker
-includes both information pages as well as catalogue, legacy and login checks.
+includes all information pages as well as catalogue, legacy and login checks.
+
+
+Partenaires and Direction scientifique now use two exact nginx locations and
+named Laravel information routes at their existing `.php` URLs. They reuse the
+same local/testing-only and forwarded-admin-prefix guards, and stay available
+during editorial maintenance. Original legacy PHP files remain in place for
+recovery. Partner logos are copied unchanged to `public/variance-design/partners/`
+with source hashes in `provenance.json`; these pages need no legacy scripts or
+external assets. Partner credits, postal addresses and scientific contacts are
+preserved. The malformed relative `www.s-a-v.org` link is normalized to an
+absolute HTTPS URL; external destinations have not been audited. Contact and
+Direction scientifique share one contacts partial to avoid divergent copies.
+The partner image/text grid stacks on narrow screens; both pages retain hidden
+page headings, shared navigation geometry and the small UNIL signature.
+
+Recovery for these two pages is a source revert followed by `nginx -t` and a
+reload of only the isolated refactor `variance-proxy`, via the validated local
+lane helper. No database, media or container recreation is required. Feature
+checks must run in a disposable network-disabled copy, never against the
+retained demo lane: the test harness deletes its fixture filesystem paths.
 
 
 ### Reader boundary

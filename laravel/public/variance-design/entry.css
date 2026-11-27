@@ -166,3 +166,11 @@ html[data-page-type~="content-page"]{scrollbar-gutter:stable}
 .content-page .catalogue-work-preview .work-information{font-size:18px;margin:0;padding:0;border:0}
 .content-page .catalogue-work-preview .work-information img{max-width:160px;max-height:180px}
 @media(min-width:900px){.catalogue-preview-ready .catalogue-work>.work-information{display:none}}
+
+/* Preserved partner content in the shared public-page measure. */
+.partner-item{display:grid;grid-template-columns:160px minmax(0,1fr);gap:24px;align-items:start;margin-bottom:40px}
+.content-page .partner-item>img{width:160px;max-height:180px;object-fit:contain;margin:0}
+.content-page .partners-content h2{max-width:none}
+.content-page .partner-item h2{margin:0 0 .7em}
+.content-page .scientific-content>div:first-of-type>div:first-child>h2{margin-top:0}
+@media(max-width:599px){.partner-item{grid-template-columns:minmax(0,1fr);gap:16px}}
