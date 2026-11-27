@@ -1,0 +1,7 @@
+{
+  "source": "Existing application asset: laravel/public/images/unil_logotype_white.svg",
+  "source_sha256": "81689be206248ec420dfcb8f2d6260bfe4241c4fffffa5cde87d85d068043270",
+  "file": "unil-logo-black.svg",
+  "sha256": "6d73a368857f939923e76c787ae99b565a9d89f3745489aeb30b668fb585a528",
+  "transformation": "Changed the single white fill declaration to black; vector geometry and viewBox preserved."
+}
