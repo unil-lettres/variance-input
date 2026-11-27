@@ -653,20 +653,29 @@ Close removes the image zone and shows the page-marker finger cue. Without JavaS
 close/expansion remain hidden, metadata stays visible and first images readable.
 
 The desktop shell fills the available viewport width from the initial CSS render,
-without waiting for deferred JavaScript. Its column widths, gutters and borders
-remain the same when interactive enhancement starts. The enhanced shell has no
+without waiting for deferred JavaScript. Column widths, gutters, borders, image
+rows, fitted-image viewports and overlay controls use the final layout in initial
+CSS. The desktop image/text boundary remains fixed while images download and the
+reader initializes; no temporary smaller image layout is shown. A zero minimum
+height keeps the initial sidebar inventories from stretching a short desktop grid.
+The enhanced shell has no
 maximum width, outside padding or page-level scrolling. One-pixel column separators
 preserve the six zones. The sidebar is bounded to 220–420px (26vw); source and target share the
 remaining width equally. The common upper row uses up to 70dvh, retaining at
 least 220px for text in the standard view. Individual text/image lists scroll.
 
-`ops/local-lane/reader-first-render-check.cjs` holds the deferred reader script
-while measuring the CSS-only frame, then compares shell and column positions
-once initialization finishes. It uses the installed public Cousine Bette demo,
-checks desktop/phone widths and a no-JavaScript fallback, and writes private
-receipts to `READER_FIRST_RENDER_OUTPUT` with the usual Playwright/browser settings.
-This verifies horizontal stability; font loading and vertical progressive
-enhancement are separate from the width contract.
+`ops/local-lane/reader-first-render-check.cjs` holds both facsimile requests and
+the deferred reader script. It measures the initial reserved boxes, releases the
+images, then releases the script and compares image sizes and desktop image/text
+positions. It uses the installed public Cousine Bette demo, checks desktop/phone
+sizes and a no-JavaScript fallback, and writes private receipts to
+`READER_FIRST_RENDER_OUTPUT` with the usual Playwright/browser settings. This is
+not a claim that every font or mobile sidebar content change is layout-shift-free.
+
+A small `reader-no-script.css` stylesheet is loaded only through `<noscript>`.
+It keeps the information banner in document flow for users without JavaScript;
+it never becomes a temporary layout during normal script loading. The comparison
+menu, ordered inventories, text and initial images remain available in that mode.
 
 The top information bar follows the legacy four-column layout: **Auteur**,
 **Œuvre**, **Comparaisons**, **Notice**, with small labels and readable sans-serif
