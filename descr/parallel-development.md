@@ -193,6 +193,9 @@ links remain secondary, with the current designer artwork below the menu.
 Below 900px navigation sits above content and artwork moves alongside it.
 
 The catalogue tree is a separate content region rather than nested in the menu.
+Its two section headings use small caps. On desktop the catalogue alone expands
+to a 1600px shell with a narrower navigation column, giving long comparison
+labels more space; narrow screens retain wrapping without clipping.
 Author/work/comparison hierarchy and native keyboard disclosures are preserved;
 work descriptions and notices follow comparisons inline. Information pages now
 scroll with the document instead of inside fixed-height panels. Tutorial section
