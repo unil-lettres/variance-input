@@ -108,6 +108,10 @@ evidence is retained in the unil-ops #326 report.
 
 ## Storage and network migration contract
 
+The proposed complete retirement, storage map and implementation gates are in
+[reader-storage-migration-design.md](reader-storage-migration-design.md), reviewed
+against the November 27 local refactor. It is a design, not an applied migration.
+
 | Data group | Current consumer contract | Refactor requirement |
 | --- | --- | --- |
 | Editorial SQL, publication state and IDs | Laravel and reader; Laravel queue tables | Preserve IDs and publication meaning; use independent copied/synthetic SQL during development. Review schema compatibility before cutover. |

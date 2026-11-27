@@ -484,7 +484,10 @@ copy semantics, permissions, URL mapping and a compatible recovery point.
 
 Removing the legacy container/network requires evidence that all public routes,
 images/PDFs, chapter/navigation helpers and remaining information pages no longer
-use it. Contact's Partners link and the preserved PHP reference pages still do.
+use it. The preserved PHP reference pages and canonical/dev comparison routes still do.
+Partenaires and Direction scientifique now use Laravel; their earlier legacy
+page dependency has been removed. The complete proposed transition is specified
+in [reader-storage-migration-design.md](reader-storage-migration-design.md).
 The maintenance branch and its deployment overlays remain independently releasable;
 reader work never becomes an implicit production hotfix dependency.
 
