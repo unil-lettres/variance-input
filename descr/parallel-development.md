@@ -163,8 +163,9 @@ PDFs, information pages and comparison URLs still depend on legacy serving.
 No legacy service can be removed based on this entry-page milestone.
 
 Catalogue expansion uses native keyboard-accessible details/summary controls;
-icon hover/focus restores the selected category. Work descriptions and notices
-are retained in a side panel on wide screens and inline on narrow screens.
+icon hover/focus restores the selected category. The November25 presentation
+placed work descriptions and notices in a side panel on wide screens; the
+November27 content-page layout below keeps them inline at every size.
 The mobile layout is an implementation adaptation, not a separately accepted
 designer mobile specification. Reader transitions and the reader itself remain
 legacy. Reverting the root nginx addition restores the legacy homepage without
@@ -177,10 +178,27 @@ viewport midpoint, with primary navigation up to 44px and the supplied artwork
 up to 400px wide. Admin and the prepared local demo link form a smaller secondary
 group. Below 700px the artwork sits below the navigation. The Citadel font,
 colours, SVG proportions and hover/keyboard-focus artwork remain unchanged.
-These styles are scoped to the landing page; catalogue/information-page typography
-and the reader layout are unaffected. This is a local visual trial, not designer
+The landing styles are scoped separately from the content-page layout below
+and the reader layout. This is a local visual trial, not designer
 acceptance or a deployment. Source-only rollback requires no proxy, database,
 media or maintenance-lane change.
+
+### Shared content-page layout (November 27, 2026)
+
+Catalogue, Tutoriel, À propos and Contact share a left navigation column and a
+right content column within a 1400px shell. Navigation scales from 28 to 32px on
+desktop; content uses 22px text, titles up to 44px and a prose measure capped at
+65ch. The selected navigation link is underlined and brown. Admin and local demo
+links remain secondary, with the current designer artwork below the menu.
+Below 900px navigation sits above content and artwork moves alongside it.
+
+The catalogue tree is a separate content region rather than nested in the menu.
+Author/work/comparison hierarchy and native keyboard disclosures are preserved;
+work descriptions and notices follow comparisons inline. Information pages now
+scroll with the document instead of inside fixed-height panels. Tutorial section
+headings use h2 beneath the page h1, with existing prose and illustrations
+preserved. Contact is left aligned with larger role/name headings. Landing scale,
+reader drawer styles, routes and data are independent of this presentation change.
 
 ### Preserved parity baseline
 

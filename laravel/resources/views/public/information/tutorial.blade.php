@@ -22,7 +22,7 @@
 
                     <div class="tutorial-section">
                         <div class="tutorial-text">
-                            <h4>Mode de circulation</h4>
+                            <h2>Mode de circulation</h2>
                             <p>L’interface offre deux modes de circulation entre les versions comparées :</p>
                             <ol>
                                 <li>Les passages non colorés sont identifiés comme séquences communes aux deux textes. Au clic, les deux versions s’alignent à l’endroit du passage commun.</li>
@@ -35,7 +35,7 @@
                     </div>
                     <div class="tutorial-section">
                         <div class="tutorial-text">
-                            <h4>Icones de pages</h4>
+                            <h2>Icones de pages</h2>
                             <p>Des icones pages figurent dans les marges des deux textes comparés. Ils indiquent la pagination des documents originaux et y donnent accès. La confrontation du texte à sa source permet notamment de vérifier l’exactitude de l’édition. Les lecteurs sont invités à signaler d’éventuelles erreurs à l’adresse <a href="&#x6d;&#97;&#x69;&#x6c;&#x74;&#x6f;&#58;&#118;&#97;&#x72;&#x69;&#x61;&#x6e;&#99;&#101;&#64;&#x75;&#x6e;&#105;&#108;&#x2e;&#x63;&#x68;">variance@unil.ch</a>.</p>
                         </div>
                         <div class="tutorial-illustration">
@@ -45,7 +45,7 @@
 
                     <div class="tutorial-section">
                         <div class="tutorial-text">
-                            <h4>Menu de versions</h4>
+                            <h2>Menu de versions</h2>
                             <p>Dans la marge de gauche, le livre fait descendre un en-tête de navigation : il comporte le menu des versions de l’œuvre en cours de lecture et la Notice décrivant les étapes d’écriture. On pourra également, depuis cet en-tête, naviguer d’une œuvre à l’autre au sein du catalogue de la collection.
                             </p>
                         </div>
@@ -56,7 +56,7 @@
 
                     <div class="tutorial-section">
                         <div class="tutorial-text">
-                            <h4>Options d'affichage</h4>
+                            <h2>Options d'affichage</h2>
                             <p>De retour sur la marge de gauche, l’engrenage offre quelques options d’affichage (contraste, corps, intelignage, type de police) ; les choix seront mémorisés pour la prochaine consultation.</p>
                         </div>
                         <div class="tutorial-illustration">
@@ -66,7 +66,7 @@
 
                     <div class="tutorial-section">
                         <div class="tutorial-text">
-                            <h4>Table des matières</h4>
+                            <h2>Table des matières</h2>
                             <p>Le bouton en haut à droite renvoie à la table des matières et permet de naviguer à l’intérieur de l’œuvre.</p>
                         </div>
                         <div class="tutorial-illustration">
@@ -76,7 +76,7 @@
 
                     <div class="tutorial-section">
                         <div class="tutorial-text">
-                            <h4>O/P</h4>
+                            <h2>O/P</h2>
                             <p>Deux boutons, <strong>O</strong> et <strong>P</strong>, apparaissent dans la marge gauche des œuvres ayant connu un grand nombre de variations d’orthographe et de ponctuation. Ils permettent de neutraliser les différences de ces deux ordres.</p>
                         </div>
                         <div class="tutorial-illustration">
