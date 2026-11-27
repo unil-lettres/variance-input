@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ArtifactPaths;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -27,6 +28,7 @@ class ComparisonController extends Controller
         private PageMarkerService $pageMarkerService,
         private LegacyExportService $legacyExportService,
         private FilesystemCleanupService $filesystemCleanupService,
+        private ArtifactPaths $artifactPaths = new ArtifactPaths(),
     )
     {
     }
@@ -220,11 +222,12 @@ class ComparisonController extends Controller
         }
 
         $destDir   = "{$destBase}/{$cmp->folder}";
-        $fullDir   = storage_path("app/public/{$destDir}");
+        $fullDir   = $this->artifactPaths->editorialPath($destDir);
         $publicDir = public_path($destDir);
-        $sourceDir = storage_path("app/public/{$destBase}/comparisons/{$cmp->id}");
+        $draftRelative = $this->artifactPaths->comparisonDraftRelative($authorFolder, $workFolder, $cmp->id);
+        $sourceDir = $this->artifactPaths->editorialPath($draftRelative);
         if (!is_dir($sourceDir)) {
-            $legacy = public_path("{$destBase}/comparisons/{$cmp->id}");
+            $legacy = $this->artifactPaths->publicAliasPath($draftRelative);
             if (is_dir($legacy)) {
                 $sourceDir = $legacy;
             }
@@ -232,7 +235,7 @@ class ComparisonController extends Controller
 
         $legacyDir = null;
         if ($authorFolder && $workFolder && $cmp->folder) {
-            $candidate = base_path("../variance/uploads/{$authorFolder}/{$workFolder}/{$cmp->folder}");
+            $candidate = $this->artifactPaths->legacyMirrorPath("uploads/{$authorFolder}/{$workFolder}/{$cmp->folder}");
             if (is_dir($candidate)) {
                 $legacyDir = $candidate;
             }
@@ -285,7 +288,7 @@ class ComparisonController extends Controller
         if ($cmp->is_legacy) {
             $cmp->publish_source = null;
         }
-        $cmp->xml_available = is_file(storage_path("app/public/uploads/comparisons/{$cmp->id}.xml"));
+        $cmp->xml_available = is_file($this->artifactPaths->editorialPath("uploads/comparisons/{$cmp->id}.xml"));
 
         $cmp->medite_component_counts = $this->countMediteComponentEntries($componentDir);
 
@@ -611,16 +614,16 @@ class ComparisonController extends Controller
             ?? $comparison->targetVersion?->work?->folder;
 
         if ($authorFolder && $workFolder) {
-            $comparisonRelative = "uploads/{$authorFolder}/{$workFolder}/comparisons/{$comparison->id}";
+            $comparisonRelative = $this->artifactPaths->comparisonDraftRelative($authorFolder, $workFolder, $comparison->id);
             Storage::disk('public')->deleteDirectory($comparisonRelative);
-            $legacyComparisonDir = base_path('../variance/' . $comparisonRelative);
+            $legacyComparisonDir = $this->artifactPaths->legacyMirrorPath($comparisonRelative);
             if (is_dir($legacyComparisonDir)) {
                 File::deleteDirectory($legacyComparisonDir);
             }
 
             $publishedRelative = "uploads/{$authorFolder}/{$workFolder}/{$comparison->folder}";
             Storage::disk('public')->deleteDirectory($publishedRelative);
-            $legacyPublishedDir = base_path('../variance/' . $publishedRelative);
+            $legacyPublishedDir = $this->artifactPaths->legacyMirrorPath($publishedRelative);
             if (is_dir($legacyPublishedDir)) {
                 File::deleteDirectory($legacyPublishedDir);
             }
@@ -684,29 +687,29 @@ class ComparisonController extends Controller
 
     private function deleteTransientComparisonInputs(int $comparisonId): void
     {
-        $relative = "uploads/__medite_inputs/{$comparisonId}";
+        $relative = $this->artifactPaths->mediteInputsRelative($comparisonId);
         Storage::disk('public')->deleteDirectory($relative);
 
-        $legacyDir = base_path('../variance/' . $relative);
+        $legacyDir = $this->artifactPaths->legacyMirrorPath($relative);
         if (is_dir($legacyDir)) {
             File::deleteDirectory($legacyDir);
         }
 
         $this->filesystemCleanupService->pruneEmptyDirectories([
-            storage_path('app/public/uploads/__medite_inputs'),
-            base_path('../variance/uploads/__medite_inputs'),
+            $this->artifactPaths->editorialPath($this->artifactPaths->mediteInputsRelative()),
+            $this->artifactPaths->legacyMirrorPath($this->artifactPaths->mediteInputsRelative()),
         ]);
     }
 
     private function pruneComparisonParents(string $authorFolder, string $workFolder): void
     {
         $this->filesystemCleanupService->pruneEmptyDirectories([
-            storage_path("app/public/uploads/{$authorFolder}/{$workFolder}/comparisons"),
-            storage_path("app/public/uploads/{$authorFolder}/{$workFolder}"),
-            storage_path("app/public/uploads/{$authorFolder}"),
-            base_path("../variance/uploads/{$authorFolder}/{$workFolder}/comparisons"),
-            base_path("../variance/uploads/{$authorFolder}/{$workFolder}"),
-            base_path("../variance/uploads/{$authorFolder}"),
+            $this->artifactPaths->editorialPath("uploads/{$authorFolder}/{$workFolder}/comparisons"),
+            $this->artifactPaths->editorialPath("uploads/{$authorFolder}/{$workFolder}"),
+            $this->artifactPaths->editorialPath("uploads/{$authorFolder}"),
+            $this->artifactPaths->legacyMirrorPath("uploads/{$authorFolder}/{$workFolder}/comparisons"),
+            $this->artifactPaths->legacyMirrorPath("uploads/{$authorFolder}/{$workFolder}"),
+            $this->artifactPaths->legacyMirrorPath("uploads/{$authorFolder}"),
         ]);
     }
 
@@ -1009,7 +1012,7 @@ class ComparisonController extends Controller
             ->first();
 
         if (!$workInfo) {
-            return ['source_dir' => storage_path("app/public/uploads/comparisons/{$comparison->id}"), 'published' => false];
+            return ['source_dir' => $this->artifactPaths->editorialPath("uploads/comparisons/{$comparison->id}"), 'published' => false];
         }
 
         $authorFolder = DB::table('authors')
@@ -1017,11 +1020,11 @@ class ComparisonController extends Controller
             ->value('folder');
 
         if (!$authorFolder) {
-            return ['source_dir' => storage_path("app/public/uploads/comparisons/{$comparison->id}"), 'published' => false];
+            return ['source_dir' => $this->artifactPaths->editorialPath("uploads/comparisons/{$comparison->id}"), 'published' => false];
         }
 
-        $basePath  = "uploads/{$authorFolder}/{$workInfo->work_folder}";
-        $sourceDir = storage_path("app/public/{$basePath}/comparisons/{$comparison->id}");
+        $draftRelative = $this->artifactPaths->comparisonDraftRelative($authorFolder, $workInfo->work_folder, $comparison->id);
+        $sourceDir = $this->artifactPaths->editorialPath($draftRelative);
         $destDir   = "uploads/{$authorFolder}/{$workInfo->work_folder}/{$comparison->folder}";
 
         $scope = $comparison->publication_scope ?? null;
@@ -1108,7 +1111,7 @@ class ComparisonController extends Controller
                     $url = null;
                 }
             } else {
-                $legacyPath = base_path('../variance/' . $relativePath);
+                $legacyPath = $this->artifactPaths->legacyMirrorPath($relativePath);
                 if (is_file($legacyPath)) {
                     $exists = true;
                     try {
@@ -1236,7 +1239,7 @@ class ComparisonController extends Controller
         }
 
         if ($relative) {
-            $legacyPath = base_path('../variance/' . $relative);
+            $legacyPath = $this->artifactPaths->legacyMirrorPath($relative);
             if (is_file($legacyPath)) {
                 return response(File::get($legacyPath), 200, [
                     'Content-Type' => 'application/json; charset=UTF-8',

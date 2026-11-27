@@ -12,6 +12,10 @@ use Illuminate\Support\Facades\Storage;
 
 class PageMarkerService
 {
+    public function __construct(private ArtifactPaths $artifactPaths = new ArtifactPaths())
+    {
+    }
+
     private const MARKER_TEMPLATE = '<span class="page-marker" data-image-name="%s"><span class="page-number">%s</span><img src="%s" /></span>';
     private const ORIGINAL_SOURCE = 'source.original.xhtml';
     private const ORIGINAL_TARGET = 'target.original.xhtml';
@@ -100,7 +104,7 @@ class PageMarkerService
             throw new \RuntimeException('Version incomplète : dossier auteur/œuvre introuvable.');
         }
 
-        $teiPath = storage_path("app/public/uploads/versions/{$version->folder}.xml");
+        $teiPath = $this->artifactPaths->versionSource($version->folder, 'xml');
         if (!is_file($teiPath)) {
             throw new \RuntimeException("Fichier version introuvable : {$teiPath}");
         }
@@ -673,15 +677,15 @@ class PageMarkerService
         $relative = "uploads/{$authorFolder}/{$workFolder}/{$versionFolder}";
 
         $dirs = [
-            storage_path("app/public/{$relative}"),
-            base_path("../variance/{$relative}"),
+            $this->artifactPaths->editorialPath($relative),
+            $this->artifactPaths->legacyMirrorPath($relative),
         ];
 
         $lower = strtolower($versionFolder);
         if ($lower !== $versionFolder) {
             $relativeLower = "uploads/{$authorFolder}/{$workFolder}/{$lower}";
-            $dirs[] = storage_path("app/public/{$relativeLower}");
-            $dirs[] = base_path("../variance/{$relativeLower}");
+            $dirs[] = $this->artifactPaths->editorialPath($relativeLower);
+            $dirs[] = $this->artifactPaths->legacyMirrorPath($relativeLower);
         }
 
         return array_values(array_unique($dirs));
@@ -702,7 +706,7 @@ class PageMarkerService
 
     private function applyToVersionDocument(array $entries, Version $version, bool $clearExisting, bool $replaceExisting): array
     {
-        $teiPath = storage_path("app/public/uploads/versions/{$version->folder}.xml");
+        $teiPath = $this->artifactPaths->versionSource($version->folder, 'xml');
         if (!is_file($teiPath)) {
             throw new \RuntimeException("Fichier version introuvable : {$teiPath}");
         }
@@ -733,8 +737,8 @@ class PageMarkerService
         File::put($teiPath, $result['html']);
 
         $mirrors = [
-            public_path("uploads/versions/{$version->folder}.xml"),
-            base_path("../variance/uploads/versions/{$version->folder}.xml"),
+            $this->artifactPaths->publicAliasPath($this->artifactPaths->versionSourceRelative($version->folder, 'xml')),
+            $this->artifactPaths->legacyMirrorPath($this->artifactPaths->versionSourceRelative($version->folder, 'xml')),
         ];
 
         foreach ($mirrors as $mirror) {
@@ -825,11 +829,7 @@ class PageMarkerService
 
     private function countMarkersInVersion(Version $version): int
     {
-        $candidates = [
-            storage_path("app/public/uploads/versions/{$version->folder}.xml"),
-            public_path("uploads/versions/{$version->folder}.xml"),
-            base_path("../variance/uploads/versions/{$version->folder}.xml"),
-        ];
+        $candidates = $this->artifactPaths->versionXmlLocations($version->folder);
 
         foreach ($candidates as $path) {
             if (!is_file($path)) {
@@ -1149,11 +1149,7 @@ class PageMarkerService
             ];
         }
 
-        $paths = [
-            storage_path("app/public/uploads/versions/{$version->folder}.xml"),
-            public_path("uploads/versions/{$version->folder}.xml"),
-            base_path("../variance/uploads/versions/{$version->folder}.xml"),
-        ];
+        $paths = $this->artifactPaths->versionXmlLocations($version->folder);
 
         foreach ($paths as $path) {
             File::ensureDirectoryExists(dirname($path));
@@ -1199,11 +1195,7 @@ class PageMarkerService
 
     private function resolveVersionXmlPath(Version $version): ?string
     {
-        $candidates = [
-            storage_path("app/public/uploads/versions/{$version->folder}.xml"),
-            public_path("uploads/versions/{$version->folder}.xml"),
-            base_path("../variance/uploads/versions/{$version->folder}.xml"),
-        ];
+        $candidates = $this->artifactPaths->versionXmlLocations($version->folder);
 
         foreach ($candidates as $path) {
             if (is_file($path)) {
@@ -1776,19 +1768,19 @@ class PageMarkerService
 
     private function candidatePaths(string $authorFolder, string $workFolder, Comparison $comparison, string $fileName, bool $preferPublished = false): array
     {
-        $baseComparison = "uploads/{$authorFolder}/{$workFolder}/comparisons/{$comparison->id}";
+        $baseComparison = $this->artifactPaths->comparisonDraftRelative($authorFolder, $workFolder, $comparison->id);
         $published      = "uploads/{$authorFolder}/{$workFolder}/{$comparison->folder}";
 
         $paths = [];
 
         $publishedPaths = [
-            storage_path("app/public/{$published}/{$fileName}"),
-            base_path("../variance/{$published}/{$fileName}"),
+            $this->artifactPaths->editorialPath("{$published}/{$fileName}"),
+            $this->artifactPaths->legacyMirrorPath("{$published}/{$fileName}"),
         ];
 
         $comparisonPaths = [
-            storage_path("app/public/{$baseComparison}/{$fileName}"),
-            base_path("../variance/{$baseComparison}/{$fileName}"),
+            $this->artifactPaths->editorialPath("{$baseComparison}/{$fileName}"),
+            $this->artifactPaths->legacyMirrorPath("{$baseComparison}/{$fileName}"),
         ];
 
         if ($preferPublished) {

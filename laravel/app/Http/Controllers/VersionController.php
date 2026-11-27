@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ArtifactPaths;
 use App\Jobs\ApplyLignesJob;
 use App\Models\Comparison;
 use App\Models\Version;
@@ -25,6 +26,7 @@ class VersionController extends Controller
         private FilesystemCleanupService $filesystemCleanupService,
         private VersionReaderService $versionReaderService,
         private VersionTextService $versionTextService,
+        private ArtifactPaths $artifactPaths = new ArtifactPaths(),
     ) {}
 
     /* ───────────────────────── PUBLIC ENDPOINTS ───────────────────────── */
@@ -103,7 +105,7 @@ class VersionController extends Controller
                     'pagination_done_by_name' => $version->paginationDoneBy?->name,
                     'xml_available' => is_file($version->getXMLFilePath()),
                     'xml_url' => admin_url("versions/{$version->id}/download-xml"),
-                    'text_available' => is_file(storage_path("app/public/uploads/versions/{$version->folder}.txt")),
+                    'text_available' => is_file($this->artifactPaths->versionSource($version->folder, 'txt')),
                     'text_url' => admin_url("versions/{$version->id}/download"),
                     'text_length' => $textLength,
                     'facsimiles' => null, // lazy-loaded via /api/versions/{id}/facsimiles/progress
@@ -118,7 +120,7 @@ class VersionController extends Controller
 
     public function textLength(Version $version): JsonResponse
     {
-        $path = storage_path("app/public/uploads/versions/{$version->folder}.txt");
+        $path = $this->artifactPaths->versionSource($version->folder, 'txt');
         if (! is_file($path)) {
             return response()->json([
                 'version_id' => $version->id,
@@ -161,7 +163,8 @@ class VersionController extends Controller
         $baseName = "{$nextNumber}{$shortTitle}";
         $authorFolder = $work->author->folder ?? null;
         $workFolder = $work->folder ?? null;
-        $folderPath = 'uploads/versions'; // storage/app/public
+        $txtStoragePath = $this->artifactPaths->versionSourceRelative($baseName, 'txt');
+        $folderPath = dirname($txtStoragePath);
 
         if ($authorFolder && $workFolder) {
             $removedStaleFacsimiles = $this->purgeFacsimileStorageByFolders(
@@ -182,12 +185,11 @@ class VersionController extends Controller
         }
 
         /* 3. Persist raw .txt (no conversion) */
-        $txtFilename = "{$baseName}.txt";
-        $txtStoragePath = "{$folderPath}/{$txtFilename}";
+        $txtFilename = basename($txtStoragePath);
         $request->file('versionFile')->storeAs($folderPath, $txtFilename, 'public');
 
         /* 4. Read & normalise */
-        $fullTxt = storage_path("app/public/{$txtStoragePath}");
+        $fullTxt = $this->artifactPaths->versionSource($baseName, 'txt');
         $utf8 = $this->versionTextService->readFileAsUtf8(
             $fullTxt,
             $request->input('original_encoding'),
@@ -203,7 +205,7 @@ class VersionController extends Controller
         $tei = $this->versionTextService->buildLegacyTxt2TeiXml($utf8, $teiTitle, $nextNumber, $teiAuthor, $validated['name']);
 
         /* 7. Save .xml */
-        Storage::disk('public')->put("{$folderPath}/{$baseName}.xml", $tei);
+        Storage::disk('public')->put($this->artifactPaths->versionSourceRelative($baseName, 'xml'), $tei);
 
         /* 8. DB row */
         $version = Version::create([
@@ -275,9 +277,9 @@ class VersionController extends Controller
         $disk = Storage::disk('public');
         $base = $version->folder;
         $paths = [
-            "uploads/versions/{$base}.xml",
-            "uploads/versions/{$base}.txt",
-            "uploads/versions/{$base}.medite.txt",
+            $this->artifactPaths->versionSourceRelative($base, 'xml'),
+            $this->artifactPaths->versionSourceRelative($base, 'txt'),
+            $this->artifactPaths->versionSourceRelative($base, 'medite.txt'),
         ];
 
         $missing = [];
@@ -577,7 +579,7 @@ class VersionController extends Controller
     /** Download version text */
     public function downloadText(Version $version)
     {
-        $path = storage_path("app/public/uploads/versions/{$version->folder}.txt");
+        $path = $this->artifactPaths->versionSource($version->folder, 'txt');
         if (! is_file($path)) {
             abort(404);
         }
@@ -587,7 +589,7 @@ class VersionController extends Controller
 
     public function downloadXml(Version $version)
     {
-        $path = storage_path("app/public/uploads/versions/{$version->folder}.xml");
+        $path = $this->artifactPaths->versionSource($version->folder, 'xml');
         if (! is_file($path)) {
             abort(404);
         }
@@ -845,7 +847,7 @@ class VersionController extends Controller
             'encoding' => 'required|string|in:UTF-8,Windows-1252,ISO-8859-1,Mac Roman',
         ]);
 
-        $textPath = storage_path("app/public/uploads/versions/{$version->folder}.txt");
+        $textPath = $this->artifactPaths->versionSource($version->folder, 'txt');
         if (! is_file($textPath)) {
             return response()->json([
                 'status' => 'error',

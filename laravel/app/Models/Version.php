@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\ArtifactPaths;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
@@ -88,7 +89,7 @@ class Version extends Model
 
     public function getXMLFilePath()
     {
-        return storage_path("app/public/uploads/versions/{$this->folder}.xml");
+        return app(ArtifactPaths::class)->versionSource($this->folder, 'xml');
     }
     
     public function getFileSizeAttribute()

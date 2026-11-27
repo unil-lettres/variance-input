@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\ArtifactPaths;
 use App\Models\Version;
 use App\Support\Txt2TeiInlineMarkup;
 use Illuminate\Console\Command;
@@ -38,10 +39,10 @@ class BackfillVersionTeiFromTxt extends Command
         $written = 0;
 
         foreach ($versions as $version) {
-            $txtRelative = "uploads/versions/{$version->folder}.txt";
-            $xmlRelative = "uploads/versions/{$version->folder}.xml";
-            $txtPath = storage_path("app/public/{$txtRelative}");
-            $xmlPath = storage_path("app/public/{$xmlRelative}");
+            $txtRelative = app(ArtifactPaths::class)->versionSourceRelative($version->folder, 'txt');
+            $xmlRelative = app(ArtifactPaths::class)->versionSourceRelative($version->folder, 'xml');
+            $txtPath = app(ArtifactPaths::class)->editorialPath($txtRelative);
+            $xmlPath = app(ArtifactPaths::class)->editorialPath($xmlRelative);
 
             $status = 'missing-txt';
             $action = 'skip';

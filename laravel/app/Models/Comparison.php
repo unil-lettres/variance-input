@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\ArtifactPaths;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -81,6 +82,6 @@ class Comparison extends Model
         $work = $version->work;
         $author = $work->author;
 
-        return storage_path("app/public/uploads/{$author->folder}/{$work->folder}/comparisons/{$this->id}/{$type}.xhtml");
+        return app(ArtifactPaths::class)->comparisonDraft($author->folder, $work->folder, $this->id)."/{$type}.xhtml";
     }
 }

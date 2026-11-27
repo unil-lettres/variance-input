@@ -79,9 +79,39 @@ Catalogue destinations still use the legacy canonical URLs; preview links keep
 publication visibility rules have not changed. URL roots are deliberately not
 made independently configurable while those request boundaries remain fixed.
 
-This is the public-reading foundation, not completion of stage A or #136.
-Editorial/Medite writers, media mutation, cleanup, exports and their path fallbacks
-still require migration to the central contract before any physical relocation.
+The second stage-A slice extends `ArtifactPaths` over the existing editorial
+layout. Version TXT/XML naming is shared by upload, editing, downloads, pagination,
+reader cache fingerprints, deletion, import/backfill and synthetic testbed commands.
+Draft comparison paths are shared by models, editors, comparison inspection,
+publication, export lookup and pagination. Comparison cleanup uses the same
+Medite input naming as launch, while retaining its existing deletion scope.
+
+Laravel now obtains paired local/remote Medite input paths and Flask output names
+from this provider. The existing `/app/uploads` protocol and Python's output
+mirroring remain unchanged. XML fallback order stays editorial storage, public
+alias, then legacy mirror; each consumer keeps its previous selection policy.
+In particular, legacy launch eligibility still checks only the first two paths.
+Publication/export keep their existing public-alias draft fallback. These are
+compatibility rules, not a conflict-resolution policy for physical migration.
+
+The new adapters neither resolve symlinks nor select files, validate untrusted
+segments, authorize access, or make editorial roots independently configurable.
+`public_catalogue.published_root` remains a read-side setting; changing it does
+not relocate writers. Filesystem disk configuration, deployed mount aliases and
+all writers must be reconciled together before a storage switch.
+
+Validation uses disposable synthetic data with native Linux storage permissions:
+the workflow suite covers import/editing, pagination, Medite request staging,
+publication, exports and access boundaries. Added cases preserve conflicting-copy
+precedence and source bytes, reject missing inputs, protect neighbouring staged
+inputs during cleanup, and exercise publication/export from the public alias.
+Flask HTTP is faked in these tests: they do not qualify an actual Medite job or
+mounted-image parity. Dated evidence is in unil-ops
+`docs/reports/variance-editorial-paths-2026-11-27/`.
+
+Stage A and #136 are still incomplete. Dedicated media/facsimile upload, reset,
+cancellation and image-job paths, remaining command/health/backup paths, and
+Python's mirror handling require review and adaptation before physical relocation.
 The original design sequence and all runtime/migration gates below remain.
 
 ## Current to target storage map

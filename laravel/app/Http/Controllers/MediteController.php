@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ArtifactPaths;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -22,6 +23,7 @@ class MediteController extends Controller
     public function __construct(
         private PageMarkerService $pageMarkerService,
         private VersionTextService $versionTextService,
+        private ArtifactPaths $artifactPaths = new ArtifactPaths(),
     ) {
     }
 
@@ -224,8 +226,9 @@ class MediteController extends Controller
             $workFolder = Str::slug($workRow->title ?? 'work') ?: 'work';
         }
 
-        $baseDir   = "/app/uploads/{$authorFolder}/{$workFolder}/comparisons/{$cmp->id}";
-        $outputXml = "{$baseDir}/{$sourceShort}-{$targetShort}.xml";
+        $outputs = $this->artifactPaths->mediteOutputPaths(
+            $authorFolder, $workFolder, $cmp->id, $sourceShort, $targetShort
+        );
 
         /* ───── Source / Target absolute paths ───── */
         $sourceFile = $this->stageMediteInput($sourceShort, $cmp->id);
@@ -248,8 +251,8 @@ class MediteController extends Controller
             'ratio'             => $validated['ratio'],
             'case_sensitive'    => $caseSensitive ? 'on' : 'off',
             'diacri_sensitive'  => $diacriSensitive ? 'on' : 'off',
-            'output_xml'        => $outputXml,
-            'xhtml_output_dir'  => $baseDir,
+            'output_xml'        => $outputs['output_xml'],
+            'xhtml_output_dir'  => $outputs['xhtml_output_dir'],
             'comparison_id'     => $cmp->id,
         ];
 
@@ -379,22 +382,16 @@ class MediteController extends Controller
             return null;
         }
 
-        $sharedDir = base_path("../variance/uploads/__medite_inputs/{$comparisonId}");
-        File::ensureDirectoryExists($sharedDir);
+        $paths = $this->artifactPaths->mediteInputPaths($short, $comparisonId);
+        File::ensureDirectoryExists($paths['local_directory']);
+        File::copy($sourcePath, $paths['local']);
 
-        $stagedPath = "{$sharedDir}/{$short}.xml";
-        File::copy($sourcePath, $stagedPath);
-
-        return "/app/uploads/__medite_inputs/{$comparisonId}/{$short}.xml";
+        return $paths['remote'];
     }
 
     private function resolveVersionXmlPath(string $short): ?string
     {
-        $candidates = [
-            storage_path("app/public/uploads/versions/{$short}.xml"),
-            public_path("uploads/versions/{$short}.xml"),
-            base_path("../variance/uploads/versions/{$short}.xml"),
-        ];
+        $candidates = $this->artifactPaths->versionXmlLocations($short);
 
         foreach ($candidates as $candidate) {
             if (is_file($candidate)) {
@@ -603,8 +600,8 @@ class MediteController extends Controller
 
     private function hasMediteXmlInput(string $short): bool
     {
-        return file_exists(storage_path("app/public/uploads/versions/{$short}.xml"))
-            || file_exists(public_path("uploads/versions/{$short}.xml"));
+        return file_exists($this->artifactPaths->versionSource($short, 'xml'))
+            || file_exists($this->artifactPaths->publicAliasPath($this->artifactPaths->versionSourceRelative($short, 'xml')));
     }
 
     private function resolveCreatorId(): ?int

@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 
+use App\Services\ArtifactPaths;
 use DOMDocument;
 use DOMXPath;
 use Illuminate\Http\Request;
@@ -20,6 +21,7 @@ class EditorController extends Controller
         private PageMarkerService $pageMarkerService,
         private VersionReaderService $versionReaderService,
         private VersionTextService $versionTextService,
+        private ArtifactPaths $artifactPaths = new ArtifactPaths(),
     ) {}
 
     private const COMPARISON_COMPONENTS = [
@@ -131,7 +133,7 @@ class EditorController extends Controller
 
     private function versionTextPath(Version $version): string
     {
-        return storage_path("app/public/uploads/versions/{$version->folder}.txt");
+        return $this->artifactPaths->versionSource($version->folder, 'txt');
     }
 
     public function comparisonEditor(Comparison $comparison, Request $request)
@@ -462,7 +464,7 @@ class EditorController extends Controller
             abort(422, "Impossible de déterminer le dossier pour cette comparaison.");
         }
 
-        return storage_path("app/public/uploads/{$authorFolder}/{$workFolder}/comparisons/{$comparison->id}/{$type}.xhtml");
+        return $this->artifactPaths->comparisonDraft($authorFolder, $workFolder, $comparison->id)."/{$type}.xhtml";
     }
 
     private function swapRefPrefix(string $refId): ?string

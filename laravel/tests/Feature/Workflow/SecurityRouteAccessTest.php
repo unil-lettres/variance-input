@@ -21,9 +21,13 @@ class SecurityRouteAccessTest extends TestCase
             'GET tutoriel',
             'GET a-propos',
             'GET contact',
+            'GET partenaires.php',
+            'GET direction-scientifique.php',
             'GET catalogue-preview', // Local-only public page; its environment/prefix guards are tested separately.
             'GET reader-preview/{author}/{work}/comparaison/{comparison}', // Local/testing only; PublicReaderPreviewTest covers its guards.
             'GET reader-preview/{author}/{work}/comparaison/{comparison}/facsimiles/{role}/{index}', // Fresh publication/manifest checks on each image request.
+            'GET reader-preview/{author}/{work}/comparaison/{comparison}/signaler', // PublicReaderReportTest covers publication, session and CSRF boundaries.
+            'POST reader-preview/{author}/{work}/comparaison/{comparison}/signaler',
             'GET login',
             'POST login',
             'GET maintenance',

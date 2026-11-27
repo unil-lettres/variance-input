@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\ArtifactPaths;
 use App\Models\Version;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
@@ -47,8 +48,8 @@ class ImportLegacyVersionTexts extends Command
 
         foreach ($versions as $version) {
             $sourcePath = $this->resolveLegacyTextPath($assetsRoot, $version);
-            $destinationRelative = "uploads/versions/{$version->folder}.txt";
-            $destinationPath = storage_path("app/public/{$destinationRelative}");
+            $destinationRelative = app(ArtifactPaths::class)->versionSourceRelative($version->folder, 'txt');
+            $destinationPath = app(ArtifactPaths::class)->editorialPath($destinationRelative);
             $alreadyPresent = is_file($destinationPath);
 
             $status = 'missing';

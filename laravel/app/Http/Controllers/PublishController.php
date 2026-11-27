@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ArtifactPaths;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
@@ -12,7 +13,10 @@ use App\Services\PageMarkerService;
 
 class PublishController extends Controller
 {
-    public function __construct(private PageMarkerService $pageMarkerService)
+    public function __construct(
+        private PageMarkerService $pageMarkerService,
+        private ArtifactPaths $artifactPaths = new ArtifactPaths(),
+    )
     {
     }
 
@@ -221,16 +225,17 @@ class PublishController extends Controller
         }
 
         $basePath  = "uploads/{$author->folder}/{$workInfo->work_folder}";
-        $sourceDir = storage_path("app/public/{$basePath}/comparisons/{$comparison->id}");
+        $draftRelative = $this->artifactPaths->comparisonDraftRelative($author->folder, $workInfo->work_folder, $comparison->id);
+        $sourceDir = $this->artifactPaths->editorialPath($draftRelative);
         if (!is_dir($sourceDir)) {
-            $legacy = public_path("{$basePath}/comparisons/{$comparison->id}");
+            $legacy = $this->artifactPaths->publicAliasPath($draftRelative);
             if (is_dir($legacy)) {
                 $sourceDir = $legacy;
             }
         }
 
         $destDir  = "{$basePath}/{$comparison->folder}";
-        $destPath = storage_path("app/public/{$destDir}");
+        $destPath = $this->artifactPaths->editorialPath($destDir);
 
         return [
             'source_dir'        => $sourceDir,
@@ -244,7 +249,7 @@ class PublishController extends Controller
 
     private function mirrorToLegacy(string $destDir, string $fileName, string $contents): void
     {
-        $legacyDir = base_path('../variance/' . $destDir);
+        $legacyDir = $this->artifactPaths->legacyMirrorPath($destDir);
         $publicDir = Storage::disk('public')->path($destDir);
 
         if ($this->pathsShareSameEntry($publicDir, $legacyDir)) {
@@ -323,7 +328,7 @@ class PublishController extends Controller
             Storage::disk('public')->deleteDirectory($destDir);
         }
 
-        $legacyDir = base_path('../variance/' . $destDir);
+        $legacyDir = $this->artifactPaths->legacyMirrorPath($destDir);
         if (is_dir($legacyDir)) {
             File::deleteDirectory($legacyDir);
         }
@@ -564,7 +569,7 @@ class PublishController extends Controller
                 ->toArray()
             : [];
 
-        $destDir = base_path("../variance/uploads/{$authorFolder}/{$workFolder}/{$versionFolder}");
+        $destDir = $this->artifactPaths->legacyMirrorPath("uploads/{$authorFolder}/{$workFolder}/{$versionFolder}");
 
         return [
             'source_prefix' => $sourcePrefix,
@@ -612,7 +617,7 @@ class PublishController extends Controller
         $authorFolder = $version->work->author->folder ?? null;
         $workFolder = $version->work->folder ?? null;
         if ($authorFolder && $workFolder) {
-            $legacyPath = base_path("../variance/uploads/{$authorFolder}/{$workFolder}/comparisons/{$comparison->id}/{$fileName}");
+            $legacyPath = $this->artifactPaths->legacyMirrorPath("uploads/{$authorFolder}/{$workFolder}/comparisons/{$comparison->id}/{$fileName}");
             if (is_file($legacyPath) && $legacyPath !== $filePath) {
                 $paths[] = $legacyPath;
             }
@@ -681,7 +686,7 @@ class PublishController extends Controller
         }
 
         if (empty($numbers)) {
-            $legacyDir = base_path("../variance/uploads/{$authorFolder}/{$workFolder}/{$versionFolder}");
+            $legacyDir = $this->artifactPaths->legacyMirrorPath("uploads/{$authorFolder}/{$workFolder}/{$versionFolder}");
             if (is_dir($legacyDir)) {
                 foreach (File::files($legacyDir) as $file) {
                     $name = $file->getFilename();
@@ -874,7 +879,7 @@ class PublishController extends Controller
                 $disk->delete($storagePath);
             }
 
-            $legacyFile = base_path('../variance/' . $storagePath);
+            $legacyFile = $this->artifactPaths->legacyMirrorPath($storagePath);
             if (is_file($legacyFile)) {
                 @unlink($legacyFile);
             }
@@ -891,7 +896,7 @@ class PublishController extends Controller
             }
         }
 
-        $legacyPath = base_path('../variance/' . $relativePath);
+        $legacyPath = $this->artifactPaths->legacyMirrorPath($relativePath);
         if (is_file($legacyPath)) {
             $entries = json_decode(File::get($legacyPath), true);
             if (json_last_error() === JSON_ERROR_NONE && is_array($entries)) {
@@ -936,7 +941,7 @@ class PublishController extends Controller
 
         $fromLegacyMirror = false;
         if ($files->isEmpty()) {
-            $legacyDir = base_path('../variance/' . $prefix);
+            $legacyDir = $this->artifactPaths->legacyMirrorPath($prefix);
             if (!is_dir($legacyDir)) {
                 return [];
             }
@@ -960,7 +965,7 @@ class PublishController extends Controller
 
             $big   = "/uploads/{$authorFolder}/{$workFolder}/{$versionFolder}/{$file}";
             $thumbExists = $fromLegacyMirror
-                ? is_file(base_path('../variance/' . $prefix . '/' . $thumbName))
+                ? is_file($this->artifactPaths->legacyMirrorPath($prefix . '/' . $thumbName))
                 : $disk->exists("{$prefix}/{$thumbName}");
             $small = $thumbExists ? "/uploads/{$authorFolder}/{$workFolder}/{$versionFolder}/{$thumbName}" : $big;
 

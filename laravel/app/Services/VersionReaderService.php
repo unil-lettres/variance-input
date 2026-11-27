@@ -16,6 +16,7 @@ class VersionReaderService
     public function __construct(
         private PageMarkerService $pageMarkerService,
         private VersionTextService $versionTextService,
+        private ArtifactPaths $artifactPaths = new ArtifactPaths(),
     ) {}
 
     public function responsePayload(Version $version, array $dataset): array
@@ -139,7 +140,7 @@ class VersionReaderService
 
         $dirRel = "uploads/{$authorFolder}/{$workFolder}/{$version->folder}";
         $disk = Storage::disk('public');
-        $legacyDir = base_path('../variance/'.$dirRel);
+        $legacyDir = $this->artifactPaths->legacyMirrorPath($dirRel);
         $useLegacy = false;
 
         if ($disk->exists($dirRel)) {
@@ -244,7 +245,7 @@ class VersionReaderService
 
         $dirRel = "uploads/{$authorFolder}/{$workFolder}/{$version->folder}";
         $disk = Storage::disk('public');
-        $legacyDir = base_path('../variance/'.$dirRel);
+        $legacyDir = $this->artifactPaths->legacyMirrorPath($dirRel);
 
         if ($disk->exists($dirRel)) {
             $files = $disk->files($dirRel);
@@ -327,8 +328,8 @@ class VersionReaderService
     {
         $version->loadMissing('work.author');
 
-        $xmlPath = storage_path("app/public/uploads/versions/{$version->folder}.xml");
-        $textPath = storage_path("app/public/uploads/versions/{$version->folder}.txt");
+        $xmlPath = $this->artifactPaths->versionSource($version->folder, 'xml');
+        $textPath = $this->artifactPaths->versionSource($version->folder, 'txt');
         $textVariants = [];
         $this->setReaderProgress($version->id, $requestedEncoding, $requestedTextSource, 18, 'Lecture du texte TEI de version…');
         if (is_file($xmlPath)) {
@@ -767,8 +768,8 @@ class VersionReaderService
 
     private function readerDatasetFingerprint(Version $version): array
     {
-        $xmlPath = storage_path("app/public/uploads/versions/{$version->folder}.xml");
-        $textPath = storage_path("app/public/uploads/versions/{$version->folder}.txt");
+        $xmlPath = $this->artifactPaths->versionSource($version->folder, 'xml');
+        $textPath = $this->artifactPaths->versionSource($version->folder, 'txt');
         $sidecarRelative = $this->pageMarkerService->paginationRelativePath($version->id);
         $sidecarPath = Storage::disk('local')->exists($sidecarRelative)
             ? Storage::disk('local')->path($sidecarRelative)
@@ -877,10 +878,10 @@ class VersionReaderService
             $role = (int) $comparison->source_id === (int) $version->id ? 'source' : 'target';
             $fileName = $role === 'source' ? 'source.xhtml' : 'target.xhtml';
             $candidatePaths = [
-                storage_path("app/public/uploads/{$authorFolder}/{$workFolder}/comparisons/{$comparison->id}/{$fileName}"),
-                storage_path("app/public/uploads/{$authorFolder}/{$workFolder}/{$comparison->folder}/{$fileName}"),
-                base_path("../variance/uploads/{$authorFolder}/{$workFolder}/comparisons/{$comparison->id}/{$fileName}"),
-                base_path("../variance/uploads/{$authorFolder}/{$workFolder}/{$comparison->folder}/{$fileName}"),
+                $this->artifactPaths->comparisonDraft($authorFolder, $workFolder, $comparison->id)."/{$fileName}",
+                $this->artifactPaths->editorialPath("uploads/{$authorFolder}/{$workFolder}/{$comparison->folder}/{$fileName}"),
+                $this->artifactPaths->legacyMirrorPath($this->artifactPaths->comparisonDraftRelative($authorFolder, $workFolder, $comparison->id)."/{$fileName}"),
+                $this->artifactPaths->legacyMirrorPath("uploads/{$authorFolder}/{$workFolder}/{$comparison->folder}/{$fileName}"),
             ];
 
             foreach ($candidatePaths as $path) {

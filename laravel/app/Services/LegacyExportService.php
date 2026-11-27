@@ -10,6 +10,10 @@ use ZipArchive;
 
 class LegacyExportService
 {
+    public function __construct(private ArtifactPaths $artifactPaths = new ArtifactPaths())
+    {
+    }
+
     public function getSnapshot(int $comparisonId): array
     {
         $disk = Storage::disk('local');
@@ -389,13 +393,13 @@ class LegacyExportService
         $author = $work?->author;
 
         if (!$sourceVersion || !$work || !$author) {
-            return ['source_dir' => storage_path("app/public/uploads/comparisons/{$comparison->id}")];
+            return ['source_dir' => $this->artifactPaths->editorialPath("uploads/comparisons/{$comparison->id}")];
         }
 
-        $basePath = "uploads/{$author->folder}/{$work->folder}";
-        $sourceDir = storage_path("app/public/{$basePath}/comparisons/{$comparison->id}");
+        $draftRelative = $this->artifactPaths->comparisonDraftRelative($author->folder, $work->folder, $comparison->id);
+        $sourceDir = $this->artifactPaths->editorialPath($draftRelative);
         if (!is_dir($sourceDir)) {
-            $legacy = public_path("{$basePath}/comparisons/{$comparison->id}");
+            $legacy = $this->artifactPaths->publicAliasPath($draftRelative);
             if (is_dir($legacy)) {
                 $sourceDir = $legacy;
             }

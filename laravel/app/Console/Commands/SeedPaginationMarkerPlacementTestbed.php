@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\ArtifactPaths;
 use App\Models\Author;
 use App\Models\Comparison;
 use App\Models\User;
@@ -172,8 +173,8 @@ class SeedPaginationMarkerPlacementTestbed extends Command
 
     private function writeVersionFiles(string $folder, string $title, string $text): void
     {
-        $textPath = "uploads/versions/{$folder}.txt";
-        $xmlPath = "uploads/versions/{$folder}.xml";
+        $textPath = app(ArtifactPaths::class)->versionSourceRelative($folder, 'txt');
+        $xmlPath = app(ArtifactPaths::class)->versionSourceRelative($folder, 'xml');
         $tei = $this->buildTei($folder, $title, $text);
 
         Storage::disk('public')->put($textPath, $text);
@@ -364,16 +365,16 @@ class SeedPaginationMarkerPlacementTestbed extends Command
 
     private function deleteVersionFiles(string $folder): void
     {
-        Storage::disk('public')->delete("uploads/versions/{$folder}.txt");
-        Storage::disk('public')->delete("uploads/versions/{$folder}.xml");
+        Storage::disk('public')->delete(app(ArtifactPaths::class)->versionSourceRelative($folder, 'txt'));
+        Storage::disk('public')->delete(app(ArtifactPaths::class)->versionSourceRelative($folder, 'xml'));
 
-        $publicTxt = public_path("uploads/versions/{$folder}.txt");
-        $publicXml = public_path("uploads/versions/{$folder}.xml");
+        $publicTxt = public_path(app(ArtifactPaths::class)->versionSourceRelative($folder, 'txt'));
+        $publicXml = public_path(app(ArtifactPaths::class)->versionSourceRelative($folder, 'xml'));
         @unlink($publicTxt);
         @unlink($publicXml);
 
-        $legacyTxt = base_path("../variance/uploads/versions/{$folder}.txt");
-        $legacyXml = base_path("../variance/uploads/versions/{$folder}.xml");
+        $legacyTxt = app(ArtifactPaths::class)->legacyMirrorPath(app(ArtifactPaths::class)->versionSourceRelative($folder, 'txt'));
+        $legacyXml = app(ArtifactPaths::class)->legacyMirrorPath(app(ArtifactPaths::class)->versionSourceRelative($folder, 'xml'));
         @unlink($legacyTxt);
         @unlink($legacyXml);
     }
