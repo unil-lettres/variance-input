@@ -158,7 +158,8 @@ summary:hover{text-decoration:underline;text-underline-offset:.15em}
 .content-page .contact-content{text-align:left}
 .content-page .contact-content h2{font-size:28px;line-height:1.25;margin:1.6em 0 .7em}
 
-/* Give the full-page catalogue room for complete edition labels. */
+/* Keep navigation and content origins stable across all full content pages. */
+html[data-page-type~="content-page"]{scrollbar-gutter:stable}
 @media(min-width:900px){
- .catalogue-page .entry-shell{max-width:1600px;grid-template-columns:minmax(240px,260px) minmax(0,1fr);column-gap:clamp(40px,4vw,64px)}
+ .content-page .entry-shell{max-width:1600px;grid-template-columns:minmax(240px,260px) minmax(0,1fr);column-gap:clamp(40px,4vw,64px)}
 }

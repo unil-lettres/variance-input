@@ -186,17 +186,19 @@ media or maintenance-lane change.
 ### Shared content-page layout (November 27, 2026)
 
 Catalogue, Tutoriel, À propos and Contact share a left navigation column and a
-right content column within a 1400px shell. Navigation scales from 28 to 32px on
+right content column within the same 1600px desktop shell. Navigation scales from 28 to 32px on
 desktop; content uses 22px text, titles up to 44px and a prose measure capped at
 65ch. The selected navigation link is underlined and brown. Admin and local demo
 links remain secondary, with the current designer artwork below the menu.
 Below 900px navigation sits above content and artwork moves alongside it.
 
 The catalogue tree is a separate content region rather than nested in the menu.
-Its page heading is visually hidden for accessibility; the two visible section
-headings use small caps. On desktop the catalogue alone expands
-to a 1600px shell with a narrower navigation column, giving long comparison
-labels more space; narrow screens retain wrapping without clipping.
+All four page headings are visually hidden for accessibility; the catalogue’s
+two visible section headings use small caps. All four desktop pages use the same
+260px maximum navigation column and gap, keeping menu and content origins stable
+when navigating. A stable scrollbar gutter prevents shifts between short and
+long pages. Long comparison labels retain the wider space; narrow screens wrap
+without clipping.
 Author/work/comparison hierarchy and native keyboard disclosures are preserved;
 work descriptions and notices follow comparisons inline. Information pages now
 scroll with the document instead of inside fixed-height panels. Tutorial section
