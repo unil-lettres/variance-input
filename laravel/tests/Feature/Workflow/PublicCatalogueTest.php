@@ -175,14 +175,13 @@ class PublicCatalogueTest extends TestCase
             ->assertSee('href="/catalogue"', false);
     }
 
-    public function test_contact_preserves_public_contacts_and_scientific_credits(): void
+    public function test_contact_links_to_public_mailbox_and_separate_scientific_page(): void
     {
         $this->get('/public-entry')->assertOk()->assertSee('href="/contact"', false);
         $this->get('/contact')->assertOk()->assertSee('data-default-icon="Contact"', false)
-            ->assertSee('mailto:variance@unil.ch', false)->assertSee('Rudolf Mahrer')
-            ->assertSee('Joël Zufferey')->assertSee('Maxime Hoffmann')
-            ->assertSee('Comité scientifique')->assertSee('Anne Réach-Ngô')
-            ->assertSee('href="/partenaires.php"', false);
+            ->assertSee('mailto:variance@unil.ch', false)
+            ->assertSee('href="/direction-scientifique.php"', false)
+            ->assertDontSee('Rudolf Mahrer')->assertDontSee('Comité scientifique');
     }
 
     public function test_legacy_information_urls_use_the_shared_local_layout(): void

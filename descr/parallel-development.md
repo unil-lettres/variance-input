@@ -145,7 +145,7 @@ Current local refactor routes:
 | `/catalogue` | New Laravel catalogue: authors → works → comparisons |
 | `/index.php` | Preserved legacy catalogue |
 | `/catalogue-preview` | Laravel parity baseline with legacy presentation |
-| `/tutoriel`, `/a-propos`, `/contact` | Laravel information pages with retained reader help, project text and public scientific contacts |
+| `/tutoriel`, `/a-propos`, `/contact` | Laravel information pages with retained reader help, project text and public mailbox |
 | `/tutoriel.php`, `/apropos.php` | Preserved legacy information pages |
 | `/partenaires.php`, `/direction-scientifique.php` | Laravel information pages at their preserved public URLs |
 | `/admin/` | Existing editorial application and authentication |
@@ -212,7 +212,7 @@ screens or without JavaScript, descriptions and notices stay inline with the
 comparisons. Existing copied works without presentation metadata keep the icon. Information pages now
 scroll with the document instead of inside fixed-height panels. Tutorial section
 headings use h2 beneath the page h1, with existing prose and illustrations
-preserved. Contact is left aligned with larger role/name headings. Reader drawer
+preserved. Contact is left aligned with a prominent public mailbox link. Reader drawer
 styles, routes and data are independent of this presentation change.
 
 Public-page navigation retains Variance/Catalogue, then À propos, Tutoriel,
@@ -309,7 +309,7 @@ smaller windows. Original page text and seven tutorial illustrations are retaine
 the illustrations now live under `public/variance-design/tutorial`, with source
 hashes in its provenance file. The tutorial still describes the existing reader;
 its content must evolve with the later reader interface. No legacy CSS/JavaScript
-is required by these two pages. Contact opens a dedicated page containing the existing public mailbox, scientific direction, coordinator and committee. Its Partners link reaches the shared-layout page at the preserved `/partenaires.php` URL.
+is required by these two pages. Contact opens a dedicated page with a short invitation to write, a prominent `mailto:variance@unil.ch` link and a link to Direction scientifique. It does not duplicate the team’s names and addresses or submit mail through the application.
 
 To revert this phase, revert its source commit, validate nginx and reload only the
 refactor proxy. Do not restore data or recreate services. The local lane checker
@@ -324,8 +324,8 @@ recovery. Partner logos are copied unchanged to `public/variance-design/partners
 with source hashes in `provenance.json`; these pages need no legacy scripts or
 external assets. Partner credits, postal addresses and scientific contacts are
 preserved. The malformed relative `www.s-a-v.org` link is normalized to an
-absolute HTTPS URL; external destinations have not been audited. Contact and
-Direction scientifique share one contacts partial to avoid divergent copies.
+absolute HTTPS URL; external destinations have not been audited. Scientific contacts are presented on Direction scientifique; Contact links there
+instead of repeating those details.
 The partner image/text grid stacks on narrow screens; both pages retain hidden
 page headings, shared navigation geometry and the small UNIL signature.
 

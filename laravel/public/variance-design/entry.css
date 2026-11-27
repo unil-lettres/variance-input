@@ -174,3 +174,5 @@ html[data-page-type~="content-page"]{scrollbar-gutter:stable}
 .content-page .partner-item h2{margin:0 0 .7em}
 .content-page .scientific-content>div:first-of-type>div:first-child>h2{margin-top:0}
 @media(max-width:599px){.partner-item{grid-template-columns:minmax(0,1fr);gap:16px}}
+
+.content-page .contact-email{font-size:28px;line-height:1.25}
