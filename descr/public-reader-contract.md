@@ -407,17 +407,17 @@ visible and the JavaScript-only panel controls stay hidden.
 The four inventories (`s`, `i`, `d`, `r`) use a 2×2 selector grid matching the
 mockup: Suppressions / Insertions, then Déplacements / Remplacements. With
 JavaScript, selecting one opens its list in a nonmodal drawer sliding from the
-left over the upper-left navigation and Chapitrage/Réglages area. The selector
-grid stays outside the drawer and marks the active type. Switching types replaces
-the visible list and starts it at the top; selecting an entry follows its existing
+left over the upper-left navigation area. The selector grid and the compact
+Chapitrage/Réglages row beneath it stay outside the drawer and mark the active tool.
+Switching types replaces the visible list and starts it at the top; selecting an entry follows its existing
 text correspondence and keeps the drawer open. Empty lists state that explicitly.
 
 The drawer has its own supplied close icon. Its title receives focus on opening;
-the covered base is inert, so its links/settings cannot receive keyboard or
+the covered menu base is inert, so its links cannot receive keyboard or
 assistive-technology interaction. Closing or pressing unmodified Escape restores
 the active selector and re-enables the base. The texts and facsimiles remain
 accessible: this is not a modal dialog or focus trap. Reduced motion disables the
-slide animation. A bounded scrolling list never covers the four selectors or
+slide animation. A bounded scrolling panel never covers the six controls or
 changes the text/facsimile geometry. The mobile adaptation keeps the drawer inside
 the sidebar's upper area, with selectors immediately below it.
 
@@ -625,12 +625,18 @@ quota; do not clear unrelated cache entries or change the quota to hide a failur
 
 ## Chapter and display tool accessibility
 
-Enhanced Chapitrage/Réglages disclosures retain their supplied icons and native
-summary controls. Only one is open at a time; its content spans both sidebar
-columns within the upper zone. Transformation selectors retain the lower zone.
-Choices have visible selected/focus states and at least 44px label/button height.
-Escape within an open tool closes it and returns focus to its summary; it does not
-intercept unrelated keys or Escape elsewhere in the reader.
+As refined on November 27, Chapitrage/Réglages occupy a compact bottom row below
+the four transformations, sharing their two column centres. Their supplied icons
+are 26px, smaller than the 32–44px transformation icons; button targets remain at
+least 44px. A comparison without chapters retains its disabled Chapitrage control.
+
+With JavaScript, either tool opens in the same upper-left drawer as transformation
+lists. Only one panel is visible at a time and all six controls remain outside it.
+The heading receives focus; close or unmodified Escape returns focus to the active
+bottom trigger and releases the covered menu. Settings persist across switches.
+Original summaries/content are moved once, preserving IDs and control values.
+Without JavaScript, native disclosures remain accessible below the inventories.
+Choices retain visible selected/focus states and at least 44px label/button height.
 
 Réinitialiser l’affichage restores the four display defaults and the default
 variation-filter checks, announcing completion without changing corpus contents,
@@ -661,8 +667,12 @@ height keeps the initial sidebar inventories from stretching a short desktop gri
 The enhanced shell has no
 maximum width, outside padding or page-level scrolling. One-pixel column separators
 preserve the six zones. The sidebar is bounded to 220–420px (26vw); source and target share the
-remaining width equally. The common upper row uses up to 70dvh, retaining at
-least 220px for text in the standard view. Individual text/image lists scroll.
+remaining width equally. The image row uses up to 70dvh, retaining at least
+220px for text in the standard view. On shorter desktop windows, only the sidebar
+upper area shrinks to reserve at least 300px for its six lower controls; facsimile
+geometry remains unchanged. Individual text/image lists and drawer panels scroll.
+The sidebar and drawer use warm grey `#f3f2ef`, distinguishing them from white
+reading panes; dark mode uses `#302a2a` against the darker reading surface.
 
 `ops/local-lane/reader-first-render-check.cjs` holds both facsimile requests and
 the deferred reader script. It measures the initial reserved boxes, releases the

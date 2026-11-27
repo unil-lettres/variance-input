@@ -7,10 +7,10 @@
     <link rel="icon" type="image/svg+xml" href="/variance-design/Favicon.svg">
     <link rel="preload" href="/variance-design/ISCitadel-Regular.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/variance-design/entry.css">
-    <link rel="stylesheet" href="/variance-design/reader.css?v=reader-first-render-2">
-    <noscript><link rel="stylesheet" href="/variance-design/reader-no-script.css?v=reader-first-render-2"></noscript>
-    <script src="/variance-design/reader-copy.js?v=reader-first-render-2" defer></script>
-    <script src="/variance-design/reader.js?v=reader-first-render-2" defer></script>
+    <link rel="stylesheet" href="/variance-design/reader.css?v=reader-sidebar-1">
+    <noscript><link rel="stylesheet" href="/variance-design/reader-no-script.css?v=reader-sidebar-1"></noscript>
+    <script src="/variance-design/reader-copy.js?v=reader-sidebar-1" defer></script>
+    <script src="/variance-design/reader.js?v=reader-sidebar-1" defer></script>
 </head>
 <body class="variance-entry reader-page">
     @if($content !== null)
@@ -94,7 +94,40 @@
                 <a class="reader-legacy-link" href="{{ $resolved->href }}">Ouvrir le lecteur complet</a>
             </div>
             </div>
+            </div>
+            @if($content !== null)
+                <section class="reader-drawer" data-transformation-drawer hidden aria-labelledby="reader-drawer-title">
+                    <header class="reader-drawer-heading">
+                        <h2 id="reader-drawer-title" tabindex="-1">Transformations</h2>
+                        <button type="button" data-drawer-close aria-label="Fermer le panneau" title="Fermer le panneau">
+                            <span class="reader-control-icon" data-control-icon="close" aria-hidden="true"></span>
+                        </button>
+                    </header>
+                    <div class="reader-drawer-content" data-drawer-content></div>
+                </section>
+            @endif
+            </div>
+            <div class="reader-sidebar-lower">
+            @if($content !== null)
+                <section class="reader-variations" aria-labelledby="reader-variations-label">
+                    <h2 id="reader-variations-label">Transformations</h2>
+                    <div class="reader-transformation-buttons" data-transformation-buttons hidden></div>
+                    @foreach(['s' => 'Suppressions', 'i' => 'Insertions', 'd' => 'Déplacements', 'r' => 'Remplacements'] as $kind => $label)
+                        <details class="reader-inventory">
+                            <summary id="reader-inventory-{{ $kind }}"><span class="reader-tool-icon" data-tool-icon="{{ ['s' => 'Suppression', 'i' => 'Insertion', 'r' => 'Remplacement', 'd' => 'Deplacement'][$kind] }}" aria-hidden="true"></span>{{ $label }}<span data-inventory-count="{{ $kind }}"></span></summary>
+                            @if(trim($content->componentHtml($kind.'.xhtml')) === '')
+                                <p class="reader-inventory-empty">Aucune variante dans cet inventaire.</p>
+                            @else
+                                <ol data-reader-inventory="{{ $kind }}" tabindex="0" aria-labelledby="reader-inventory-{{ $kind }}">{!! $content->componentHtml($kind.'.xhtml') !!}</ol>
+                            @endif
+                        </details>
+                    @endforeach
+                    <p data-variation-status role="status"></p>
+                    <noscript><p>Les inventaires sont consultables. La navigation simultanée dans les deux textes et les filtres nécessitent JavaScript.</p></noscript>
+                </section>
+            @endif
             <div class="reader-sidebar-tools">
+                <div class="reader-utility-buttons" data-reader-tool-buttons hidden></div>
             @if($content !== null)
                 <details class="reader-display">
                     <summary><span class="reader-tool-icon" data-tool-icon="Reglages" aria-hidden="true"></span>Réglages</summary>
@@ -154,36 +187,6 @@
             @endif
             </div>
             </div>
-            @if($content !== null)
-                <section class="reader-drawer" data-transformation-drawer hidden aria-labelledby="reader-drawer-title">
-                    <header class="reader-drawer-heading">
-                        <h2 id="reader-drawer-title" tabindex="-1">Transformations</h2>
-                        <button type="button" data-drawer-close aria-label="Fermer la liste des transformations" title="Fermer la liste des transformations">
-                            <span class="reader-control-icon" data-control-icon="close" aria-hidden="true"></span>
-                        </button>
-                    </header>
-                    <div class="reader-drawer-content" data-drawer-content></div>
-                </section>
-            @endif
-            </div>
-            @if($content !== null)
-                <section class="reader-variations" aria-labelledby="reader-variations-label">
-                    <h2 id="reader-variations-label">Transformations</h2>
-                    <div class="reader-transformation-buttons" data-transformation-buttons hidden></div>
-                    @foreach(['s' => 'Suppressions', 'i' => 'Insertions', 'd' => 'Déplacements', 'r' => 'Remplacements'] as $kind => $label)
-                        <details class="reader-inventory">
-                            <summary id="reader-inventory-{{ $kind }}"><span class="reader-tool-icon" data-tool-icon="{{ ['s' => 'Suppression', 'i' => 'Insertion', 'r' => 'Remplacement', 'd' => 'Deplacement'][$kind] }}" aria-hidden="true"></span>{{ $label }}<span data-inventory-count="{{ $kind }}"></span></summary>
-                            @if(trim($content->componentHtml($kind.'.xhtml')) === '')
-                                <p class="reader-inventory-empty">Aucune variante dans cet inventaire.</p>
-                            @else
-                                <ol data-reader-inventory="{{ $kind }}" tabindex="0" aria-labelledby="reader-inventory-{{ $kind }}">{!! $content->componentHtml($kind.'.xhtml') !!}</ol>
-                            @endif
-                        </details>
-                    @endforeach
-                    <p data-variation-status role="status"></p>
-                    <noscript><p>Les inventaires sont consultables. La navigation simultanée dans les deux textes et les filtres nécessitent JavaScript.</p></noscript>
-                </section>
-            @endif
         </aside>
         <main id="reader-main" class="reader-main" tabindex="-1">
             @if($content === null)

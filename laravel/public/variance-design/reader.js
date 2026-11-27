@@ -91,17 +91,19 @@
             }
             active?.focus({preventScroll:true});
         };
-        for (const section of document.querySelectorAll('.reader-inventory')) {
+        const register = (section, kind, destination, utility = false) => {
             const summary = section.querySelector('summary');
-            const kind = summary.id.replace('reader-inventory-', '');
             const label = summary.textContent.trim();
             const button = document.createElement('button');
-            button.type = 'button';button.dataset.transformation = kind;
+            button.type = 'button';
+            if (utility) button.dataset.readerTool = kind;
+            else button.dataset.transformation = kind;
             button.setAttribute('aria-controls', 'reader-transformation-drawer');
             button.setAttribute('aria-expanded', 'false');
             button.setAttribute('aria-pressed', 'false');
-            // Move the supplied artwork/label/count once: never duplicate corpus IDs.
-            button.append(...summary.childNodes);buttons.append(button);
+            // Move original controls/content once; preserve IDs, values and listeners.
+            button.append(...summary.childNodes);destination.append(button);
+            if (utility) section.classList.add('reader-tool-panel');
             section.hidden = true;section.open = true;content.append(section);
             section.querySelector('ol')?.setAttribute('aria-labelledby', title.id);
             choices.set(kind, {button, section, label});
@@ -117,7 +119,20 @@
                 drawer.hidden = false;base.inert = true;
                 title.focus({preventScroll:true});
             });
+        };
+        for (const section of document.querySelectorAll('.reader-inventory')) {
+            register(section, section.querySelector('summary').id.replace('reader-inventory-', ''), buttons);
         }
+        const utilities = document.querySelector('[data-reader-tool-buttons]');
+        for (const [kind, selector] of [['chapters', '.reader-chapters'], ['settings', '.reader-display']]) {
+            const section = document.querySelector('.reader-sidebar-tools '+selector);
+            if (section) register(section, kind, utilities, true);
+            else if (kind === 'chapters') {
+                const placeholder = document.querySelector('.reader-chapters-placeholder');
+                if (placeholder) utilities.append(placeholder);
+            }
+        }
+        utilities.hidden = false;
         drawer.id = 'reader-transformation-drawer';
         buttons.hidden = false;
         document.body.classList.add('reader-enhanced');
@@ -535,17 +550,6 @@
         if (!Object.hasOwn(settings, key) || !settings[key].values.includes(input.value)) continue;
         const apply = () => {if (input.checked) document.body.dataset[settings[key].attribute] = input.value;};
         input.disabled = false;input.addEventListener('change', apply);apply();
-    }
-    const tools = [...document.querySelectorAll('.reader-sidebar-tools details')];
-    for (const tool of tools) {
-        tool.addEventListener('toggle', () => {
-            if (tool.open) for (const other of tools) if (other !== tool) other.open = false;
-        });
-        tool.addEventListener('keydown', event => {
-            if (event.key !== 'Escape' || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || !tool.open) return;
-            event.preventDefault();event.stopPropagation();tool.open = false;
-            tool.querySelector('summary').focus({preventScroll:true});
-        });
     }
     const reset = document.querySelector('[data-reader-reset]');
     if (reset) {

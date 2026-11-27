@@ -1,3 +1,7 @@
 /* Loaded only by browsers with scripting disabled; never a pre-initialization layout. */
 .reader-page .reader-context-bar{position:relative;inset:auto;box-shadow:none}
 .reader-page .reader-sidebar-information{padding-top:8px}
+/* Native disclosures remain reachable when the interactive tool buttons cannot be built. */
+.reader-page .reader-sidebar-lower{display:block;overflow:auto}
+.reader-page .reader-variations{display:block;overflow:visible}
+.reader-page .reader-sidebar-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:8px 4px}
