@@ -89,7 +89,7 @@ async function closeInfo(p){if(await p.locator('[data-context-bar]').isVisible()
    check('Native decimal numbering for '+kind,await list.evaluate(e=>e.tagName==='OL'&&e.start===1&&getComputedStyle(e).listStyleType==='decimal'&&[...e.children].every(li=>li.tagName==='LI'&&getComputedStyle(li).display==='list-item'&&!li.hasAttribute('value'))));
    const link=list.locator('[data-reader-link]:not([aria-disabled=true])').first();await link.click();check('Numbered '+kind+' inventory retains navigation',await p.locator('.reader-text .reader-marker-active').count()>0);
   }
-  await p.locator('[data-transformation=s]').click();check('Drawer title clears information toggle',await p.locator('#reader-drawer-title').evaluate(e=>e.getBoundingClientRect().left>=document.querySelector('[data-context-toggle]').getBoundingClientRect().right));if(engine==='firefox')await p.screenshot({path:path.join(root,'numbered-transformations.png')});
+  await p.locator('[data-transformation=s]').click();check('Drawer title and close clear information toggle',await p.locator('#reader-drawer-title,[data-drawer-close]').evaluateAll(es=>es.every(e=>e.getBoundingClientRect().right<=document.querySelector('[data-context-toggle]').getBoundingClientRect().left)));if(engine==='firefox')await p.screenshot({path:path.join(root,'numbered-transformations.png')});
   await p.keyboard.press('Escape');
   for(const size of [{width:390,height:844},{width:320,height:700}]){await p.setViewportSize(size);await info.click();check('Real long banner fits '+size.width,await bar.evaluate(e=>e.scrollWidth<=e.clientWidth)&&await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await info.click();}
  }

@@ -712,7 +712,10 @@ The banner scrolls internally if its comparison menu needs more room.
 
 The bar is present in the initial HTML/CSS and hides after five seconds; hover,
 keyboard focus or an open comparison menu pauses automatic hiding. The persistent
-i button reopens it, and explicit reopening remains visible until closed or
+i button sits at the top-right of the sidebar in both banner states, leaving
+Variance at the top-left. It remains outside the inert menu while a drawer is
+open; drawer headings/close controls reserve space for it. The button reopens the
+metadata, and explicit reopening remains visible until closed or
 keyboard focus moves back into the reader. On narrow layouts the banner follows
 the sidebar and precedes the reading panes. Focus on the containing main element
 (such as WebKit pointer activation of a banner link) does not dismiss the bar

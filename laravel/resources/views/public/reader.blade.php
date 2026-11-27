@@ -7,10 +7,10 @@
     <link rel="icon" type="image/svg+xml" href="/variance-design/Favicon.svg">
     <link rel="preload" href="/variance-design/ISCitadel-Regular.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/variance-design/entry.css">
-    <link rel="stylesheet" href="/variance-design/reader.css?v=reader-controls-compact-1">
-    <noscript><link rel="stylesheet" href="/variance-design/reader-no-script.css?v=reader-controls-compact-1"></noscript>
-    <script src="/variance-design/reader-copy.js?v=reader-controls-compact-1" defer></script>
-    <script src="/variance-design/reader.js?v=reader-controls-compact-1" defer></script>
+    <link rel="stylesheet" href="/variance-design/reader.css?v=reader-info-position-1">
+    <noscript><link rel="stylesheet" href="/variance-design/reader-no-script.css?v=reader-info-position-1"></noscript>
+    <script src="/variance-design/reader-copy.js?v=reader-info-position-1" defer></script>
+    <script src="/variance-design/reader.js?v=reader-info-position-1" defer></script>
 </head>
 <body class="variance-entry reader-page">
     @if($content !== null)
@@ -19,10 +19,10 @@
     @else
         <a class="skip-link" href="#reader-main">Aller au contenu</a>
     @endif
-    <button type="button" class="reader-context-toggle" data-context-toggle hidden aria-expanded="true" aria-controls="reader-context-bar" aria-label="Masquer les informations de la comparaison" title="Masquer les informations de la comparaison">i</button>
     <div class="reader-shell">
         <aside class="reader-sidebar">
             <div class="reader-sidebar-upper">
+            <button type="button" class="reader-context-toggle" data-context-toggle hidden aria-expanded="true" aria-controls="reader-context-bar" aria-label="Masquer les informations de la comparaison" title="Masquer les informations de la comparaison">i</button>
             <div class="reader-sidebar-base" data-sidebar-base>
             <div class="reader-sidebar-information">
             <nav class="reader-menu" aria-label="Navigation principale">
