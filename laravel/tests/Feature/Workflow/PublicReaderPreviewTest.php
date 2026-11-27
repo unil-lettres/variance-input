@@ -56,7 +56,7 @@ class PublicReaderPreviewTest extends TestCase
         $response->assertOk()->assertSee('La promenade commence au bord du lac.')
             ->assertSee('Le voyage commence à la gare.')->assertSee('Édition source')->assertSee('Édition cible')
             ->assertSee('data-reader-text="source"', false)->assertSee('data-reader-text="target"', false)
-            ->assertSee('href="/catalogue"', false)->assertSee('href="/author/work/comparaison/opaque-pair"', false)
+            ->assertSee('href="/catalogue"', false)->assertSee('href="/reader-preview/author/work/comparaison/opaque-pair"', false)
             ->assertSee('Auteur &lt;script&gt;metadata()&lt;/script&gt;', false)
             ->assertSee('Titre &lt;em&gt;littéral&lt;/em&gt;', false)
             ->assertDontSee('<script>metadata()', false)->assertDontSee($this->root, false);
@@ -68,7 +68,7 @@ class PublicReaderPreviewTest extends TestCase
         foreach (["default-src 'none'", "script-src 'self'", "base-uri 'none'", "frame-ancestors 'none'", "form-action 'none'"] as $rule) $this->assertStringContainsString($rule, $csp);
         $this->assertStringNotContainsString('unsafe-inline', $csp);
         $response->assertHeader('X-Content-Type-Options', 'nosniff')->assertHeader('X-Frame-Options', 'DENY');
-        $this->assertCount(4, $queries); // Resolver, chapter ownership/rows, same-work comparisons.
+        $this->assertCount(8, $queries); // Reader resolution/chapters/siblings plus catalogue metadata and qualified links.
         foreach ($queries as $query) $this->assertStringStartsWith('select ', strtolower($query['query']));
     }
 
@@ -136,7 +136,7 @@ class PublicReaderPreviewTest extends TestCase
     {
         File::put($this->directory.'/target.xhtml', "<span>Damaged\xc3 text</span>");
         $this->get($this->url)->assertStatus(422)->assertSee('Comparaison non disponible dans cet aperçu')
-            ->assertSee('href="/author/work/comparaison/opaque-pair"', false)
+            ->assertSee('href="/catalogue"', false)->assertDontSee('reader-legacy-link', false)
             ->assertDontSee('La promenade commence')->assertDontSee('Damaged')->assertDontSee('invalid_encoding')
             ->assertDontSee($this->root, false)->assertHeader('X-Content-Type-Options', 'nosniff');
         File::put($this->directory.'/target.xhtml', '</div><script>untrusted()</script>');

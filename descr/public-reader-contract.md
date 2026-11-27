@@ -621,6 +621,47 @@ fit and no-JavaScript submission. Supply `PLAYWRIGHT_MODULE`, `BROWSER_BIN`,
 fixture is on 18182. Successful test submissions consume the shared local five/hour
 quota; do not clear unrelated cache entries or change the quota to hide a failure.
 
+## Catalogue and tutorial inside the reader
+
+On November 27 the local reader gained Catalogue and Tutoriel panels in the same
+upper-left drawer as transformations, chapters and settings. Ordinary activation
+of either menu link opens its panel. Unmodified Enter works; modified clicks and
+no-JavaScript navigation retain the full-page href. Variance, À propos, Contact and
+Admin remain normal page links. Small Catalogue/Tutoriel buttons inside the drawer
+allow returning after trying a tool without losing the tutorial section.
+
+The compact catalogue is rendered as escaped metadata in the initial response,
+using all PublicCatalogue groups rather than only its first 40-work page. The
+existing public-scope/mirror eligibility and ordering remain shared with the full
+catalogue. PublicReaderCatalogue additionally resolves each candidate work and
+uses PublicComparisonResolver::forWork for its qualified preview destinations.
+Unresolved work identities, unavailable sibling sets and empty works are omitted.
+Internal paths, descriptions and raw editorial HTML are not included. The current
+comparison is marked by its exact preview href. There is no new route, iframe,
+fetch request, publication write, session persistence or CSP relaxation.
+
+Client-side search combines author, work and version labels, ignores case/accents,
+and announces counts or an empty state. Matching groups expand; clearing the
+query restores earlier disclosure states. Catalogue query/open groups and tutorial
+sections/scroll position survive closing the drawer or using another tool during
+this reading. Selecting a comparison navigates through its existing validated
+reader route; the destination repeats publication/content checks and can return
+its existing 404/422/503 state if it is no longer available or compatible. This is
+not an atomic publication snapshot. No reading state is transferred between works.
+
+The short tutorial describes the current reader’s transformations, page-marker
+image reopening, zoom, clean copying, navigation, settings and reporting. It is
+adapted to these controls; the existing longer full-page tutorial remains available.
+Switching drawer panels leaves the current texts, scroll offsets, images, zoom and
+settings unchanged. Close/Escape returns focus to the original menu/tool control.
+The covered menu remains inert; report footer and six lower tools stay available.
+
+The catalogue/reader PHP regressions run only in a disposable network-disabled
+copy with in-memory SQLite: the retained demo is not a PHPUnit workspace.
+`ops/local-lane/reader-navigation-panels-check.cjs` checks search, panel state,
+existing-route navigation, keyboard/narrow layouts and full-page no-script fallback
+with `READER_NAVIGATION_CHECK_OUTPUT` and the standard local browser variables.
+
 ## Chapter and display tool accessibility
 
 As refined on November 27, Chapitrage/Réglages occupy a compact bottom row below

@@ -7,10 +7,10 @@
     <link rel="icon" type="image/svg+xml" href="/variance-design/Favicon.svg">
     <link rel="preload" href="/variance-design/ISCitadel-Regular.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/variance-design/entry.css">
-    <link rel="stylesheet" href="/variance-design/reader.css?v=reader-report-footer-1">
-    <noscript><link rel="stylesheet" href="/variance-design/reader-no-script.css?v=reader-report-footer-1"></noscript>
-    <script src="/variance-design/reader-copy.js?v=reader-report-footer-1" defer></script>
-    <script src="/variance-design/reader.js?v=reader-report-footer-1" defer></script>
+    <link rel="stylesheet" href="/variance-design/reader.css?v=reader-navigation-1">
+    <noscript><link rel="stylesheet" href="/variance-design/reader-no-script.css?v=reader-navigation-1"></noscript>
+    <script src="/variance-design/reader-copy.js?v=reader-navigation-1" defer></script>
+    <script src="/variance-design/reader.js?v=reader-navigation-1" defer></script>
 </head>
 <body class="variance-entry reader-page">
     @if($content !== null)
@@ -28,11 +28,11 @@
             <div class="reader-sidebar-information">
             <nav class="reader-menu" aria-label="Navigation principale">
                 <a class="brand" href="/">Variance</a>
-                <a href="/catalogue">Catalogue</a>
+                <a href="/catalogue" data-reader-navigation="catalogue">Catalogue</a>
                 @if(app()->environment('local') && is_file(storage_path('app/private/public-demo-import.json')) && (json_decode(file_get_contents(storage_path('app/private/public-demo-import.json')), true)['state'] ?? null) === 'prepared')
                     <a href="/variance-design/local-demo.html">Démonstrations du lecteur</a>
                 @endif
-                <a href="/tutoriel">Tutoriel</a>
+                <a href="/tutoriel" data-reader-navigation="tutorial">Tutoriel</a>
                 <a href="/a-propos">À propos</a>
                 <a href="/contact">Contact</a>
                 <a href="/admin/">Admin</a>
@@ -47,7 +47,13 @@
                             <span class="reader-control-icon" data-control-icon="close" aria-hidden="true"></span>
                         </button>
                     </header>
-                    <div class="reader-drawer-content" data-drawer-content></div>
+                    <nav class="reader-drawer-navigation" aria-label="Parcourir et comprendre" hidden>
+                        <button type="button" data-reader-navigation-tab="catalogue">Catalogue</button>
+                        <button type="button" data-reader-navigation-tab="tutorial">Tutoriel</button>
+                    </nav>
+                    <div class="reader-drawer-content" data-drawer-content>
+                        @include('public.reader-navigation')
+                    </div>
                 </section>
             @endif
             </div>
@@ -190,7 +196,7 @@
             @if($content === null)
                 <article class="reader-unavailable" aria-labelledby="reader-unavailable-title">
                     <h2 id="reader-unavailable-title">{{ $status === 503 ? 'Comparaison momentanément indisponible' : 'Comparaison non disponible dans cet aperçu' }}</h2>
-                    <p>Les textes n’ont pas pu être affichés ensemble. Vous pouvez revenir au catalogue ou consulter le lecteur complet.</p>
+                    <p>Les textes n’ont pas pu être affichés ensemble. Vous pouvez revenir au catalogue.</p>
                     <a href="/catalogue">Retour au catalogue</a>
                 </article>
             @else

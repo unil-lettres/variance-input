@@ -7,13 +7,14 @@ use App\Services\PublicComparisonContentLoader;
 use App\Services\PublicComparisonResolver;
 use App\Services\PublicReaderMedia;
 use App\Services\PublicReaderChapters;
+use App\Services\PublicReaderCatalogue;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 class PublicReaderController extends Controller
 {
     public function __invoke(Request $request, PublicComparisonResolver $resolver, PublicComparisonContentLoader $loader,
-        PublicReaderMedia $mediaLoader, PublicReaderChapters $chapterLoader,
+        PublicReaderMedia $mediaLoader, PublicReaderChapters $chapterLoader, PublicReaderCatalogue $readerCatalogue,
         string $author, string $work, string $comparison): Response
     {
         abort_unless(app()->environment(['local', 'testing']), 404);
@@ -34,7 +35,8 @@ class PublicReaderController extends Controller
         $media = $content === null ? [] : $mediaLoader->describe($resolved);
         $chapters = $content === null ? ['state' => 'empty', 'rows' => []] : $chapterLoader->forComparison($resolved);
         $comparisons = $resolver->forWork($resolved);
-        $response = response()->view('public.reader', compact('resolved', 'content', 'status', 'media', 'chapters', 'comparisons'), $status);
+        $catalogue = $content === null ? [] : $readerCatalogue->forReader($resolved);
+        $response = response()->view('public.reader', compact('resolved', 'content', 'status', 'media', 'chapters', 'comparisons', 'catalogue'), $status);
         $response->headers->set('Cache-Control', 'no-store, private');
         $response->headers->set('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
         $response->headers->set('X-Content-Type-Options', 'nosniff');

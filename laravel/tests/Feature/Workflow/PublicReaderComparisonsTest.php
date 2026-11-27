@@ -73,7 +73,13 @@ class PublicReaderComparisonsTest extends TestCase
         $this->assertSame(['current', 'public-pair-with-hyphens', 'legacy-null'], array_map(fn ($x) => basename($x['href']), $choices['items']));
         $this->assertSame([true, false, false], array_column($choices['items'], 'current'));
         $body = $this->get($this->url)->assertOk();
-        foreach (['hidden-', 'missing-files', 'bad.folder', 'cross-work', 'other-owner', 'other-pair'] as $value) $body->assertDontSee($value);
+        foreach (['hidden-', 'missing-files', 'bad.folder', 'cross-work'] as $value) $body->assertDontSee($value);
+        // The new catalogue spans works; the metadata selector remains work-local.
+        $document = new \DOMDocument();
+        $document->loadHTML($body->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING | LIBXML_NONET);
+        $xpath = new \DOMXPath($document);
+        $this->assertSame(0, $xpath->query('//section[@id="reader-context-bar"]//a[contains(@href,"other-owner") or contains(@href,"other-pair")]')->length);
+        $body->assertSee('href="/reader-preview/author/other-work/comparaison/other-pair"', false);
     }
 
     public function test_ambiguous_identity_is_excluded_even_when_the_conflict_is_a_draft_or_other_work(): void
@@ -121,7 +127,7 @@ class PublicReaderComparisonsTest extends TestCase
         Version::find($pair->target_id)->update(['name' => 'Cible & <b>littérale</b>']);
         $this->get($this->url)->assertOk()->assertSee('aria-label="Comparaisons de cette œuvre"', false)
             ->assertSee('href="/reader-preview/author/work/comparaison/second"', false)
-            ->assertSee('aria-current="page"', false)->assertSee('Comparaison affichée')
+            ->assertSee('aria-current="page"', false)->assertSee('id="reader-comparison-current"', false)->assertSee('1. Source current → Cible current')
             ->assertSee('&lt;script&gt;bad()&lt;/script&gt;', false)->assertDontSee('<script>bad()', false)
             ->assertSee('Cible &amp; &lt;b&gt;littérale&lt;/b&gt;', false)->assertDontSee($this->root, false);
     }

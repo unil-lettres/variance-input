@@ -76,14 +76,38 @@
         const content = drawer.querySelector('[data-drawer-content]');
         const choices = new Map();
         let active = null;
+        let activeKind = null;
+        const navigationTabs = [...drawer.querySelectorAll('[data-reader-navigation-tab]')];
+        const savePosition = () => {
+            const item = choices.get(activeKind);
+            if (!drawer.hidden && item?.remember) item.scrollTop = content.scrollTop;
+        };
+        const selectPanel = kind => {
+            savePosition();
+            const selected = choices.get(kind);
+            const changed = activeKind !== kind;
+            activeKind = kind;active = selected.button;
+            for (const [key, item] of choices) {
+                item.section.hidden = key !== kind;
+                item.button.setAttribute('aria-expanded', String(key === kind));
+                if (item.button.tagName === 'BUTTON') item.button.setAttribute('aria-pressed', String(key === kind));
+            }
+            for (const tab of navigationTabs) tab.setAttribute('aria-pressed', String(tab.dataset.readerNavigationTab === kind));
+            title.textContent = selected.label;
+            drawer.hidden = false;base.inert = true;
+            content.scrollTop = selected.remember ? (selected.scrollTop || 0) : (changed ? 0 : content.scrollTop);
+            title.focus({preventScroll:true});
+        };
         const closeDrawer = () => {
             if (drawer.hidden) return;
+            savePosition();
             drawer.hidden = true;
             base.inert = false;
             for (const {button} of choices.values()) {
                 button.setAttribute('aria-expanded', 'false');
-                button.setAttribute('aria-pressed', 'false');
+                if (button.tagName === 'BUTTON') button.setAttribute('aria-pressed', 'false');
             }
+            for (const tab of navigationTabs) tab.setAttribute('aria-pressed', 'false');
             active?.focus({preventScroll:true});
         };
         const register = (section, kind, destination, utility = false) => {
@@ -102,18 +126,7 @@
             section.hidden = true;section.open = true;content.append(section);
             section.querySelector('ol')?.setAttribute('aria-labelledby', title.id);
             choices.set(kind, {button, section, label});
-            button.addEventListener('click', () => {
-                if (active !== button) content.scrollTop = 0;
-                active = button;
-                for (const [key, item] of choices) {
-                    item.section.hidden = key !== kind;
-                    item.button.setAttribute('aria-expanded', String(key === kind));
-                    item.button.setAttribute('aria-pressed', String(key === kind));
-                }
-                title.textContent = label;
-                drawer.hidden = false;base.inert = true;
-                title.focus({preventScroll:true});
-            });
+            button.addEventListener('click', () => selectPanel(kind));
         };
         for (const section of document.querySelectorAll('.reader-inventory')) {
             register(section, section.querySelector('summary').id.replace('reader-inventory-', ''), buttons);
@@ -127,6 +140,64 @@
                 if (placeholder) utilities.append(placeholder);
             }
         }
+        for (const link of document.querySelectorAll('[data-reader-navigation]')) {
+            const kind = link.dataset.readerNavigation;
+            const section = drawer.querySelector(`[data-reader-navigation-panel="${kind}"]`);
+            if (!section) continue;
+            choices.set(kind, {button:link, section, label:link.textContent.trim(), remember:true, scrollTop:0});
+            link.setAttribute('aria-controls', 'reader-transformation-drawer');
+            link.setAttribute('aria-expanded', 'false');
+            link.addEventListener('click', event => {
+                // Preserve open-in-new-tab/window and the no-script full-page links.
+                if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+                event.preventDefault();selectPanel(kind);
+            });
+        }
+        for (const tab of navigationTabs) {
+            tab.setAttribute('aria-controls', 'reader-transformation-drawer');
+            tab.setAttribute('aria-pressed', 'false');
+            tab.addEventListener('click', () => selectPanel(tab.dataset.readerNavigationTab));
+        }
+        drawer.querySelector('.reader-drawer-navigation').hidden = false;
+        const search = drawer.querySelector('[data-reader-catalogue-search]');
+        const catalogueStatus = drawer.querySelector('[data-reader-catalogue-status]');
+        const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('fr');
+        let originalDisclosures = null;
+        const filterCatalogue = () => {
+            const terms = normalize(search.value).trim().split(/\s+/).filter(Boolean);
+            const sections = [...drawer.querySelectorAll('[data-reader-catalogue-author], [data-reader-catalogue-work]')];
+            if (terms.length && originalDisclosures === null) originalDisclosures = new Map(sections.map(e => [e, e.open]));
+            let count = 0;
+            for (const group of drawer.querySelectorAll('[data-reader-catalogue-group]')) {
+                let groupCount = 0;
+                for (const author of group.querySelectorAll('[data-reader-catalogue-author]')) {
+                    let authorCount = 0;
+                    const authorName = author.querySelector(':scope > summary').textContent;
+                    for (const work of author.querySelectorAll('[data-reader-catalogue-work]')) {
+                        let workCount = 0;
+                        const workTitle = work.querySelector(':scope > summary').textContent;
+                        for (const item of work.querySelectorAll('[data-reader-catalogue-item]')) {
+                            const text = normalize(authorName+' '+workTitle+' '+item.textContent);
+                            item.hidden = !terms.every(term => text.includes(term));
+                            if (!item.hidden) workCount++;
+                        }
+                        work.hidden = workCount === 0;
+                        if (terms.length) work.open = workCount > 0;
+                        authorCount += workCount;
+                    }
+                    author.hidden = authorCount === 0;
+                    if (terms.length) author.open = authorCount > 0;
+                    groupCount += authorCount;
+                }
+                group.hidden = groupCount === 0;count += groupCount;
+            }
+            if (!terms.length && originalDisclosures !== null) {
+                for (const [section, open] of originalDisclosures) section.open = open;
+                originalDisclosures = null;
+            }
+            catalogueStatus.textContent = count ? `${count} comparaison${count > 1 ? 's' : ''} disponible${count > 1 ? 's' : ''}.` : 'Aucune comparaison ne correspond à votre recherche.';
+        };
+        search.addEventListener('input', filterCatalogue);filterCatalogue();
         utilities.hidden = false;
         drawer.id = 'reader-transformation-drawer';
         buttons.hidden = false;

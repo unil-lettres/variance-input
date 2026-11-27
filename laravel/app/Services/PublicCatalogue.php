@@ -10,6 +10,16 @@ class PublicCatalogue
 
     public function page(int $page = 1): array
     {
+        $groups = $this->groups();
+        $page = min(max(1, $page), intdiv(PHP_INT_MAX, 40));
+        return ['main' => array_slice($groups['main'], ($page - 1) * 40, 40),
+            'allographic' => $groups['allographic'], 'page' => $page,
+            'pages' => max(1, (int) ceil(count($groups['main']) / 40))];
+    }
+
+    /** All published catalogue groups, with the same ordering as the paginated page. */
+    public function groups(): array
+    {
         $works = DB::table('works as w')->join('authors as a', 'a.id', '=', 'w.author_id')
             ->orderBy('a.order')->orderBy('a.id')
             ->select(['a.id as a_id', 'a.name as a_name', 'a.folder as a_folder',
@@ -56,10 +66,7 @@ class PublicCatalogue
                 $groups[$group][] = $work;
             }
         }
-        $page = min(max(1, $page), intdiv(PHP_INT_MAX, 40));
-        return ['main' => array_slice($groups['main'], ($page - 1) * 40, 40),
-            'allographic' => $groups['allographic'], 'page' => $page,
-            'pages' => max(1, (int) ceil(count($groups['main']) / 40))];
+        return $groups;
     }
 
     private static function year(string $title): int

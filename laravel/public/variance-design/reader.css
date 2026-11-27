@@ -345,3 +345,28 @@
 .reader-page .reader-facsimile [data-image-toggle]:focus-visible{background:var(--reader-surface)}
 
 .reader-page .reader-facsimile [data-image-toggle][hidden]{display:none}
+
+/* Catalogue and help share the upper drawer, preserving the active reading. */
+.reader-drawer-navigation{display:flex;flex:none;flex-wrap:wrap;gap:4px 12px;padding:6px 0;border-bottom:1px solid var(--reader-border-subtle)}
+.reader-drawer-navigation[hidden],[data-reader-navigation-panel][hidden],.reader-drawer [data-reader-catalogue-group][hidden],.reader-drawer details[hidden],.reader-drawer li[hidden]{display:none}
+.reader-drawer-navigation button{font:inherit;font-size:15px;padding:5px 8px;min-height:32px;border:1px solid transparent}
+.reader-drawer-navigation button[aria-pressed=true]{border-color:var(--tool);background:var(--reader-mark)}
+[data-reader-navigation-panel]{font-size:16px;line-height:1.4;overflow-wrap:anywhere}
+[data-reader-navigation-panel] p{margin:0 0 12px}
+[data-reader-navigation-panel] h3{font:inherit;font-size:14px;margin:20px 0 8px;font-weight:bold}
+[data-reader-navigation-panel] details{border-top:1px solid var(--reader-border-subtle);padding:4px 0}
+[data-reader-navigation-panel] summary{position:relative;cursor:pointer;min-height:36px;padding:6px 20px 6px 0;list-style:none}
+[data-reader-navigation-panel] summary::after{content:"";position:absolute;right:4px;top:14px;width:6px;height:6px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(-45deg)}
+[data-reader-navigation-panel] details[open]>summary::after{transform:rotate(45deg)}
+[data-reader-navigation-panel] details details{margin-left:12px}
+[data-reader-navigation-panel] ul{padding-left:20px;margin:8px 0 12px}
+[data-reader-navigation-panel] li{margin:0 0 10px}
+[data-reader-navigation-panel] a{text-decoration:underline;text-underline-offset:.15em}
+[data-reader-navigation-panel] a[aria-current=page]{font-weight:bold}
+[data-reader-navigation-panel] input{display:block;width:100%;min-width:0;min-height:40px;font:inherit;color:var(--tool);background:var(--reader-surface);border:1px solid var(--reader-border);padding:6px;margin:6px 0 10px}
+.reader-navigation-full{font-size:14px}
+.reader-tutorial-colours [data-kind]{color:#fff;padding:0 3px}
+.reader-tutorial-colours [data-kind=s]{background:var(--reader-deletion)}
+.reader-tutorial-colours [data-kind=i]{background:var(--reader-insertion)}
+.reader-tutorial-colours [data-kind=d]{background:var(--reader-movement)}
+.reader-tutorial-colours [data-kind=r]{background:var(--reader-replacement)}
