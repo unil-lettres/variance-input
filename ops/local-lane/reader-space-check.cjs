@@ -7,6 +7,7 @@ const url=live+'/reader-preview/lane_fixture/reader_fixture/comparaison/v1-v2-pr
 const receipt={checks:[],errors:[],csp:[],geometry:[],corpus:[]};
 fs.mkdirSync(root,{recursive:true});
 const check=(name,value)=>{assert.ok(value,name);receipt.checks.push(name);};
+const flowGeometry=p=>p.evaluate(()=>{const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,b:r.bottom};};return {bar:rect(document.querySelector('[data-context-bar]')),main:rect(document.querySelector('.reader-main')),sidebar:rect(document.querySelector('.reader-sidebar')),panes:[...document.querySelectorAll('.reader-pane')].map(rect),texts:[...document.querySelectorAll('[data-reader-text]')].map(rect),docHeight:document.documentElement.scrollHeight};});
 async function closeInfo(p){if(await p.locator('[data-context-bar]').isVisible())await p.locator('[data-context-toggle]').click();}
 (async()=>{let ctx,plain;try{
  ctx=await pw[engine].launchPersistentContext(profile,{headless:true,executablePath:process.env.BROWSER_BIN,viewport:{width:1440,height:1000}});
@@ -16,14 +17,16 @@ async function closeInfo(p){if(await p.locator('[data-context-bar]').isVisible()
  await p.goto(url,{waitUntil:'networkidle'});
  const bar=p.locator('[data-context-bar]'),info=p.locator('[data-context-toggle]');
  check('Information bar initially contains author, work and comparison',await bar.isVisible()&&(await bar.textContent()).includes('Lane fixture')&&(await bar.textContent()).includes('2.'));
+ const initialFlow=await flowGeometry(p);
  await p.waitForTimeout(5200);check('Initial information bar hides after five seconds',await bar.isHidden());
+ const hiddenFlow=await flowGeometry(p);check('Timed hide moves both reading panes up',initialFlow.panes.every((r,i)=>r.y>hiddenFlow.panes[i].y&&hiddenFlow.panes[i].y===0));check('Timed hide leaves sidebar in place',initialFlow.sidebar.y===hiddenFlow.sidebar.y&&initialFlow.sidebar.h===hiddenFlow.sidebar.h);
  await info.click();await p.mouse.move(900,800);await info.evaluate(e=>e.blur());await p.waitForTimeout(5200);
  check('Explicit reopening remains visible for reading',await bar.isVisible()&&await info.getAttribute('aria-expanded')==='true');
  await bar.locator('[data-reader-report=source]').focus();await p.keyboard.press('Escape');
  check('Escape closes information and returns focus',await bar.isHidden()&&await info.evaluate(e=>document.activeElement===e));
  await p.goto(url,{waitUntil:'networkidle'});await bar.locator('[data-reader-report=source]').focus();await p.waitForTimeout(5200);
  check('Automatic hiding never removes focused information',await bar.isVisible());
- await p.locator('[data-reader-media=source] [data-image-next]').focus();check('Resuming keyboard reading dismisses the overlay without stealing focus',await bar.isHidden()&&await p.locator('[data-reader-media=source] [data-image-next]').evaluate(e=>document.activeElement===e));
+ await p.locator('[data-reader-media=source] [data-image-next]').focus();check('Resuming keyboard reading restores space without stealing focus',await bar.isHidden()&&await p.locator('[data-reader-media=source] [data-image-next]').evaluate(e=>document.activeElement===e));
  check('Text regions keep accessible names while metadata is hidden',await p.getByRole('region',{name:'Texte source v1',exact:true}).count()===1&&await p.getByRole('region',{name:'Texte cible v2',exact:true}).count()===1);
  const before=await p.locator('[data-reader-text]').allTextContents();
  for(const size of [{width:1914,height:1080},{width:1440,height:1000},{width:1024,height:600}]){
@@ -59,16 +62,30 @@ async function closeInfo(p){if(await p.locator('[data-context-bar]').isVisible()
   check('Banner labels match legacy structure',JSON.stringify(await p.locator('.reader-banner-label').allTextContents())===JSON.stringify(['Auteur','Œuvre','Comparaisons','Notice']));
   check('Comparison selector fills its column',await p.locator('.reader-context-bar .reader-comparisons').evaluate(e=>Math.abs(e.clientWidth-e.querySelector('summary').getBoundingClientRect().width)<2));
   check('Current comparison combines preserved number and both versions',(await p.locator('#reader-comparison-current').innerText()).startsWith('4. ')&&(await p.locator('#reader-comparison-current').innerText()).includes('→'));
-  check('Four compact columns on desktop',await bar.evaluate(b=>{const fields=[...b.querySelectorAll(':scope > .reader-banner-field')].map(e=>e.getBoundingClientRect());return fields.length===4&&fields.every(r=>Math.abs(r.top-fields[0].top)<2)&&b.getBoundingClientRect().height<125;}));
+  check('Four compact columns on desktop',await bar.evaluate(b=>{const fields=[...b.querySelectorAll(':scope > .reader-banner-field')].map(e=>e.getBoundingClientRect());return fields.length===4&&fields.every(r=>Math.abs(r.top-fields[0].top)<2)&&b.getBoundingClientRect().height<180;}));
   check('Unavailable notice has no misleading link',await p.locator('.reader-banner-notice .reader-notice-unavailable').count()===1&&await p.locator('.reader-banner-notice a').count()===0);
-  if(engine==='firefox')await p.screenshot({path:path.join(root,'legacy-style-banner.png')});
+  for(const size of [{width:1914,height:1080},{width:1440,height:1000},{width:1024,height:600}]){
+   await p.setViewportSize(size);if(await bar.isHidden())await info.click();
+   const shown=await flowGeometry(p);
+   check('Wider sidebar '+size.width,Math.abs(shown.sidebar.w-Math.min(560,Math.max(280,size.width*.3)))<2);
+   check('Banner spans only reading columns '+size.width,Math.abs(shown.bar.x-shown.main.x)<1&&Math.abs(shown.bar.w-shown.main.w)<1&&shown.bar.x>=shown.sidebar.w);
+   check('Banner pushes both panes below it '+size.width,shown.panes.every(r=>Math.abs(r.y-shown.bar.b)<1));
+   check('Banner leaves sidebar and six controls in place '+size.width,shown.sidebar.y===0&&shown.sidebar.h===size.height&&await p.locator('[data-transformation],.reader-utility-buttons button').evaluateAll(es=>es.length===6&&es.every(e=>e.getBoundingClientRect().bottom<=innerHeight)));
+   check('Visible banner keeps text usable without page overflow '+size.width,shown.texts.every(r=>r.h>=159&&r.b<=size.height+1)&&shown.docHeight<=size.height);
+   if(engine==='firefox'&&size.width===1440)await p.screenshot({path:path.join(root,'legacy-style-banner.png')});
+   await info.click();const hidden=await flowGeometry(p);
+   check('Closing banner restores full pane height '+size.width,hidden.panes.every(r=>r.y===0&&r.h===size.height));
+   check('Closing banner moves texts up '+size.width,hidden.texts.every((r,i)=>r.y<shown.texts[i].y));
+   check('Closing banner preserves sidebar geometry '+size.width,JSON.stringify(shown.sidebar)===JSON.stringify(hidden.sidebar));
+  }
+  await p.setViewportSize({width:1440,height:1000});await info.click();
   const menu=p.locator('.reader-context-bar .reader-comparisons');await menu.locator('summary').focus();await p.keyboard.press('Enter');
   check('Comparison menu opens with keyboard',await menu.getAttribute('open')!==null);
   await p.mouse.move(900,800);await menu.locator('summary').evaluate(e=>e.blur());await p.waitForTimeout(5200);
   check('Open comparison menu prevents timed dismissal',await bar.isVisible()&&await menu.getAttribute('open')!==null);
   await menu.locator('summary').focus();await p.keyboard.press('Escape');
   check('First Escape closes only comparison menu',await menu.getAttribute('open')===null&&await bar.isVisible()&&await menu.locator('summary').evaluate(e=>e===document.activeElement));
-  await p.keyboard.press('Enter');const alternative=menu.locator('a:not([aria-current=page])').first(),destination=await alternative.getAttribute('href');await alternative.click();
+  await p.keyboard.press('Enter');const alternative=menu.locator('a:not([aria-current=page])').first(),destination=await alternative.getAttribute('href');await Promise.all([p.waitForURL(u=>u.pathname===destination),alternative.click()]);await p.locator('[data-reader-text=target]').waitFor();
   check('Banner comparison link uses existing reader route',new URL(p.url()).pathname===destination&&await p.locator('[data-reader-text]').count()===2);
   await p.goto(live+views[3].href,{waitUntil:'networkidle'});await closeInfo(p);
   for(const kind of ['s','i','d','r']){

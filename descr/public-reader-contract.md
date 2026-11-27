@@ -662,11 +662,12 @@ The desktop shell fills the available viewport width from the initial CSS render
 without waiting for deferred JavaScript. Column widths, gutters, borders, image
 rows, fitted-image viewports and overlay controls use the final layout in initial
 CSS. The desktop image/text boundary remains fixed while images download and the
-reader initializes; no temporary smaller image layout is shown. A zero minimum
-height keeps the initial sidebar inventories from stretching a short desktop grid.
+reader initializes; no temporary smaller image layout is shown. The later timed
+metadata dismissal intentionally moves the two reading panes up, as in legacy.
+A zero minimum height keeps the initial sidebar inventories from stretching a short desktop grid.
 The enhanced shell has no
 maximum width, outside padding or page-level scrolling. One-pixel column separators
-preserve the six zones. The sidebar is bounded to 220–420px (26vw); source and target share the
+preserve the six zones. The sidebar is bounded to 280–560px (30vw); source and target share the
 remaining width equally. The image row uses up to 70dvh, retaining at least
 220px for text in the standard view. On shorter desktop windows, only the sidebar
 upper area shrinks to reserve at least 300px for its six lower controls; facsimile
@@ -683,9 +684,10 @@ sizes and a no-JavaScript fallback, and writes private receipts to
 not a claim that every font or mobile sidebar content change is layout-shift-free.
 
 A small `reader-no-script.css` stylesheet is loaded only through `<noscript>`.
-It keeps the information banner in document flow for users without JavaScript;
-it never becomes a temporary layout during normal script loading. The comparison
-menu, ordered inventories, text and initial images remain available in that mode.
+It preserves native tool disclosures without JavaScript. The information banner
+now stays in document flow in all modes, inside the reading area; without scripting
+it remains visible. The comparison menu, ordered inventories, text and initial
+images remain available in that mode.
 
 The top information bar follows the legacy four-column layout: **Auteur**,
 **Œuvre**, **Comparaisons**, **Notice**, with small labels and readable sans-serif
@@ -698,10 +700,21 @@ icon. Reporting links remain below the comparison. Hidden version labels preserv
 text-region accessible names. On narrow screens fields wrap without truncating
 names or introducing horizontal scrolling.
 
-The bar overlays the reader initially and hides after five seconds; hover,
-keyboard focus or an open comparison menu pauses automatic hiding. The persistent i button reopens
-it, and explicit reopening remains visible until closed or keyboard focus moves
-back into the reader. This avoids obscuring a focused control. Escape first closes
+As refined on November 27, the bar occupies normal document flow above only the
+source/target columns. It pushes both facsimiles and texts down while leaving
+the sidebar at full height. Hiding it releases its space and moves both panes
+back up. On short desktop windows the image row can shrink to preserve at least
+160px of text while metadata is visible; after dismissal the standard 220px
+minimum is restored. Expanded facsimiles also respect the available pane height.
+The banner scrolls internally if its comparison menu needs more room.
+
+The bar is present in the initial HTML/CSS and hides after five seconds; hover,
+keyboard focus or an open comparison menu pauses automatic hiding. The persistent
+i button reopens it, and explicit reopening remains visible until closed or
+keyboard focus moves back into the reader. On narrow layouts the banner follows
+the sidebar and precedes the reading panes. Focus on the containing main element
+(such as WebKit pointer activation of a banner link) does not dismiss the bar
+before that link can activate. Escape first closes
 an open comparison menu and focuses its summary; otherwise it closes the bar and
 returns focus to the information button. No animation or automatic focus move
 is involved. Accessible text-region names still reference their version labels.

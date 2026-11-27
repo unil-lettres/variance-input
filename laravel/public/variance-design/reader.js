@@ -31,8 +31,9 @@
         contextToggle.addEventListener('focusin', () => clearTimeout(timer));
         contextToggle.addEventListener('focusout', scheduleHide);
         document.addEventListener('focusin', event => {
-            // Resuming keyboard reading must not leave an overlay over its controls.
-            if (!contextBar.hidden && event.target !== contextToggle && !contextBar.contains(event.target)) showContext(false);
+            // Safari may focus the main ancestor when a banner link is clicked.
+            // Only focus outside the banner and its ancestors resumes reading.
+            if (!contextBar.hidden && event.target !== contextToggle && !contextBar.contains(event.target) && !event.target.contains(contextBar)) showContext(false);
         });
         contextBar.addEventListener('keydown', event => {
             if (event.key !== 'Escape' || event.defaultPrevented) return;
