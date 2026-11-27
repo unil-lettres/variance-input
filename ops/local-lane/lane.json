@@ -3,7 +3,7 @@
   "project": "variance-refactor-local",
   "port": 18182,
   "productionTarget": false,
-  "dataKind": "synthetic-only",
+  "dataKind": "isolated-demo",
   "runtimeImages": {
     "laravel": "sha256:5289b9a0d79dd217c06303699ab1bf249bf2e42ea211f0e7f8757ef4e3b00b35",
     "medite": "sha256:7228ccdb9c321c7949e43fc6836d8b7cece5e3a37684b11d3d9f3b3f8d7e77b5",

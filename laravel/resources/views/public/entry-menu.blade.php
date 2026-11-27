@@ -14,6 +14,9 @@
             @include('public.design-pagination')
         </div>
     @endif
+    @if(app()->environment('local') && is_file(storage_path('app/private/public-demo-import.json')) && (json_decode(file_get_contents(storage_path('app/private/public-demo-import.json')), true)['state'] ?? null) === 'prepared')
+        <a href="/variance-design/local-demo.html">Démonstrations du lecteur</a>
+    @endif
     <a href="/tutoriel" data-icon="Tutoriel" @if($activePage === 'tutorial') aria-current="page" @endif>Tutoriel</a>
     <a href="/a-propos" data-icon="A_Propos" @if($activePage === 'about') aria-current="page" @endif>À propos</a>
     <a href="/contact" data-icon="Contact" @if($activePage === 'contact') aria-current="page" @endif>Contact</a>

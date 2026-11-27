@@ -4,7 +4,7 @@ import base64,json,secrets,shutil,subprocess,tarfile,hashlib
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 meta=json.loads((ROOT/'ops/local-lane/lane.json').read_text())
-assert meta['productionTarget'] is False and meta['dataKind']=='synthetic-only'
+assert meta['productionTarget'] is False and (meta['dataKind']=='synthetic-only' or (meta['lane']=='reader-refactor' and meta['dataKind']=='isolated-demo'))
 assert ROOT.parent.name=='.worktrees'
 d=ROOT/'.lane'
 if d.exists():raise SystemExit('Private lane state already exists; preserve it. Use lane.py validate/init/up.')

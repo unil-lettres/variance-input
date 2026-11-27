@@ -45,6 +45,9 @@
             <nav class="reader-menu" aria-label="Navigation principale">
                 <a class="brand" href="/">Variance</a>
                 <a href="/catalogue">Catalogue</a>
+                @if(app()->environment('local') && is_file(storage_path('app/private/public-demo-import.json')) && (json_decode(file_get_contents(storage_path('app/private/public-demo-import.json')), true)['state'] ?? null) === 'prepared')
+                    <a href="/variance-design/local-demo.html">Démonstrations du lecteur</a>
+                @endif
                 <a href="/tutoriel">Tutoriel</a>
                 <a href="/a-propos">À propos</a>
                 <a href="/contact">Contact</a>

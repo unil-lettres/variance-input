@@ -86,3 +86,6 @@ laravel/public/uploads/pdf/
 
 /variance/.env
 /variance/dev/php/settings.inc.php
+
+# Generated local public-data demonstration index; never a deployed asset.
+/laravel/public/variance-design/local-demo.html

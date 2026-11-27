@@ -58,6 +58,14 @@ volume. Do not replace it with production environment files or NAS links.
 There is no synthetic editor login account. The initial acceptance covers the
 catalogue, login page and a small synthetic two-pane comparison.
 
+The refactor lane also supports an explicitly selected copy of published public
+comparisons (`dataKind: isolated-demo`). This does not change network or mount
+isolation. The maintenance lane retains its original synthetic-only boundary.
+See [the copied public demo contract](public-reader-contract.md#copied-public-comparison-demo)
+for selection, verification and scoped removal. The generated local index is at
+`http://127.0.0.1:18182/variance-design/local-demo.html`; its menu link appears
+only in the local environment when the import receipt is prepared.
+
 For a genuinely new empty local lane, after loading the reviewed image artifacts
 and providing the reviewed private legacy dependency archive:
 

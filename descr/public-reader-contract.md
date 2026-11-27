@@ -687,3 +687,63 @@ fallback and drawer interaction. It uses PLAYWRIGHT_MODULE, ENGINE, BROWSER_BIN
 and optional READER_KEYBOARD_CHECK_OUTPUT. The local macOS WebKit build skips
 links on Tab; the test uses its verified Option-Tab link traversal. This does not
 qualify actual Safari preferences, a screen reader or final user acceptance.
+
+
+## Copied public comparison demo
+
+The local refactor lane can hold five real, currently published comparisons in
+addition to its synthetic navigation fixtures. This is an independent demo copy:
+no accounts, credentials, complete production SQL, draft content or external
+storage mounts are imported. The local importer has no production connection.
+Canonical comparison routing and the maintenance worktree remain unchanged.
+
+A separately qualified metadata export allowlists authors, works, versions,
+comparisons and chapters, and records every required file. `public-demo.py apply
+--export <private-export.json> --source <verified-uploads-root>` checks the exact
+refactor lane, empty target author directories, file containment, bounded size,
+source metadata and component hashes before installation. All copied bytes are
+hashed against the source. Production image equivalence relies on size/mtime
+unless the export also provides image hashes; source-to-copy hashing alone does
+not establish cryptographic equivalence to live production images.
+
+The importer captures the existing **local** SQL, then copies the public files
+into `.lane/uploads`. Manifest URLs are changed to the local `/uploads/` prefix;
+image order and printed page labels are preserved. SQL inserts use fresh local
+IDs and remapped relationships in a transaction, bypassing editorial model hooks.
+The current reader/content/media validators must accept every imported comparison
+before commit. No reader validation policy is relaxed for these copies.
+
+Two recorded local adaptations accommodate legacy output defects: page markers
+splitting a UTF-8 character move just after the complete character, with identical
+bytes when page markers are removed; duplicate HTML IDs lose only later `id`
+attributes, retaining the first fragment target as native legacy lookup did.
+Text, highlights, link destinations and list entries remain unchanged. This
+preserves the original ambiguity of duplicate displacement targets; it does not
+claim to reconstruct an intended one-to-one correspondence. Other invalid
+encoding/markup still fails. Original backup and production files are untouched.
+
+The ignored `.lane/public-demo/` directory retains the SQL capture, allowlisted
+metadata, original inventory, owned-row IDs/hash, copied-file hashes and each
+adaptation. The generated, ignored `laravel/public/variance-design/local-demo.html`
+provides five direct reader-preview links, with a local-only menu entry. The
+committed stylesheet and generator contain no exported corpus. The source drive
+is unnecessary after a complete verified copy.
+
+```sh
+python3 -B ops/local-lane/public-demo.py verify
+python3 -B ops/local-lane/test-public-demo.py
+```
+
+`public-demo-check.cjs` tests the installed five comparisons with external
+requests blocked, using the existing Playwright/browser environment variables
+and a private `PUBLIC_DEMO_CHECK_OUTPUT` directory. It checks real text, first,
+middle and last facsimiles, page-marker reopening, zoom and transformation links.
+This is representative demo coverage, not complete corpus or design acceptance.
+
+An interrupted installation remains `preparing` and cannot be retried blindly.
+Inspect the retained receipt and transaction outcome before any continuation;
+never automatically replay the SQL capture. For an unchanged, completed import,
+`public-demo.py restore` verifies exact owned rows/files and absence of later
+related rows, then deletes only the copied dataset and its index. It preserves
+synthetic fixtures and recovery evidence. This scoped removal path requires
+review before use and has not been exercised as a restore qualification.

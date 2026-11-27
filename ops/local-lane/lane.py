@@ -15,7 +15,7 @@ def run(args,**kw):
 def compose(*args):return run(COMPOSE+list(args))
 def validate():
  assert META['project'] in {'variance-maintenance-local','variance-refactor-local'}
- assert META['productionTarget'] is False and META['dataKind']=='synthetic-only'
+ assert META['productionTarget'] is False and (META['dataKind']=='synthetic-only' or (META['lane']=='reader-refactor' and META['dataKind']=='isolated-demo'))
  assert not ROOT.is_symlink() and ROOT.parent.name=='.worktrees'
  c=json.loads(compose('config','--format','json'))
  assert c['name']==META['project']
@@ -55,7 +55,7 @@ def seed():
   result=json.loads(compose('exec','-T','laravel','php','/tmp/variance-lane-seed.php',META['lane']))
   (ROOT/'.lane/fixture-initialized.json').write_text(json.dumps(result,indent=2)+'\n')
   run(DOCKER+['cp',cid+':/var/www/html/public/build/.',str(ROOT/'.lane/build')])
- return {'initialized':True,'lane':META['lane'],'data':'synthetic-only'}
+ return {'initialized':True,'lane':META['lane'],'data':META['dataKind']}
 def check():
  validate();out=[]
  paths=[('/admin/login','password'),('/lane_fixture/reader_fixture/comparaison/v1-v2','Synthetic source')]
