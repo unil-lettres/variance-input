@@ -362,8 +362,7 @@ Arrow-key panning is handled explicitly while enlarged because the WebKit test
 browser did not scroll this focused region natively. Unmodified arrow keys move
 40px; keys outside that region, modified keys and fitted images retain browser behavior.
 Touch retains native scrolling/browser pinch behavior. No gesture library, inline
-style, new file endpoint or enlarged access scope is introduced. The original-image
-link stays available, including without JavaScript. Images are never colour-inverted;
+style, new file endpoint or enlarged access scope is introduced. The original-image link was removed with Options on November 27. Images are never colour-inverted;
 only the small page-marker icons adapt to dark mode.
 
 Changing the selected image resets fit and scrolling, disables zoom while loading,
@@ -375,20 +374,19 @@ from the automated Firefox and desktop/phone-viewport checks.
 
 ### Facsimile panel layout
 
-Each available facsimile has independent **Masquer/Afficher le fac-similé** and
-**Agrandir/Réduire le panneau** buttons. Panel expansion changes its viewing area;
-**Zoom ×2** remains a separate image magnification control. The default desktop
-image area fills its upper zone. Standard panes share an aligned image/text
-boundary; explicit expansion increases only the selected image row while retaining
-160px of text space. Hiding an image releases space to its own text. Narrow/short
+Each available facsimile has an independent close control; text page markers
+reopen it. **Zoom ×2** magnifies the image within its viewing area. The default
+desktop image area fills its upper zone and panes share an aligned image/text
+boundary. On November 27 the Options menu, direct image-number field, original-image
+link and separate panel-expansion control were removed at Julien’s request. Hiding an image releases space to its own text. Narrow/short
 screens use document flow and bounded image heights. Zoom instructions overlay
 the desktop image (and reserve space in narrow layouts), so revealing them does
 not change fitted image dimensions. See the current screen-space contract below.
 
 Hiding removes the entire image zone, including its close control, with no
-reopening banner or reserved strip. Text page markers reopen the image. The selected image, expansion and zoom remain in memory;
+reopening banner or reserved strip. Text page markers reopen the image. The selected image and zoom remain in memory;
 reopening restores image scroll offsets within the current region's bounds.
-Expansion and hiding retain the text's scroll offset where its new scroll range
+Hiding retains the text's scroll offset where its new scroll range
 allows it. Focus on the close button or inside the disappearing panel moves to
 its text region without scrolling. A pane without usable page markers keeps its
 image visible and has no close control, avoiding a one-way action. Neither text
@@ -399,7 +397,7 @@ selecting the corresponding image. This preserves the existing promise to displa
 that facsimile, without moving focus from the text/chapter navigation destination.
 Changing images still resets zoom as described above. A new comparison starts
 with visible, standard-size panels. No persistence, server request or media reload
-is added by hide/show/expand itself. Without JavaScript both first images remain
+is added by hide/show itself. Without JavaScript both first images remain
 visible and the JavaScript-only panel controls stay hidden.
 
 ### Variation inventories and emphasis
@@ -472,8 +470,8 @@ spacing, typeface and contrast radio choices. Original file hashes and archive
 entries are recorded in the design provenance; masks inherit the current colour.
 Native accessible names, button states, keyboard handling and tooltips remain.
 Navigation-01 contains a fixed page number 2, so it is not used as a misleading
-dynamic page counter. No separate expansion SVG was supplied; panel expansion
-retains its explicit text label. Unavailable chapters retain a visibly disabled
+dynamic page counter. No separate expansion SVG was supplied; its former text
+control was removed along with Options on November 27. Unavailable chapters retain a visibly disabled
 Chapitrage control and an explanation, rather than a nonfunctional active button.
 
 ## Storage and network transition
@@ -652,11 +650,15 @@ controls overlay the image viewport, retaining 44px targets. The viewport fills
 the facsimile zone; the image uses contain sizing to preserve its aspect ratio
 without cropping. On narrower layouts, navigation uses the original separate rows.
 
-Number entry, the original-image link and expansion are in a native Options
-disclosure at the lower right. Escape closes it and restores summary focus.
-Expansion increases only that pane's image row while retaining 160px for text.
-Close removes the image zone and shows the page-marker finger cue. Without JavaScript,
-close/expansion remain hidden, metadata stays visible and first images readable.
+The Options menu and its auxiliary controls were removed on November 27. Arrows
+and numbered text page markers provide page navigation; zoom remains available.
+Close, previous and next use the supplied artwork at 22px within transparent
+44px click targets. A light surface appears only on hover or keyboard focus, with
+a visible focus outline; a subtle icon halo helps against facsimile backgrounds.
+Close removes the image zone and shows the page-marker finger cue. Without
+JavaScript, close remains hidden, metadata stays visible and first images readable.
+The sidebar no longer contains the preview explanation or “Ouvrir le lecteur
+complet” link. Removing that UI does not remove the independent legacy app track.
 
 The desktop shell fills the available viewport width from the initial CSS render,
 without waiting for deferred JavaScript. Column widths, gutters, borders, image
@@ -705,7 +707,7 @@ source/target columns. It pushes both facsimiles and texts down while leaving
 the sidebar at full height. Hiding it releases its space and moves both panes
 back up. On short desktop windows the image row can shrink to preserve at least
 160px of text while metadata is visible; after dismissal the standard 220px
-minimum is restored. Expanded facsimiles also respect the available pane height.
+minimum is restored.
 The banner scrolls internally if its comparison menu needs more room.
 
 The bar is present in the initial HTML/CSS and hides after five seconds; hover,

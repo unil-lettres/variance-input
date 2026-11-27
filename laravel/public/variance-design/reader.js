@@ -50,12 +50,6 @@
         }
         scheduleHide();
     }
-    for (const options of document.querySelectorAll('.reader-image-options-menu')) {
-        options.addEventListener('keydown', event => {
-            if (event.key !== 'Escape' || !options.open) return;
-            event.preventDefault();options.open = false;options.querySelector('summary').focus({preventScroll:true});
-        });
-    }
 
     for (const link of document.querySelectorAll('[data-reader-report]')) {
         link.addEventListener('click', () => {
@@ -148,19 +142,16 @@
     const media = new Map();
     for (const box of document.querySelectorAll('[data-reader-media]')) {
         const count = Number(box.dataset.imageCount);
-        const input = box.querySelector('[data-image-index]');
         const img = box.querySelector('[data-facsimile-image]');
         const previous = box.querySelector('[data-image-prev]');
         const next = box.querySelector('[data-image-next]');
         const status = box.querySelector('[data-image-status]');
-        const open = box.querySelector('[data-image-open]');
         const viewport = box.querySelector('[data-image-viewport]');
         const zoom = box.querySelector('[data-image-zoom]');
         const zoomHelp = box.querySelector('[data-image-zoom-help]');
         const role = box.dataset.readerMedia;
         const panel = box.querySelector('[data-image-panel]');
         const visibility = box.querySelector('[data-image-toggle]');
-        const expand = box.querySelector('[data-image-expand]');
         const text = panes.find(pane => pane.dataset.readerText === role);
         let current = 1;
         let drag = null;
@@ -232,7 +223,6 @@
                 visibility.title = label;
                 visibility.hidden = !visible;
                 visibility.dataset.imageHidden = String(!visible);
-                expand.disabled = !visible;
             });
         };
         visibility.addEventListener('click', () => {
@@ -240,14 +230,7 @@
             setVisible(opening);
             if (!opening) showHint();
         });
-        expand.addEventListener('click', () => updateLayout(() => {
-            const expanded = expand.getAttribute('aria-pressed') !== 'true';
-            box.dataset.imageExpanded = String(expanded);
-            expand.setAttribute('aria-pressed', String(expanded));
-            expand.querySelector('[data-control-label]').textContent = expanded ? 'Réduire le panneau ' : 'Agrandir le panneau ';
-        }));
         box.querySelector('[data-image-layout-controls]').hidden = false;
-        expand.hidden = false;
         const setZoom = enlarged => {
             stopDrag();
             viewport.dataset.imageZoomed = String(enlarged);
@@ -288,21 +271,16 @@
         img.addEventListener('load', () => {img.hidden = false;zoom.disabled = false;status.textContent = '';});
         const show = value => {
             const index = Number(value);
-            if (!Number.isInteger(index) || index < 1 || index > count) {input.value = current;return;}
+            if (!Number.isInteger(index) || index < 1 || index > count) return;
             current = index;
-            input.value = index;
             previous.disabled = index === 1;
             next.disabled = index === count;
             const url = box.dataset.imageBase + index;
-            open.href = url;
             img.alt = `Fac-similé ${role === 'source' ? 'source' : 'cible'}, image ${index} sur ${count}`;
             if (img.getAttribute('src') !== url) {setZoom(false);zoom.disabled = true;status.textContent = 'Chargement…';img.hidden = true;img.src = url;}
         };
-        input.disabled = false;
         previous.addEventListener('click', () => show(current - 1));
         next.addEventListener('click', () => show(current + 1));
-        input.addEventListener('change', () => show(input.value));
-        input.addEventListener('keydown', event => {if(event.key === 'Enter') {event.preventDefault();show(input.value);}});
         show(1);
         setZoom(false);
         if (img.complete) {if (img.naturalWidth) zoom.disabled = false;else unavailable();}

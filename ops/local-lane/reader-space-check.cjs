@@ -38,15 +38,11 @@ async function closeInfo(p){if(await p.locator('[data-context-bar]').isVisible()
   check('Both text regions retain usable height '+size.width,g.text.every(a=>a.h>=219));
   check('Page number is inside icon in left gutter '+size.width,await p.locator('[data-reader-text] .page-marker').evaluateAll(ms=>ms.every(m=>{const r=m.getBoundingClientRect(),t=m.closest('[data-reader-text]'),b=t.getBoundingClientRect(),n=m.querySelector('.page-number').getBoundingClientRect();return r.left>=b.left&&r.right<=b.left+parseFloat(getComputedStyle(t).paddingLeft)&&n.left>=r.left&&n.right<=r.right&&n.top>=r.top&&n.bottom<=r.bottom;})));
  }
- const source=p.locator('[data-reader-media=source]'),options=source.locator('.reader-image-options-menu');
- await options.locator('summary').click();await source.locator('[data-image-index]').fill('2');await source.locator('[data-image-index]').press('Enter');
- check('Options retain original page-number navigation',await source.locator('[data-image-index]').inputValue()==='2');
- await p.keyboard.press('Escape');check('Options Escape closes and restores summary focus',await options.getAttribute('open')===null&&await options.locator('summary').evaluate(e=>e===document.activeElement));
+ const source=p.locator('[data-reader-media=source]');
+ await source.locator('[data-image-next]').click();check('Next navigates without Options', (await source.locator('[data-facsimile-image]').getAttribute('src')).endsWith('/2'));
  await source.locator('[data-image-prev]').click();await p.waitForFunction(()=>!document.querySelector('[data-reader-media=source] [data-image-zoom]').disabled);
  await source.locator('[data-image-zoom]').click();check('Overlay zoom still enlarges canvas',await source.locator('[data-image-viewport]').getAttribute('data-image-zoomed')==='true');await source.locator('[data-image-zoom]').click();
- await p.setViewportSize({width:1440,height:1000});const initial=await source.locator('[data-image-viewport]').evaluate(e=>e.clientHeight);
- await options.locator('summary').click();await source.locator('[data-image-expand]').click();check('Expansion gives the selected image extra height',await source.locator('[data-image-viewport]').evaluate(e=>e.clientHeight)>initial+100);
- await source.locator('[data-image-expand]').click();await p.keyboard.press('Escape');
+ await p.setViewportSize({width:1440,height:1000});
  await source.locator('[data-image-toggle]').click();check('Closing facsimile releases space to its text',await p.locator('[data-reader-text=source]').evaluate(e=>e.clientHeight)>900);
  await p.locator('[data-reader-text=source] .page-marker[role=button]').first().click();check('Gutter icon reopens facsimile',await source.locator('[data-image-panel]').isVisible());
  await p.locator('[data-transformation=r]').click();check('Drawer remains bounded to upper-left zone',await p.locator('[data-transformation-drawer]').evaluate(d=>{const a=d.getBoundingClientRect(),b=document.querySelector('.reader-sidebar-upper').getBoundingClientRect();return Math.abs(a.height-b.height)<2&&Math.abs(a.width-b.width)<2;}));

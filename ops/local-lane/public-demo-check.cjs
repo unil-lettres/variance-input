@@ -22,17 +22,17 @@ for(let n=0;n<receipt.database.views.length;n++){
   check(n+' '+role+' real transformation colours',Object.entries(colours).length>0&&Object.entries(colours).every(([k,v])=>v===expected[k]));
   detail.textLengths[role]=(await text.innerText()).length;check(n+' '+role+' substantial text',detail.textLengths[role]>10000);
   check(n+' '+role+' first facsimile',await img.evaluate(i=>i.complete&&i.naturalWidth>0&&!i.hidden));
-  await box.locator('summary').click();
-  for(const index of [Math.ceil(view.pages[role]/2),view.pages[role]]){
-   await box.locator('[data-image-index]').fill(String(index));await box.locator('[data-image-index]').press('Enter');
+  const markers=text.locator('.page-marker[role=button]'),markerCount=await markers.count();
+  for(const offset of [Math.floor(markerCount/2),markerCount-1]){
+   const marker=markers.nth(offset),index=Number(await marker.getAttribute('data-image-name'));await marker.click();
    await p.waitForFunction(({role,index})=>{const b=document.querySelector('[data-reader-media='+role+']'),i=b.querySelector('[data-facsimile-image]');return i.src.endsWith('/'+index)&&i.complete&&i.naturalWidth>0&&!i.hidden;},{role,index});
-   check(n+' '+role+' image '+index,true);
+   check(n+' '+role+' marker opens image '+index,true);
   }
-  await box.locator('summary').click();await box.locator('[data-image-toggle]').click();
+  await box.locator('[data-image-toggle]').click();
   check(n+' '+role+' image closes without banner',!await box.locator('[data-image-panel]').isVisible()&&await box.isHidden());
   const marker=text.locator('.page-marker[role=button]').first();const index=await marker.getAttribute('data-image-name');await marker.click();
   await p.waitForFunction(role=>{const b=document.querySelector('[data-reader-media='+role+']'),i=b.querySelector('[data-facsimile-image]');return !b.querySelector('[data-image-panel]').hidden&&i.complete&&i.naturalWidth>0&&!i.hidden;},role);
-  check(n+' '+role+' page marker restores matching image',await box.locator('[data-image-index]').inputValue()===String(Number(index)));
+  check(n+' '+role+' page marker restores matching image',(await img.getAttribute('src')).endsWith('/'+Number(index)));
   await box.locator('[data-image-zoom]').click();check(n+' '+role+' zoom',await box.locator('[data-image-zoom]').getAttribute('aria-pressed')==='true');await box.locator('[data-image-zoom]').click();
  }
  const choices=p.locator('[data-transformation-buttons] button');check(n+' four permanent transformation buttons',await choices.count()===4);await choices.first().click();

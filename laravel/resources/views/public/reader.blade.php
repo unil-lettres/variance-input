@@ -7,10 +7,10 @@
     <link rel="icon" type="image/svg+xml" href="/variance-design/Favicon.svg">
     <link rel="preload" href="/variance-design/ISCitadel-Regular.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/variance-design/entry.css">
-    <link rel="stylesheet" href="/variance-design/reader.css?v=reader-banner-flow-1">
-    <noscript><link rel="stylesheet" href="/variance-design/reader-no-script.css?v=reader-banner-flow-1"></noscript>
-    <script src="/variance-design/reader-copy.js?v=reader-banner-flow-1" defer></script>
-    <script src="/variance-design/reader.js?v=reader-banner-flow-1" defer></script>
+    <link rel="stylesheet" href="/variance-design/reader.css?v=reader-controls-compact-1">
+    <noscript><link rel="stylesheet" href="/variance-design/reader-no-script.css?v=reader-controls-compact-1"></noscript>
+    <script src="/variance-design/reader-copy.js?v=reader-controls-compact-1" defer></script>
+    <script src="/variance-design/reader.js?v=reader-controls-compact-1" defer></script>
 </head>
 <body class="variance-entry reader-page">
     @if($content !== null)
@@ -36,10 +36,6 @@
                 <a href="/contact">Contact</a>
                 <a href="/admin/">Admin</a>
             </nav>
-            <div class="reader-preview-note">
-                <p>Aperçu des textes comparés.</p>
-                <a class="reader-legacy-link" href="{{ $resolved->href }}">Ouvrir le lecteur complet</a>
-            </div>
             </div>
             </div>
             @if($content !== null)
@@ -220,16 +216,6 @@
                                             <button type="button" data-image-zoom disabled aria-pressed="false" aria-controls="reader-image-viewport-{{ $role }}" title="Zoom ×2"><span class="reader-control-icon" data-control-icon="zoom" aria-hidden="true"></span><span class="visually-hidden">Zoom ×2</span></button>
                                             <button type="button" data-image-next disabled aria-label="Fac-similé suivant" title="Fac-similé suivant"><span class="reader-control-icon" data-control-icon="next" aria-hidden="true"></span></button>
                                         </div>
-                                        <details class="reader-image-options-menu">
-                                            <summary>Options<span class="visually-hidden"> du fac-similé {{ $role === 'source' ? 'source' : 'cible' }}</span></summary>
-                                        <div class="reader-image-controls reader-image-options">
-                                            <label for="reader-image-{{ $role }}">Image</label>
-                                            <input id="reader-image-{{ $role }}" type="number" min="1" max="{{ $media[$role]['count'] }}" value="1" data-image-index aria-label="Numéro du fac-similé {{ $role === 'source' ? 'source' : 'cible' }}" disabled>
-                                            <span>sur {{ $media[$role]['count'] }}</span>
-                                            <a data-image-open href="{{ $media[$role]['base'] }}1" target="_blank" rel="noopener">Ouvrir l’image <span class="visually-hidden">(nouvel onglet)</span></a>
-                                            <button type="button" data-image-expand hidden aria-pressed="false" aria-controls="reader-image-viewport-{{ $role }}"><span data-control-label>Agrandir le panneau </span><span class="visually-hidden">{{ $role === 'source' ? 'source' : 'cible' }}</span></button>
-                                        </div>
-                                        </details>
                                         <p id="reader-zoom-help-{{ $role }}" data-image-zoom-help hidden>Image agrandie : faites défiler ou glissez l’image pour la parcourir. Au clavier, placez le focus sur l’image puis utilisez les flèches.</p>
                                         <p data-image-status role="status"></p>
                                         <noscript><p>La première image est affichée. La navigation entre images nécessite JavaScript.</p></noscript>
