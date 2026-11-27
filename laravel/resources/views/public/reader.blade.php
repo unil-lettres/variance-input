@@ -7,9 +7,9 @@
     <link rel="icon" type="image/svg+xml" href="/variance-design/Favicon.svg">
     <link rel="preload" href="/variance-design/ISCitadel-Regular.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/variance-design/entry.css">
-    <link rel="stylesheet" href="/variance-design/reader.css?v=reader-keyboard-text-1">
-    <script src="/variance-design/reader-copy.js?v=reader-keyboard-text-1" defer></script>
-    <script src="/variance-design/reader.js?v=reader-keyboard-text-1" defer></script>
+    <link rel="stylesheet" href="/variance-design/reader.css?v=reader-space-1">
+    <script src="/variance-design/reader-copy.js?v=reader-space-1" defer></script>
+    <script src="/variance-design/reader.js?v=reader-space-1" defer></script>
 </head>
 <body class="variance-entry reader-page">
     @if($content !== null)
@@ -18,6 +18,25 @@
     @else
         <a class="skip-link" href="#reader-main">Aller au contenu</a>
     @endif
+    <button type="button" class="reader-context-toggle" data-context-toggle hidden aria-expanded="true" aria-controls="reader-context-bar" aria-label="Masquer les informations de la comparaison" title="Masquer les informations de la comparaison">i</button>
+    <section id="reader-context-bar" class="reader-context-bar" data-context-bar aria-label="Informations de la comparaison">
+        <div class="reader-context">
+            <p>{{ $resolved->author['name'] }}</p>
+            <h1>{{ $resolved->work['title'] }}</h1>
+            <p>Comparaison {{ $resolved->comparison['number'] }}</p>
+        </div>
+        <div class="reader-context-versions">
+            @foreach(['source' => ['Texte source', $resolved->source], 'target' => ['Texte cible', $resolved->target]] as $role => [$label, $version])
+                <header class="reader-pane-heading">
+                    <p id="reader-{{ $role }}-role">{{ $label }}</p>
+                    <h2 id="reader-{{ $role }}-label">{{ $version['name'] }}</h2>
+                    @if($content !== null)
+                        <a class="reader-report-link" data-reader-report="{{ $role }}" href="{{ '/reader-preview'.$resolved->href.'/signaler?side='.$role }}" target="_blank" rel="noopener">Signaler une erreur<span class="visually-hidden"> dans le texte {{ $role === 'source' ? 'source' : 'cible' }} (nouvel onglet)</span></a>
+                    @endif
+                </header>
+            @endforeach
+        </div>
+    </section>
     <div class="reader-shell">
         <aside class="reader-sidebar">
             <div class="reader-sidebar-upper">
@@ -31,11 +50,6 @@
                 <a href="/contact">Contact</a>
                 <a href="/admin/">Admin</a>
             </nav>
-            <div class="reader-context">
-                <p>{{ $resolved->author['name'] }}</p>
-                <h1>{{ $resolved->work['title'] }}</h1>
-                <p>Comparaison {{ $resolved->comparison['number'] }}</p>
-            </div>
             @if($comparisons['state'] === 'available' && count($comparisons['items']) > 1)
                 <details class="reader-comparisons">
                     <summary>Comparaisons</summary>
@@ -169,11 +183,6 @@
                     @foreach(['source' => ['Texte source', $resolved->source], 'target' => ['Texte cible', $resolved->target]] as $role => [$label, $version])
                         <section id="reader-{{ $role }}-pane" class="reader-pane" aria-labelledby="reader-{{ $role }}-label">
                             <div class="reader-facsimile-zone">
-                            <header class="reader-pane-heading">
-                                <p id="reader-{{ $role }}-role">{{ $label }}</p>
-                                <h2 id="reader-{{ $role }}-label">{{ $version['name'] }}</h2>
-                                <a class="reader-report-link" data-reader-report="{{ $role }}" href="{{ '/reader-preview'.$resolved->href.'/signaler?side='.$role }}" target="_blank" rel="noopener">Signaler une erreur<span class="visually-hidden"> dans le texte {{ $role === 'source' ? 'source' : 'cible' }} (nouvel onglet)</span></a>
-                            </header>
                             @if($media[$role]['count'] > 0)
                                 <div class="reader-facsimile" data-reader-media="{{ $role }}" data-image-count="{{ $media[$role]['count'] }}" data-image-base="{{ $media[$role]['base'] }}">
                                     <div class="reader-image-layout-controls" data-image-layout-controls hidden>
@@ -190,6 +199,8 @@
                                             <button type="button" data-image-zoom disabled aria-pressed="false" aria-controls="reader-image-viewport-{{ $role }}" title="Zoom ×2"><span class="reader-control-icon" data-control-icon="zoom" aria-hidden="true"></span><span class="visually-hidden">Zoom ×2</span></button>
                                             <button type="button" data-image-next disabled aria-label="Fac-similé suivant" title="Fac-similé suivant"><span class="reader-control-icon" data-control-icon="next" aria-hidden="true"></span></button>
                                         </div>
+                                        <details class="reader-image-options-menu">
+                                            <summary>Options<span class="visually-hidden"> du fac-similé {{ $role === 'source' ? 'source' : 'cible' }}</span></summary>
                                         <div class="reader-image-controls reader-image-options">
                                             <label for="reader-image-{{ $role }}">Image</label>
                                             <input id="reader-image-{{ $role }}" type="number" min="1" max="{{ $media[$role]['count'] }}" value="1" data-image-index aria-label="Numéro du fac-similé {{ $role === 'source' ? 'source' : 'cible' }}" disabled>
@@ -197,6 +208,7 @@
                                             <a data-image-open href="{{ $media[$role]['base'] }}1" target="_blank" rel="noopener">Ouvrir l’image <span class="visually-hidden">(nouvel onglet)</span></a>
                                             <button type="button" data-image-expand hidden aria-pressed="false" aria-controls="reader-image-viewport-{{ $role }}"><span data-control-label>Agrandir le panneau </span><span class="visually-hidden">{{ $role === 'source' ? 'source' : 'cible' }}</span></button>
                                         </div>
+                                        </details>
                                         <p id="reader-zoom-help-{{ $role }}" data-image-zoom-help hidden>Image agrandie : faites défiler ou glissez l’image pour la parcourir. Au clavier, placez le focus sur l’image puis utilisez les flèches.</p>
                                         <p data-image-status role="status"></p>
                                         <noscript><p>La première image est affichée. La navigation entre images nécessite JavaScript.</p></noscript>

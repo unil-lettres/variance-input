@@ -378,12 +378,12 @@ from the automated Firefox and desktop/phone-viewport checks.
 Each available facsimile has independent **Masquer/Afficher le fac-similé** and
 **Agrandir/Réduire le panneau** buttons. Panel expansion changes its viewing area;
 **Zoom ×2** remains a separate image magnification control. The default desktop
-image area fills its upper zone; expansion permits up to 760px inside that zone's
-scrollable area. This preserves the aligned desktop boundary between images and
-texts. Hiding an image releases space to its own text. Narrow/short screens use
-document flow and bounded image heights. Desktop text regions retain a 160px
-minimum. Zoom instructions reserve their layout space, so showing them cannot
-change the fitted image dimensions during zoom.
+image area fills its upper zone. Standard panes share an aligned image/text
+boundary; explicit expansion increases only the selected image row while retaining
+160px of text space. Hiding an image releases space to its own text. Narrow/short
+screens use document flow and bounded image heights. Zoom instructions overlay
+the desktop image (and reserve space in narrow layouts), so revealing them does
+not change fitted image dimensions. See the current screen-space contract below.
 
 Hiding keeps a visible, labelled reopening button and removes the image controls
 from keyboard navigation. The selected image, expansion and zoom remain in memory;
@@ -547,8 +547,9 @@ DOM preservation, cue lifecycle, reduced motion, mobile fit and strict CSP.
 
 ## Error reporting preview
 
-Each pane heading links to **Signaler une erreur** in a separate tab, preserving
-the open comparison. The link identifies source/target and, with JavaScript,
+Each version heading in the information bar links to **Signaler une erreur** in
+a separate tab, preserving the open comparison. The persistent i button reveals
+the bar after it has hidden automatically. The link identifies source/target and, with JavaScript,
 suggests the first visible page marker. The reader confirms or edits that reference
 (and volume), describes the issue, supplies a reply email and may paste a passage.
 No passage, description or email is placed in a URL. Without JavaScript the form
@@ -626,21 +627,45 @@ selected comparison, facsimile state or publication. The button is disabled with
 JavaScript; native disclosures and the pre-existing no-JavaScript explanations
 remain. This is a local accessibility adaptation, not final designer acceptance.
 
-## Facsimile control placement
+## Facsimile control placement and screen space
 
-The original designer artwork now places previous above the image, next below,
-close at the upper right and zoom at the lower left. Number entry, the original
-image link and expansion remain in a supplementary row below. The four primary
-controls have at least 44px targets. Close retains its labelled reopen state and
-the page-marker cue; original event selectors and keyboard behaviour are preserved.
-Without JavaScript, close/expansion remain hidden and first images readable.
+The designer artwork places previous at the image's top edge, next at its bottom,
+close upper right and zoom lower left. In the three-column desktop view these
+controls overlay the image viewport, retaining 44px targets. The viewport fills
+the facsimile zone; the image uses contain sizing to preserve its aspect ratio
+without cropping. On narrower layouts, navigation uses the original separate rows.
 
-The upper desktop row uses up to 66svh (previously 62svh), still capped by the space
-reserved for the lower text/selector zones on short screens. This accommodates the
-separate navigation rows without losing the qualified larger-image baseline.
-This preserves the six-zone structure, not exact pixel parity with every mockup.
-The local check `ops/local-lane/reader-controls-check.cjs` uses PLAYWRIGHT_MODULE,
-ENGINE, BROWSER_BIN and optional READER_CONTROLS_CHECK_OUTPUT for private evidence.
+Number entry, the original-image link and expansion are in a native Options
+disclosure at the lower right. Escape closes it and restores summary focus.
+Expansion increases only that pane's image row while retaining 160px for text.
+Close retains labelled reopening and the page-marker cue. Without JavaScript,
+close/expansion remain hidden, metadata stays visible and first images readable.
+
+The enhanced desktop shell fills the viewport without a maximum width, outside
+padding or page-level scrolling. One-pixel column separators preserve the six
+zones. The sidebar is bounded to 220–420px (26vw); source and target share the
+remaining width equally. The common upper row uses up to 70dvh, retaining at
+least 220px for text in the standard view. Individual text/image lists scroll.
+
+Author, work, comparison, version labels and reporting links live in a top
+information bar. It overlays the reader initially and hides after five seconds;
+hover or keyboard focus pauses automatic hiding. The persistent i button reopens
+it, and explicit reopening remains visible until closed or keyboard focus moves
+back into the reader. This avoids obscuring a focused control. Escape inside the bar
+closes it and returns focus to the button. No animation or automatic focus move
+is involved. Accessible text-region names still reference their version labels.
+
+Printed page numbers are overlaid inside the existing page-outline artwork, in
+a 52px left gutter outside the text flow. Original marker DOM, labels and image
+ordinals are preserved; layout changes do not rewrite comparison artifacts.
+Clean copying continues to exclude the entire marker.
+
+`reader-space-check.cjs` in `ops/local-lane/` checks viewport use, information-bar
+timing/focus, gutter placement, image controls and optional retained public corpus
+renders. Supply PLAYWRIGHT_MODULE, ENGINE, BROWSER_BIN, READER_SPACE_CHECK_OUTPUT
+and optionally CORPUS_CAPTURE (with the task-owned replay server on 18183).
+`reader-controls-check.cjs` checks the edge positions and mobile row fallback.
+These technical checks do not establish final designer or native user acceptance.
 
 ## Direct keyboard access to comparison texts
 

@@ -14,7 +14,7 @@ await context.route('**/*',r=>{if(new URL(r.request().url()).origin!=='http://12
 await context.addInitScript(()=>document.addEventListener('securitypolicyviolation',e=>console.warn('CSP:'+e.violatedDirective)));
 const page=context.pages()[0];page.on('pageerror',e=>out.errors.push(e.message));page.on('console',m=>{if(m.text().startsWith('CSP:'))out.csp.push(m.text());});
 const url='http://127.0.0.1:18182/reader-preview/lane_fixture/reader_fixture/comparaison/v1-v2-preview';
-await page.goto(url,{waitUntil:'networkidle'});
+await page.goto(url,{waitUntil:'networkidle'});await page.locator('[data-context-toggle]').click();
 check('Reader responds with both texts',await page.locator('[data-reader-text]').count()===2);
 const source=page.locator('[data-reader-text=source]'),toggle=page.locator('[data-reader-media=source] [data-image-toggle]');
 const baseline=await source.innerHTML();
@@ -70,7 +70,7 @@ check('Reduced motion keeps finger still',await hint.locator('.reader-hint-finge
 await page.waitForTimeout(5100);check('Hint expires after five seconds',await hint.count()===0&&await source.locator('.reader-hinted-page').count()===0);
 await toggle.click();await toggle.click();await page.waitForTimeout(150);await source.evaluate(p=>p.dispatchEvent(new Event('scroll')));check('Scrolling dismisses stale pointer',await hint.count()===0);
 await toggle.click();await source.evaluate(p=>p.querySelectorAll('.page-marker').forEach(n=>n.setAttribute('role','presentation')));await toggle.click();await page.waitForTimeout(150);check('No hint when visible markers cannot open images',await hint.count()===0);
-await page.goto(url,{waitUntil:'networkidle'});await page.setViewportSize({width:390,height:844});await toggle.scrollIntoViewIfNeeded();await toggle.click();await page.waitForTimeout(150);check('Phone layout has no horizontal overflow',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+await page.goto(url,{waitUntil:'networkidle'});await page.locator('[data-context-toggle]').click();await page.setViewportSize({width:390,height:844});await toggle.scrollIntoViewIfNeeded();await toggle.click();await page.waitForTimeout(150);check('Phone layout has no horizontal overflow',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 check('Phone retains explicit reopen control',await toggle.locator('[data-control-label]').isVisible());
 check('No JavaScript errors',out.errors.length===0);check('No CSP violations',out.csp.length===0);check('No external requests',out.external.length===0);out.passed=true;
 }finally{if(context)await context.close();check('Owned browser exited',owned().length===0);fs.writeFileSync(path.join(root,engine+'.json'),JSON.stringify(out,null,2));console.log(JSON.stringify({engine,checks:out.checks.length,errors:out.errors,csp:out.csp}));}})().catch(e=>{console.error(e);process.exitCode=1;});

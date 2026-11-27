@@ -1,6 +1,53 @@
 (() => {
     'use strict';
     const panes = [...document.querySelectorAll('[data-reader-text]')];
+    const contextBar = document.querySelector('[data-context-bar]');
+    const contextToggle = document.querySelector('[data-context-toggle]');
+    if (contextBar && contextToggle) {
+        let timer;
+        let automatic = true;
+        let hovered = false;
+        const showContext = visible => {
+            clearTimeout(timer);
+            contextBar.hidden = !visible;
+            contextToggle.setAttribute('aria-expanded', String(visible));
+            const label = visible ? 'Masquer les informations de la comparaison' : 'Afficher les informations de la comparaison';
+            contextToggle.setAttribute('aria-label', label);
+            contextToggle.title = label;
+        };
+        const scheduleHide = () => {
+            clearTimeout(timer);
+            if (!automatic || contextBar.hidden) return;
+            timer = setTimeout(() => {
+                if (!contextBar.contains(document.activeElement) && document.activeElement !== contextToggle && !hovered) showContext(false);
+            }, 5000);
+        };
+        contextToggle.hidden = false;
+        contextToggle.addEventListener('click', () => {automatic = false;showContext(contextBar.hidden);});
+        contextBar.addEventListener('pointerenter', () => {hovered = true;clearTimeout(timer);});
+        contextBar.addEventListener('pointerleave', () => {hovered = false;scheduleHide();});
+        contextBar.addEventListener('focusin', () => clearTimeout(timer));
+        contextBar.addEventListener('focusout', scheduleHide);
+        contextToggle.addEventListener('focusin', () => clearTimeout(timer));
+        contextToggle.addEventListener('focusout', scheduleHide);
+        document.addEventListener('focusin', event => {
+            // Resuming keyboard reading must not leave an overlay over its controls.
+            if (!contextBar.hidden && event.target !== contextToggle && !contextBar.contains(event.target)) showContext(false);
+        });
+        contextBar.addEventListener('keydown', event => {
+            if (event.key !== 'Escape' || event.defaultPrevented) return;
+            event.preventDefault();automatic = false;
+            contextToggle.focus({preventScroll:true});showContext(false);
+        });
+        scheduleHide();
+    }
+    for (const options of document.querySelectorAll('.reader-image-options-menu')) {
+        options.addEventListener('keydown', event => {
+            if (event.key !== 'Escape' || !options.open) return;
+            event.preventDefault();options.open = false;options.querySelector('summary').focus({preventScroll:true});
+        });
+    }
+
     for (const link of document.querySelectorAll('[data-reader-report]')) {
         link.addEventListener('click', () => {
             const pane = panes.find(p => p.dataset.readerText === link.dataset.readerReport);
