@@ -170,6 +170,18 @@ designer mobile specification. Reader transitions and the reader itself remain
 legacy. Reverting the root nginx addition restores the legacy homepage without
 restoring SQL/media or changing the maintenance lane.
 
+### Landing-page scale trial (November 27, 2026)
+
+The local landing page now centres a two-column composition slightly above the
+viewport midpoint, with primary navigation up to 44px and the supplied artwork
+up to 400px wide. Admin and the prepared local demo link form a smaller secondary
+group. Below 700px the artwork sits below the navigation. The Citadel font,
+colours, SVG proportions and hover/keyboard-focus artwork remain unchanged.
+These styles are scoped to the landing page; catalogue/information-page typography
+and the reader layout are unaffected. This is a local visual trial, not designer
+acceptance or a deployment. Source-only rollback requires no proxy, database,
+media or maintenance-lane change.
+
 ### Preserved parity baseline
 
 
