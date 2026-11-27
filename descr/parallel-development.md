@@ -215,9 +215,10 @@ headings use h2 beneath the page h1, with existing prose and illustrations
 preserved. Contact is left aligned with larger role/name headings. Reader drawer
 styles, routes and data are independent of this presentation change.
 
-Public-page and reader menus retain Variance/Catalogue, then the legacy order
-À propos, Tutoriel, Partenaires, Direction scientifique, Admin and Contact; the
-local demonstration link follows. Partenaires and Direction scientifique use
+Public-page navigation retains Variance/Catalogue, then À propos, Tutoriel,
+Partenaires, Direction scientifique and Contact as full-size primary links.
+Admin and the local demonstration link remain smaller secondary links. The
+reader menu retains its compact presentation. Partenaires and Direction scientifique use
 their existing `/partenaires.php` and `/direction-scientifique.php` destinations.
 Since November 27, both destinations use the shared Laravel information layout,
 with preserved partner credits and scientific contacts. Reader Catalogue/Tutoriel

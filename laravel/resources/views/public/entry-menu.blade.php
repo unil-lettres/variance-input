@@ -11,10 +11,10 @@
             <a href="/tutoriel" data-icon="Tutoriel" @if($activePage === 'tutorial') aria-current="page" @endif>Tutoriel</a>
             <a href="/partenaires.php" data-icon="A_Propos" @if($activePage === 'partners') aria-current="page" @endif>Partenaires</a>
             <a href="/direction-scientifique.php" data-icon="A_Propos" @if($activePage === 'scientific') aria-current="page" @endif>Direction scientifique</a>
+            <a href="/contact" data-icon="Contact" @if($activePage === 'contact') aria-current="page" @endif>Contact</a>
         </div>
         <div class="entry-secondary-links">
             <a href="/admin/" data-icon="Admin">Admin</a>
-            <a href="/contact" data-icon="Contact" @if($activePage === 'contact') aria-current="page" @endif>Contact</a>
             @if(app()->environment('local') && is_file(storage_path('app/private/public-demo-import.json')) && (json_decode(file_get_contents(storage_path('app/private/public-demo-import.json')), true)['state'] ?? null) === 'prepared')
                 <a href="/variance-design/local-demo.html">Démonstrations du lecteur</a>
             @endif
