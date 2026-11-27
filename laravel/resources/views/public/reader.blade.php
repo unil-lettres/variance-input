@@ -7,9 +7,9 @@
     <link rel="icon" type="image/svg+xml" href="/variance-design/Favicon.svg">
     <link rel="preload" href="/variance-design/ISCitadel-Regular.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/variance-design/entry.css">
-    <link rel="stylesheet" href="/variance-design/reader.css?v=reader-colours-1">
-    <script src="/variance-design/reader-copy.js?v=reader-colours-1" defer></script>
-    <script src="/variance-design/reader.js?v=reader-colours-1" defer></script>
+    <link rel="stylesheet" href="/variance-design/reader.css?v=reader-banner-1">
+    <script src="/variance-design/reader-copy.js?v=reader-banner-1" defer></script>
+    <script src="/variance-design/reader.js?v=reader-banner-1" defer></script>
 </head>
 <body class="variance-entry reader-page">
     @if($content !== null)
@@ -20,20 +20,55 @@
     @endif
     <button type="button" class="reader-context-toggle" data-context-toggle hidden aria-expanded="true" aria-controls="reader-context-bar" aria-label="Masquer les informations de la comparaison" title="Masquer les informations de la comparaison">i</button>
     <section id="reader-context-bar" class="reader-context-bar" data-context-bar aria-label="Informations de la comparaison">
-        <div class="reader-context">
-            <p>{{ $resolved->author['name'] }}</p>
-            <h1>{{ $resolved->work['title'] }}</h1>
-            <p>Comparaison {{ $resolved->comparison['number'] }}</p>
+        <div class="reader-banner-field">
+            <p class="reader-banner-label">Auteur</p>
+            <p class="reader-banner-value">{{ $resolved->author['name'] }}</p>
         </div>
-        <div class="reader-context-versions">
+        <div class="reader-banner-field reader-context">
+            <p class="reader-banner-label">Œuvre</p>
+            <h1 class="reader-banner-value">{{ $resolved->work['title'] }}</h1>
+        </div>
+        <div class="reader-banner-field reader-banner-comparisons">
+            <p class="reader-banner-label" id="reader-comparison-label">Comparaisons</p>
+            @php
+                $currentItem = collect($comparisons['items'])->firstWhere('current', true);
+                $currentSource = $currentItem['source'] ?? \App\Services\PublicComparisonLabels::source($resolved->work['is_legacy'], $resolved->comparison['number'], $resolved->comparison['prefix_label'], $resolved->source['name'], 1);
+            @endphp
+            @if($comparisons['state'] === 'available' && count($comparisons['items']) > 1)
+                <details class="reader-comparisons">
+                    <summary aria-labelledby="reader-comparison-label reader-comparison-current"><span id="reader-comparison-current">{{ $currentSource }} → {{ $resolved->target['name'] }}</span></summary>
+                    <nav aria-label="Comparaisons de cette œuvre">
+                        <ul>
+                        @foreach($comparisons['items'] as $item)
+                            <li><a href="{{ $item['href'] }}" @if($item['current']) aria-current="page" @endif>{{ $item['source'] }} → {{ $item['target'] }}</a></li>
+                        @endforeach
+                        </ul>
+                    </nav>
+                </details>
+            @else
+                <p class="reader-banner-value">{{ $currentSource }} → {{ $resolved->target['name'] }}</p>
+                @if($comparisons['state'] === 'unavailable')<p class="reader-comparison-help">Les autres comparaisons ne sont pas disponibles dans cet aperçu.</p>@endif
+            @endif
+            @if($content !== null)
+                <div class="reader-banner-reports">
+                    @foreach(['source' => 'source', 'target' => 'cible'] as $role => $label)
+                        <a class="reader-report-link" data-reader-report="{{ $role }}" href="{{ '/reader-preview'.$resolved->href.'/signaler?side='.$role }}" target="_blank" rel="noopener">Signaler une erreur : {{ $label }}<span class="visually-hidden"> (nouvel onglet)</span></a>
+                    @endforeach
+                </div>
+            @endif
+        </div>
+        <div class="reader-banner-field reader-banner-notice">
+            <p class="reader-banner-label">Notice</p>
+            @if($resolved->notice)
+                <a class="reader-notice-link" href="{{ $resolved->notice }}" target="_blank" rel="noopener" aria-label="Ouvrir la notice (nouvel onglet)" title="Ouvrir la notice"><span class="reader-tool-icon" data-tool-icon="Chapitrage" aria-hidden="true"></span></a>
+            @else
+                <span class="reader-notice-unavailable" role="img" aria-label="Notice indisponible dans cet aperçu" title="Notice indisponible dans cet aperçu"><span class="reader-tool-icon" data-tool-icon="Chapitrage" aria-hidden="true"></span></span>
+            @endif
+        </div>
+        <div class="reader-context-versions visually-hidden">
             @foreach(['source' => ['Texte source', $resolved->source], 'target' => ['Texte cible', $resolved->target]] as $role => [$label, $version])
-                <header class="reader-pane-heading">
-                    <p id="reader-{{ $role }}-role">{{ $label }}</p>
-                    <h2 id="reader-{{ $role }}-label">{{ $version['name'] }}</h2>
-                    @if($content !== null)
-                        <a class="reader-report-link" data-reader-report="{{ $role }}" href="{{ '/reader-preview'.$resolved->href.'/signaler?side='.$role }}" target="_blank" rel="noopener">Signaler une erreur<span class="visually-hidden"> dans le texte {{ $role === 'source' ? 'source' : 'cible' }} (nouvel onglet)</span></a>
-                    @endif
-                </header>
+                <span id="reader-{{ $role }}-role">{{ $label }}</span>
+                <span id="reader-{{ $role }}-label">{{ $version['name'] }}</span>
             @endforeach
         </div>
     </section>
@@ -53,30 +88,9 @@
                 <a href="/contact">Contact</a>
                 <a href="/admin/">Admin</a>
             </nav>
-            @if($comparisons['state'] === 'available' && count($comparisons['items']) > 1)
-                <details class="reader-comparisons">
-                    <summary>Comparaisons</summary>
-                    <nav aria-label="Comparaisons de cette œuvre">
-                        <ul>
-                        @foreach($comparisons['items'] as $item)
-                            <li><a href="{{ $item['href'] }}" @if($item['current']) aria-current="page" @endif>
-                                <span>{{ $item['source'] }}</span>
-                                <span class="reader-comparison-target"><span aria-hidden="true">→ </span><span class="visually-hidden">Texte cible : </span>{{ $item['target'] }}</span>
-                                @if($item['current'])<span class="reader-comparison-current">Comparaison affichée</span>@endif
-                            </a></li>
-                        @endforeach
-                        </ul>
-                    </nav>
-                </details>
-            @elseif($comparisons['state'] === 'unavailable')
-                <p class="reader-comparison-help">Les autres comparaisons ne sont pas disponibles dans cet aperçu.</p>
-            @endif
             <div class="reader-preview-note">
                 <p>Aperçu des textes comparés.</p>
                 <a class="reader-legacy-link" href="{{ $resolved->href }}">Ouvrir le lecteur complet</a>
-                @if($resolved->notice)
-                    <a class="reader-notice-link" href="{{ $resolved->notice }}" target="_blank" rel="noopener">Notice <span class="visually-hidden">(nouvel onglet)</span></a>
-                @endif
             </div>
             </div>
             <div class="reader-sidebar-tools">
@@ -161,7 +175,7 @@
                             @if(trim($content->componentHtml($kind.'.xhtml')) === '')
                                 <p class="reader-inventory-empty">Aucune variante dans cet inventaire.</p>
                             @else
-                                <ul data-reader-inventory="{{ $kind }}" tabindex="0" aria-labelledby="reader-inventory-{{ $kind }}">{!! $content->componentHtml($kind.'.xhtml') !!}</ul>
+                                <ol data-reader-inventory="{{ $kind }}" tabindex="0" aria-labelledby="reader-inventory-{{ $kind }}">{!! $content->componentHtml($kind.'.xhtml') !!}</ol>
                             @endif
                         </details>
                     @endforeach

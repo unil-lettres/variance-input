@@ -15,7 +15,7 @@ async function closeInfo(p){if(await p.locator('[data-context-bar]').isVisible()
  const p=ctx.pages()[0];p.on('pageerror',e=>receipt.errors.push(e.message));p.on('console',m=>{if(m.text().startsWith('CSP:'))receipt.csp.push(m.text());});
  await p.goto(url,{waitUntil:'networkidle'});
  const bar=p.locator('[data-context-bar]'),info=p.locator('[data-context-toggle]');
- check('Information bar initially contains author, work and comparison',await bar.isVisible()&&(await bar.textContent()).includes('Lane fixture')&&(await bar.textContent()).includes('Comparaison 2'));
+ check('Information bar initially contains author, work and comparison',await bar.isVisible()&&(await bar.textContent()).includes('Lane fixture')&&(await bar.textContent()).includes('2.'));
  await p.waitForTimeout(5200);check('Initial information bar hides after five seconds',await bar.isHidden());
  await info.click();await p.mouse.move(900,800);await info.evaluate(e=>e.blur());await p.waitForTimeout(5200);
  check('Explicit reopening remains visible for reading',await bar.isVisible()&&await info.getAttribute('aria-expanded')==='true');
@@ -52,8 +52,37 @@ async function closeInfo(p){if(await p.locator('[data-context-bar]').isVisible()
  for(const size of [{width:390,height:844},{width:320,height:700}]){await p.setViewportSize(size);check('Narrow layout has no horizontal overflow '+size.width,await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await info.click();check('Narrow information remains readable '+size.width,await bar.evaluate(e=>e.scrollWidth<=e.clientWidth));await info.click();}
  check('Original corpus text unchanged',JSON.stringify(before)===JSON.stringify(await p.locator('[data-reader-text]').allTextContents()));
  if(process.env.CORPUS_CAPTURE){const meta=JSON.parse(fs.readFileSync(path.join(process.env.CORPUS_CAPTURE,'public-metadata.json')));await p.setViewportSize({width:1914,height:1080});for(const model of meta.comparisons.filter(m=>!m.group.startsWith('honore_de_balzac/'))){await p.goto('http://127.0.0.1:18183/reader-preview'+model.href,{waitUntil:'networkidle'});await closeInfo(p);const result=await p.locator('[data-reader-text]').evaluateAll(ps=>ps.map(t=>{const r=t.getBoundingClientRect();return {side:t.dataset.readerText,markers:t.querySelectorAll('.page-marker').length,inGutter:[...t.querySelectorAll('.page-marker')].every(m=>{const b=m.getBoundingClientRect();return b.left>=r.left&&b.right<=r.left+parseFloat(getComputedStyle(t).paddingLeft);})};}));receipt.corpus.push({group:model.group,result});check('Public corpus markers stay in gutter '+model.group,result.length===2&&result.every(x=>x.inGutter));if(engine==='firefox'&&model.group.startsWith('charles_perrault/'))await p.screenshot({path:path.join(root,'perrault-desktop.png')});}}
+ const demo=path.join(__dirname,'../../.lane/public-demo/receipt.json');
+ if(fs.existsSync(demo)){
+  const views=JSON.parse(fs.readFileSync(demo)).database.views;
+  await p.setViewportSize({width:1440,height:1000});await p.goto(live+views[3].href,{waitUntil:'networkidle'});
+  check('Banner labels match legacy structure',JSON.stringify(await p.locator('.reader-banner-label').allTextContents())===JSON.stringify(['Auteur','Œuvre','Comparaisons','Notice']));
+  check('Comparison selector fills its column',await p.locator('.reader-context-bar .reader-comparisons').evaluate(e=>Math.abs(e.clientWidth-e.querySelector('summary').getBoundingClientRect().width)<2));
+  check('Current comparison combines preserved number and both versions',(await p.locator('#reader-comparison-current').innerText()).startsWith('4. ')&&(await p.locator('#reader-comparison-current').innerText()).includes('→'));
+  check('Four compact columns on desktop',await bar.evaluate(b=>{const fields=[...b.querySelectorAll(':scope > .reader-banner-field')].map(e=>e.getBoundingClientRect());return fields.length===4&&fields.every(r=>Math.abs(r.top-fields[0].top)<2)&&b.getBoundingClientRect().height<125;}));
+  check('Unavailable notice has no misleading link',await p.locator('.reader-banner-notice .reader-notice-unavailable').count()===1&&await p.locator('.reader-banner-notice a').count()===0);
+  if(engine==='firefox')await p.screenshot({path:path.join(root,'legacy-style-banner.png')});
+  const menu=p.locator('.reader-context-bar .reader-comparisons');await menu.locator('summary').focus();await p.keyboard.press('Enter');
+  check('Comparison menu opens with keyboard',await menu.getAttribute('open')!==null);
+  await p.mouse.move(900,800);await menu.locator('summary').evaluate(e=>e.blur());await p.waitForTimeout(5200);
+  check('Open comparison menu prevents timed dismissal',await bar.isVisible()&&await menu.getAttribute('open')!==null);
+  await menu.locator('summary').focus();await p.keyboard.press('Escape');
+  check('First Escape closes only comparison menu',await menu.getAttribute('open')===null&&await bar.isVisible()&&await menu.locator('summary').evaluate(e=>e===document.activeElement));
+  await p.keyboard.press('Enter');const alternative=menu.locator('a:not([aria-current=page])').first(),destination=await alternative.getAttribute('href');await alternative.click();
+  check('Banner comparison link uses existing reader route',new URL(p.url()).pathname===destination&&await p.locator('[data-reader-text]').count()===2);
+  await p.goto(live+views[3].href,{waitUntil:'networkidle'});await closeInfo(p);
+  for(const kind of ['s','i','d','r']){
+   await p.locator('[data-transformation='+kind+']').click();const list=p.locator('[data-reader-inventory='+kind+']');
+   check('Native decimal numbering for '+kind,await list.evaluate(e=>e.tagName==='OL'&&e.start===1&&getComputedStyle(e).listStyleType==='decimal'&&[...e.children].every(li=>li.tagName==='LI'&&getComputedStyle(li).display==='list-item'&&!li.hasAttribute('value'))));
+   const link=list.locator('[data-reader-link]:not([aria-disabled=true])').first();await link.click();check('Numbered '+kind+' inventory retains navigation',await p.locator('.reader-text .reader-marker-active').count()>0);
+  }
+  await p.locator('[data-transformation=s]').click();check('Drawer title clears information toggle',await p.locator('#reader-drawer-title').evaluate(e=>e.getBoundingClientRect().left>=document.querySelector('[data-context-toggle]').getBoundingClientRect().right));if(engine==='firefox')await p.screenshot({path:path.join(root,'numbered-transformations.png')});
+  await p.keyboard.press('Escape');
+  for(const size of [{width:390,height:844},{width:320,height:700}]){await p.setViewportSize(size);await info.click();check('Real long banner fits '+size.width,await bar.evaluate(e=>e.scrollWidth<=e.clientWidth)&&await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await info.click();}
+ }
  plain=await ctx.browser().newContext({javaScriptEnabled:false,viewport:{width:1440,height:1000}});const q=await plain.newPage();await q.goto(url,{waitUntil:'networkidle'});
  check('Without JavaScript information remains available',await q.locator('[data-context-bar]').isVisible()&&await q.locator('[data-context-toggle]').isHidden());
+ check('No-JavaScript inventories use ordered lists',await q.locator('[data-reader-inventory]').evaluateAll(es=>es.length>0&&es.every(e=>e.tagName==='OL')));
  check('Without JavaScript original images and text remain readable',await q.locator('[data-facsimile-image]').evaluateAll(es=>es.length===2&&es.every(e=>e.complete&&e.naturalWidth>0))&&await q.locator('[data-reader-text]').count()===2);
  check('No script errors',receipt.errors.length===0);check('No CSP violations',receipt.csp.length===0);receipt.passed=true;
 }finally{if(plain)await plain.close();if(ctx)await ctx.close();receipt.browserClosed=!execFileSync('ps',['-axo','command='],{encoding:'utf8'}).split('\n').some(l=>l.includes(profile));fs.writeFileSync(path.join(root,engine+'.json'),JSON.stringify(receipt,null,2));console.log(JSON.stringify({engine,checks:receipt.checks.length,passed:receipt.passed,browserClosed:receipt.browserClosed}));}})().catch(e=>{console.error(e);process.exitCode=1;});

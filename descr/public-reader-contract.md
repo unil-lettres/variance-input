@@ -421,6 +421,9 @@ slide animation. A bounded scrolling list never covers the four selectors or
 changes the text/facsimile geometry. The mobile adaptation keeps the drawer inside
 the sidebar's upper area, with selectors immediately below it.
 
+Each inventory uses a native ordered list, numbered from 1 independently in its
+original publication order, including blank/unavailable entries. Numbers sit in
+a reserved left gutter and do not replace corpus IDs or enter copied text.
 The original inventory DOM nodes are moved once, not cloned or fetched again;
 corpus text, IDs and navigation remain unchanged. Without JavaScript the native
 disclosures still expose the lists; the drawer and enhanced selector grid remain
@@ -654,12 +657,23 @@ zones. The sidebar is bounded to 220–420px (26vw); source and target share the
 remaining width equally. The common upper row uses up to 70dvh, retaining at
 least 220px for text in the standard view. Individual text/image lists scroll.
 
-Author, work, comparison, version labels and reporting links live in a top
-information bar. It overlays the reader initially and hides after five seconds;
-hover or keyboard focus pauses automatic hiding. The persistent i button reopens
+The top information bar follows the legacy four-column layout: **Auteur**,
+**Œuvre**, **Comparaisons**, **Notice**, with small labels and readable sans-serif
+values. The current comparison combines its qualified number/prefix, source and
+target labels. A native disclosure menu lists the existing checked reader links;
+no URL is constructed from user selection and no route changes. The current item
+is marked, and a single available comparison stays a plain value. The book icon
+opens the existing checked notice link; unavailable notices have a labelled inert
+icon. Reporting links remain below the comparison. Hidden version labels preserve
+text-region accessible names. On narrow screens fields wrap without truncating
+names or introducing horizontal scrolling.
+
+The bar overlays the reader initially and hides after five seconds; hover,
+keyboard focus or an open comparison menu pauses automatic hiding. The persistent i button reopens
 it, and explicit reopening remains visible until closed or keyboard focus moves
-back into the reader. This avoids obscuring a focused control. Escape inside the bar
-closes it and returns focus to the button. No animation or automatic focus move
+back into the reader. This avoids obscuring a focused control. Escape first closes
+an open comparison menu and focuses its summary; otherwise it closes the bar and
+returns focus to the information button. No animation or automatic focus move
 is involved. Accessible text-region names still reference their version labels.
 
 Printed page numbers are overlaid inside the existing page-outline artwork, in

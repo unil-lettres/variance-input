@@ -19,7 +19,7 @@
             clearTimeout(timer);
             if (!automatic || contextBar.hidden) return;
             timer = setTimeout(() => {
-                if (!contextBar.contains(document.activeElement) && document.activeElement !== contextToggle && !hovered) showContext(false);
+                if (!contextBar.contains(document.activeElement) && document.activeElement !== contextToggle && !hovered && !contextBar.querySelector('details[open]')) showContext(false);
             }, 5000);
         };
         contextToggle.hidden = false;
@@ -39,6 +39,14 @@
             event.preventDefault();automatic = false;
             contextToggle.focus({preventScroll:true});showContext(false);
         });
+        for (const menu of contextBar.querySelectorAll('details')) {
+            menu.addEventListener('toggle', scheduleHide);
+            menu.addEventListener('keydown', event => {
+                if (event.key !== 'Escape' || !menu.open) return;
+                event.preventDefault();event.stopPropagation();menu.open = false;
+                menu.querySelector('summary').focus({preventScroll:true});
+            });
+        }
         scheduleHide();
     }
     for (const options of document.querySelectorAll('.reader-image-options-menu')) {
@@ -95,7 +103,7 @@
             // Move the supplied artwork/label/count once: never duplicate corpus IDs.
             button.append(...summary.childNodes);buttons.append(button);
             section.hidden = true;section.open = true;content.append(section);
-            section.querySelector('ul')?.setAttribute('aria-labelledby', title.id);
+            section.querySelector('ol')?.setAttribute('aria-labelledby', title.id);
             choices.set(kind, {button, section, label});
             button.addEventListener('click', () => {
                 if (active !== button) content.scrollTop = 0;
