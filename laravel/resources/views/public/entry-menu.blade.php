@@ -19,4 +19,7 @@
         </div>
     </div>
     <img class="entry-pictogram" src="/variance-design/{{ $defaultIcon }}.svg" alt="" aria-hidden="true" width="180" height="130">
+    <a class="public-signature" href="https://www.unil.ch/" aria-label="Université de Lausanne">
+        <img src="/variance-design/unil-logo-black.svg" alt="Université de Lausanne" width="100" height="47">
+    </a>
 </nav>

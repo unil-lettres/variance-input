@@ -208,13 +208,14 @@ headings use h2 beneath the page h1, with existing prose and illustrations
 preserved. Contact is left aligned with larger role/name headings. Reader drawer
 styles, routes and data are independent of this presentation change.
 
-All five public pages include a black UNIL vector signature in a right-aligned
-footer. The footer sits at the viewport bottom on short pages and after content
-on longer pages, without an overlay. The existing application white logotype
-supplies the unchanged geometry; a black fill and source/output hashes are
-recorded in `public/variance-design/unil-logo-provenance.json`. The footer links
-to the university website and retains an accessible institution name. Reader
-panels and controls do not use this full-page footer.
+All five public pages include a black UNIL vector signature at the foot of the
+first navigation column, below the designer artwork. It is 100px wide. On desktop
+it sits near the viewport bottom when space permits; on narrow screens it follows
+the navigation in normal flow. The existing application white logotype supplies
+the unchanged geometry; a black fill and source/output hashes are recorded in
+`public/variance-design/unil-logo-provenance.json`. The signature links to the
+university website and retains an accessible institution name. Reader panels and
+controls do not use this full-page signature.
 
 ### Preserved parity baseline
 

@@ -146,11 +146,11 @@ html[data-page-type~="content-page"]{scrollbar-gutter:stable}
  .content-page .entry-shell{max-width:1600px;grid-template-columns:minmax(240px,260px) minmax(0,1fr);column-gap:clamp(40px,4vw,64px)}
 }
 
-/* Institutional signature stays in document flow, clear of text and controls. */
-body.content-page{display:flex;flex-direction:column;min-height:100svh}
-.content-page .entry-shell{flex:1 0 auto;min-height:0;width:100%;padding-bottom:48px}
-.public-footer{display:flex;justify-content:flex-end;width:100%;max-width:1600px;margin:0 auto;padding:0 40px 32px}
-.public-footer a{display:block;line-height:0}
-.public-footer img{display:block;width:140px;height:auto}
-@media(max-width:899px){.public-footer{padding:0 24px 24px}}
-@media(max-width:499px){.public-footer{padding-right:20px;padding-left:20px}.public-footer img{width:120px}}
+/* Small institutional signature at the foot of the navigation column. */
+.content-page .public-signature{width:100px;line-height:0}
+.public-signature img{display:block;width:100%;height:auto}
+@media(min-width:900px){
+ .content-page .entry-menu{display:flex;flex-direction:column;align-items:flex-start;min-height:calc(100svh - clamp(32px,5vw,72px) - 96px)}
+ .content-page .public-signature{margin-top:auto;padding-top:32px}
+}
+@media(max-width:899px){.content-page .public-signature{grid-column:1 / -1;margin-top:8px}}
