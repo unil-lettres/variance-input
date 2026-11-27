@@ -326,6 +326,10 @@ external assets. Partner credits, postal addresses and scientific contacts are
 preserved. The malformed relative `www.s-a-v.org` link is normalized to an
 absolute HTTPS URL; external destinations have not been audited. Scientific contacts are presented on Direction scientifique; Contact links there
 instead of repeating those details.
+Scientific direction retains the legacy grouping: two directors side by side,
+coordinator to their right and committee below. Container queries stack the
+coordinator and then the directors as the content column narrows, retaining the
+shared typography and navigation.
 The partner image/text grid stacks on narrow screens; both pages retain hidden
 page headings, shared navigation geometry and the small UNIL signature.
 

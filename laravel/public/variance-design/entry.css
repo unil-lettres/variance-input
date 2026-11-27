@@ -172,7 +172,16 @@ html[data-page-type~="content-page"]{scrollbar-gutter:stable}
 .content-page .partner-item>img{width:160px;max-height:180px;object-fit:contain;margin:0}
 .content-page .partners-content h2{max-width:none}
 .content-page .partner-item h2{margin:0 0 .7em}
-.content-page .scientific-content>div:first-of-type>div:first-child>h2{margin-top:0}
 @media(max-width:599px){.partner-item{grid-template-columns:minmax(0,1fr);gap:16px}}
 
 .content-page .contact-email{font-size:28px;line-height:1.25}
+
+/* Preserve the legacy team grouping within the available content column. */
+.content-page .scientific-content{container:scientific / inline-size;max-width:none}
+.scientific-leadership,.scientific-director-list{display:grid;gap:32px}
+.content-page .scientific-content h2{margin:0 0 28px}
+.content-page .scientific-person h3{margin:0 0 12px}
+.content-page .scientific-person p{margin:0}
+.content-page .scientific-committee{margin-top:40px}
+@container scientific (min-width:560px){.scientific-director-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}}
+@container scientific (min-width:860px){.scientific-leadership{grid-template-columns:minmax(0,2fr) minmax(0,1.3fr);gap:48px}}
