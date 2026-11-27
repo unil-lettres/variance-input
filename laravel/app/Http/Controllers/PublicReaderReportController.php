@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\PublicComparisonResolver;
 use App\Services\ReaderErrorReporter;
+use App\Services\PublicUrls;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
@@ -16,8 +17,8 @@ class PublicReaderReportController extends Controller
         abort_if(strlen($request->getContent()) > 32768, 413);
         $resolved = $resolver->resolve($author, $work, $comparison);
         abort_if($resolved === null, 404);
-        $reader = '/reader-preview'.$resolved->href;
-        $action = $reader.'/signaler';
+        $reader = PublicUrls::reader($resolved->href);
+        $action = PublicUrls::report($resolved->href);
         $values = ['side' => 'source', 'page' => '', 'passage' => '', 'description' => '', 'email' => '', 'website' => ''];
         $errors = [];
         $status = 200;

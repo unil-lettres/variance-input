@@ -62,7 +62,7 @@
             @if($content !== null)
                 <div class="reader-sidebar-reports">
                     @foreach(['source' => 'source', 'target' => 'cible'] as $role => $label)
-                        <a class="reader-report-link" data-reader-report="{{ $role }}" href="{{ '/reader-preview'.$resolved->href.'/signaler?side='.$role }}" target="_blank" rel="noopener">Signaler une erreur : {{ $label }}<span class="visually-hidden"> (nouvel onglet)</span></a>
+                        <a class="reader-report-link" data-reader-report="{{ $role }}" href="{{ \App\Services\PublicUrls::report($resolved->href, $role) }}" target="_blank" rel="noopener">Signaler une erreur : {{ $label }}<span class="visually-hidden"> (nouvel onglet)</span></a>
                     @endforeach
                 </div>
             @endif

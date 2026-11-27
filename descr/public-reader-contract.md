@@ -862,3 +862,14 @@ never automatically replay the SQL capture. For an unchanged, completed import,
 related rows, then deletes only the copied dataset and its index. It preserves
 synthetic fixtures and recovery evidence. This scoped removal path requires
 review before use and has not been exercised as a restore qualification.
+
+
+## Shared path and URL compatibility providers
+
+`ArtifactPaths` resolves the configured published root for both catalogue and
+reader-media consumers; it does not read, create or move artifacts. Existing
+containment, size, race and symlink checks stay in their consumers. `PublicUrls`
+centralizes outbound comparison, reader, facsimile, report, cover and notice
+links. Canonical/preview routes, report-session guards and public eligibility
+remain unchanged. See the implemented foundation in
+[reader-storage-migration-design.md](reader-storage-migration-design.md).

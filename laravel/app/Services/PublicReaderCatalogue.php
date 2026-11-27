@@ -26,7 +26,7 @@ class PublicReaderCatalogue
                 if ($siblings['state'] !== 'available' || $siblings['items'] === []) continue;
                 $items = $siblings['items'];
                 foreach ($items as &$item) {
-                    $item['current'] = $item['href'] === '/reader-preview'.$current->href;
+                    $item['current'] = $item['href'] === PublicUrls::reader($current->href);
                 }
                 unset($item);
                 $groups[$group][] = [

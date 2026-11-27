@@ -5,6 +5,8 @@ namespace App\Services;
 /** Read the published legacy mirror until the reader/storage cutover. */
 class PublicCatalogueStorage
 {
+    public function __construct(private readonly ArtifactPaths $paths = new ArtifactPaths()) {}
+
     public const COMPONENTS = ['d.xhtml', 'i.xhtml', 'r.xhtml', 's.xhtml', 'source.xhtml', 'target.xhtml'];
 
     public static function allowsPublicScope(?string $scope): bool
@@ -43,19 +45,13 @@ class PublicCatalogueStorage
             $file = $work['w_id'].'.pdf';
         }
         $file = basename($file);
-        return $file !== '' && $this->publishedFile('pdf/'.$file) ? '/uploads/pdf/'.rawurlencode($file) : null;
+        return $file !== '' && $this->publishedFile('pdf/'.$file) ? PublicUrls::notice($file) : null;
     }
 
     private function publishedFile(string $relative): ?string
     {
-        $configuredRoot = config('public_catalogue.published_root');
-        // An absent/relative root must never fall back to the process directory.
-        if (! is_string($configuredRoot) || ! str_starts_with($configuredRoot, DIRECTORY_SEPARATOR)
-            || str_contains($configuredRoot, "\0")) {
-            return null;
-        }
-        $root = realpath($configuredRoot);
-        if ($root === false || ! is_dir($root)) {
+        $root = $this->paths->publishedRoot();
+        if ($root === null) {
             return null;
         }
         $path = realpath($root.'/'.$relative);

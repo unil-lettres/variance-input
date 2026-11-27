@@ -45,7 +45,7 @@
         </h5>
         <div class="work_{{ $work['w_id'] }} catalogue-work--wide" style="display:none">
             <div class="img col-sm-4">
-                <img class="img-responsive" src="{{ $work['w_image'] ? '/uploads_images/'.$work['w_image'] : '/img/cover_site/main_visuel.png' }}" alt="{{ $work['w_title'] }}" onerror="this.onerror=null;this.src='/img/cover_site/main_visuel.png';" />
+                <img class="img-responsive" src="{{ $work['w_image'] ? \App\Services\PublicUrls::cover($work['w_image']) : '/img/cover_site/main_visuel.png' }}" alt="{{ $work['w_title'] }}" onerror="this.onerror=null;this.src='/img/cover_site/main_visuel.png';" />
             </div>
             <div class="col-sm-8">
                 {{-- Descriptions are existing editorial HTML, as in the legacy catalogue. --}}

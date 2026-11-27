@@ -104,7 +104,7 @@ class PublicComparisonContentLoaderTest extends TestCase
         $path = $this->dir.'/d.xhtml';
         $storage = new class($path) extends PublicCatalogueStorage {
             private int $calls = 0;
-            public function __construct(private string $path) {}
+            public function __construct(private string $path) { parent::__construct(); }
             public function comparisonFiles(string $author, string $work, string $comparison): ?array
             {
                 if (++$this->calls === 3) {
@@ -123,7 +123,7 @@ class PublicComparisonContentLoaderTest extends TestCase
         $path = $this->dir.'/d.xhtml';
         $storage = new class($path) extends PublicCatalogueStorage {
             private int $calls = 0;
-            public function __construct(private string $path) {}
+            public function __construct(private string $path) { parent::__construct(); }
             public function comparisonFiles(string $author, string $work, string $comparison): ?array
             {
                 if (++$this->calls === 3) {

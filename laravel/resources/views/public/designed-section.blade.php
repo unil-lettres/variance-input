@@ -17,7 +17,7 @@
                         @if($work['w_desc'] || $work['w_image'] || $work['notice'])
                             <aside class="work-information" tabindex="0" aria-label="Présentation de {{ $work['w_title'] }}">
                                 @if($work['w_image'])
-                                    <img src="/uploads_images/{{ $work['w_image'] }}" alt="{{ $work['w_title'] }}" loading="lazy">
+                                    <img src="{{ \App\Services\PublicUrls::cover($work['w_image']) }}" alt="{{ $work['w_title'] }}" loading="lazy">
                                 @endif
                                 <div>{!! $work['w_desc'] !!}</div>
                                 @if($work['notice'])

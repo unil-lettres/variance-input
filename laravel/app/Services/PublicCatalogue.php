@@ -56,7 +56,7 @@ class PublicCatalogue
                     $item['label'] = $label;
                     $item['short_source'] = self::shortLabel($label);
                     $item['short_target'] = self::shortLabel($item['t_name']);
-                    $item['href'] = '/'.$work['a_folder'].'/'.$work['w_folder'].'/comparaison/'.$item['c_folder'];
+                    $item['href'] = PublicUrls::comparison($work['a_folder'], $work['w_folder'], $item['c_folder']);
                     $work['comparisons'][] = $item;
                 }
                 if ($work['comparisons'] === []) {

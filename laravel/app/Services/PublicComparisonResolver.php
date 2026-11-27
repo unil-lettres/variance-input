@@ -48,7 +48,7 @@ class PublicComparisonResolver
             $resolved = $this->fromRow($row, $author, $work, $row->comparison_folder);
             if ($resolved === null) continue;
             $items[] = [
-                'href' => '/reader-preview'.$resolved->href,
+                'href' => PublicUrls::reader($resolved->href),
                 'current' => $resolved->comparison['id'] === $current->comparison['id'],
                 'source' => PublicComparisonLabels::source($resolved->work['is_legacy'],
                     $resolved->comparison['number'], $resolved->comparison['prefix_label'],
@@ -100,7 +100,7 @@ class PublicComparisonResolver
                 'sort_order' => $row->sort_order, 'publication_scope' => $row->publication_scope],
             source: ['id' => (int) $row->source_id, 'name' => $row->source_name, 'folder' => $row->source_folder],
             target: ['id' => (int) $row->target_id, 'name' => $row->target_name, 'folder' => $row->target_folder],
-            href: '/'.$author.'/'.$work.'/comparaison/'.$comparison,
+            href: PublicUrls::comparison($author, $work, $comparison),
             notice: $this->storage->notice(['w_id' => $row->work_id, 'w_pdf' => $row->pdf_url,
                 'w_is_legacy' => $row->work_is_legacy]),
             componentPaths: $files,

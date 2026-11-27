@@ -41,7 +41,7 @@ class PublicReaderMedia
         foreach (['source', 'target'] as $role) {
             $manifest = $this->manifest($comparison, $role);
             $result[$role] = ['state' => $manifest['state'], 'count' => count($manifest['files']),
-                'base' => '/reader-preview'.$comparison->href.'/facsimiles/'.$role.'/'];
+                'base' => PublicUrls::facsimileBase($comparison->href, $role)];
         }
         return $result;
     }

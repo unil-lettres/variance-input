@@ -5,6 +5,8 @@ namespace App\Services;
 /** Bounded reads of exact published paths; never follow a manifest URL or symlink. */
 class PublicReaderFile
 {
+    public function __construct(private readonly ArtifactPaths $paths = new ArtifactPaths()) {}
+
     public function read(string $relative, int $limit): ?string
     {
         $path = $this->path($relative);
@@ -32,11 +34,9 @@ class PublicReaderFile
         foreach (explode('/', $relative) as $segment) {
             if (! preg_match('/\A[A-Za-z0-9_][A-Za-z0-9_.-]{0,254}\z/', $segment) || str_contains($segment, '..')) return null;
         }
-        $configured = config('public_catalogue.published_root');
-        if (! is_string($configured) || ! str_starts_with($configured, '/') || str_contains($configured, "\0")) return null;
         clearstatcache(true);
-        $root = realpath($configured);
-        if ($root === false || ! is_dir($root)) return null;
+        $root = $this->paths->publishedRoot();
+        if ($root === null) return null;
         $expected = $root.'/'.$relative;
         $actual = realpath($expected);
         return $actual === $expected && is_file($actual) && is_readable($actual) ? $actual : null;

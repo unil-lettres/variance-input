@@ -62,6 +62,28 @@ Dated evidence: unil-ops `docs/reports/variance-architecture-review-2026-11-27/`
    read-only ownership rules, corpus-specific facsimile order, chapter contracts,
    encoding recovery and downloadable export format can outlive the PHP runtime.
 
+## Implemented compatibility foundation (November 27)
+
+The first stage-A slice introduces `ArtifactPaths::publishedRoot()` and
+`PublicUrls`. Both catalogue file lookup and bounded reader-media reads now obtain
+their root from the former, retaining `public_catalogue.published_root` and the
+existing mirror backend. Root resolution is not cached; invalid/missing roots
+fail closed. File policies remain in their consumers: catalogue containment and
+the reader's stricter no-symlink rule are intentionally not conflated.
+
+Outbound canonical comparison, preview, facsimile, report, notice and cover URLs
+now use `PublicUrls` across the public services/templates. The provider formats
+already-qualified identities; it grants no access and does not replace validation.
+Catalogue destinations still use the legacy canonical URLs; preview links keep
+`/reader-preview`. Request guards, proxy routes, report session/CSRF scope and
+publication visibility rules have not changed. URL roots are deliberately not
+made independently configurable while those request boundaries remain fixed.
+
+This is the public-reading foundation, not completion of stage A or #136.
+Editorial/Medite writers, media mutation, cleanup, exports and their path fallbacks
+still require migration to the central contract before any physical relocation.
+The original design sequence and all runtime/migration gates below remain.
+
 ## Current to target storage map
 
 All target paths below are **proposed**, relative to an environment-owned data
