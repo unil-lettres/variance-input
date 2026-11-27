@@ -7,7 +7,7 @@
     <meta name="description" content="Variance : une bibliothèque d’œuvres en plusieurs versions, pour lire et comparer leurs réécritures.">
     <link rel="icon" type="image/svg+xml" href="/variance-design/Favicon.svg">
     <link rel="preload" href="/variance-design/ISCitadel-Regular.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/variance-design/entry.css?v=content-columns-3">
+    <link rel="stylesheet" href="/variance-design/entry.css?v=landing-introduction-4">
     <script src="/variance-design/entry.js" defer></script>
 </head>
 <body class="variance-entry @yield('body-class')">

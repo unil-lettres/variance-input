@@ -176,7 +176,10 @@ restoring SQL/media or changing the maintenance lane.
 The local landing page now centres a two-column composition slightly above the
 viewport midpoint, with primary navigation up to 44px and the supplied artwork
 up to 400px wide. Admin and the prepared local demo link form a smaller secondary
-group. Below 700px the artwork sits below the navigation. The Citadel font,
+group. The two original project-introduction paragraphs sit below the menu and
+artwork, in a centred block capped at 820px with 22–24px text. “En savoir plus !”
+links to `/a-propos`. The combined composition uses reduced top/bottom space.
+Below 700px the order is navigation, artwork, then introduction. The Citadel font,
 colours, SVG proportions and hover/keyboard-focus artwork remain unchanged.
 The landing styles are scoped separately from the content-page layout below
 and the reader layout. This is a local visual trial, not designer
