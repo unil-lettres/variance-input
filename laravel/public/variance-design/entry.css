@@ -58,28 +58,7 @@ summary:hover{text-decoration:underline;text-underline-offset:.15em}
 .contact-content h3{font:inherit;font-style:italic;margin:1.5em 0 0}
 .contact-content hr{border:0;border-top:1px dashed #49754a55;margin:2em 0}
 
-/* Landing composition: generous scale while preserving the designers' artwork. */
-.landing-page .entry-shell{display:grid;place-items:center;align-content:center;row-gap:clamp(32px,4vw,56px);max-width:none;min-height:100svh;padding:clamp(32px,5svh,64px) 40px clamp(48px,10svh,120px)}
-.landing-page .entry-menu{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;column-gap:clamp(48px,7vw,100px);width:min(100%,1000px);margin:0}
-.landing-page .entry-landing-links{min-width:0}
-.landing-page .entry-primary-links{display:flex;flex-direction:column;align-items:flex-start;gap:10px;font-size:clamp(32px,2.8vw,44px);line-height:1.15}
-.landing-page .entry-primary-links a{display:block;max-width:100%;min-height:44px;overflow-wrap:anywhere}
-.landing-page .entry-secondary-links{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:28px;font-size:clamp(18px,1.35vw,22px);line-height:1.3}
-.landing-page .entry-secondary-links a{display:block;max-width:100%;min-height:28px;overflow-wrap:anywhere}
-.landing-page .entry-pictogram{position:static;width:100%;max-width:400px;height:auto;aspect-ratio:1;object-fit:contain;object-position:center;justify-self:center}
-.landing-introduction{width:min(100%,820px);font-size:clamp(22px,1.7vw,24px);line-height:1.45;overflow-wrap:anywhere}
-.landing-introduction p{margin:0 0 1em}
-.landing-introduction a{text-decoration:underline;text-underline-offset:.15em}
-@media(max-width:699px){
- .landing-page .entry-shell{padding:32px 24px 48px}
- .landing-page .entry-menu{grid-template-columns:minmax(0,1fr);width:min(100%,360px);row-gap:28px}
- .landing-page .entry-primary-links{font-size:clamp(28px,6vw,34px);gap:6px}
- .landing-page .entry-secondary-links{font-size:18px;margin-top:20px}
- .landing-page .entry-pictogram{width:min(70vw,260px)}
-}
-@media(min-width:700px) and (max-height:599px){.landing-page .entry-shell{padding:24px 32px}}
-
-/* Shared full-page navigation and content; reader and landing retain their own scale. */
+/* Shared public-page navigation and content; reader retains its own scale. */
 .content-page{margin:0;background:#fff;color:var(--information);font:400 22px/1.45 "IS Citadel",Georgia,serif}
 .content-page a{color:inherit;text-decoration:none}
 .content-page a:hover{text-decoration:underline;text-underline-offset:.15em}
@@ -94,7 +73,7 @@ summary:hover{text-decoration:underline;text-underline-offset:.15em}
 .content-page .entry-secondary-links a{min-height:28px}
 .content-page .entry-menu [aria-current=page]{color:var(--tool);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
 .content-page .entry-pictogram{display:block;width:240px;max-width:100%;height:auto;aspect-ratio:1;object-fit:contain;pointer-events:none}
-.content-page .entry-shell{display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr);gap:clamp(48px,6vw,88px);align-items:start}
+.content-page .entry-shell{display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr);gap:clamp(48px,6vw,88px);align-items:start;align-content:start}
 .content-page .entry-pictogram{margin-top:32px}
 .content-page .catalogue-content,.content-page .information-content{min-width:0}
 .content-page h1{font:400 clamp(36px,3.2vw,44px)/1.1 "IS Citadel",Georgia,serif;margin:0 0 40px}

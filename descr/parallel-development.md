@@ -173,41 +173,40 @@ restoring SQL/media or changing the maintenance lane.
 
 ### Landing-page scale trial (November 27, 2026)
 
-The local landing page now centres a two-column composition slightly above the
-viewport midpoint, with primary navigation up to 44px and the supplied artwork
-up to 400px wide. Admin and the prepared local demo link form a smaller secondary
-group. The two original project-introduction paragraphs sit below the menu and
-artwork, in a centred block capped at 820px with 22–24px text. “En savoir plus !”
-links to `/a-propos`. The combined composition uses reduced top/bottom space.
-Below 700px the order is navigation, artwork, then introduction. The Citadel font,
-colours, SVG proportions and hover/keyboard-focus artwork remain unchanged.
-The landing styles are scoped separately from the content-page layout below
-and the reader layout. This is a local visual trial, not designer
-acceptance or a deployment. Source-only rollback requires no proxy, database,
-media or maintenance-lane change.
+The initial local trial centred a two-column menu/artwork composition with
+navigation up to 44px and artwork up to 400px, followed by the two original
+project-introduction paragraphs. Julien then requested matching the other pages
+once the introduction was restored. The landing page now uses the shared
+content-page layout below: navigation and artwork at left, introduction at right,
+with the same 28–32px desktop navigation, 240px artwork and 22px body text.
+“En savoir plus !” links to `/a-propos`. On narrow screens the same shared layout
+places navigation/artwork above the introduction. The original text, Citadel,
+colours and hover/focus artwork are preserved. Source-only rollback requires no
+proxy, database, media or maintenance-lane change.
 
 ### Shared content-page layout (November 27, 2026)
 
-Catalogue, Tutoriel, À propos and Contact share a left navigation column and a
-right content column within the same 1600px desktop shell. Navigation scales from 28 to 32px on
-desktop; content uses 22px text, titles up to 44px and a prose measure capped at
-65ch. The selected navigation link is underlined and brown. Admin and local demo
+Landing, Catalogue, Tutoriel, À propos and Contact share a left navigation
+column and a right content column within the same 1600px desktop shell.
+Navigation scales from 28 to 32px on desktop; content uses 22px text and a prose
+measure capped at 65ch. The selected navigation link is underlined and brown. Admin and local demo
 links remain secondary, with the current designer artwork below the menu.
 Below 900px navigation sits above content and artwork moves alongside it.
 
 The catalogue tree is a separate content region rather than nested in the menu.
-All four page headings are visually hidden for accessibility; the catalogue’s
-two visible section headings use small caps. All four desktop pages use the same
+All five page headings are visually hidden for accessibility; the catalogue’s
+two visible section headings use small caps. All five desktop pages use the same
 260px maximum navigation column and gap, keeping menu and content origins stable
 when navigating. A stable scrollbar gutter prevents shifts between short and
-long pages. Long comparison labels retain the wider space; narrow screens wrap
-without clipping.
+long pages. Grid rows align at the start so short content does not introduce
+extra space above the second row on tablet/mobile. Long comparison labels retain
+the wider space; narrow screens wrap without clipping.
 Author/work/comparison hierarchy and native keyboard disclosures are preserved;
 work descriptions and notices follow comparisons inline. Information pages now
 scroll with the document instead of inside fixed-height panels. Tutorial section
 headings use h2 beneath the page h1, with existing prose and illustrations
-preserved. Contact is left aligned with larger role/name headings. Landing scale,
-reader drawer styles, routes and data are independent of this presentation change.
+preserved. Contact is left aligned with larger role/name headings. Reader drawer
+styles, routes and data are independent of this presentation change.
 
 ### Preserved parity baseline
 
