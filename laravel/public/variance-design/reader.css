@@ -16,12 +16,12 @@
 .reader-pane-heading h2{max-width:none;font:inherit;margin:0;line-height:1.25}
 .reader-text{min-width:0;min-height:0;font-size:calc(var(--reader-text-size)*var(--reader-size-scale,1));line-height:var(--reader-leading,1.45);overflow-wrap:anywhere;padding:4px 12px 24px 4px;scroll-padding:20px}
 .reader-text a{color:inherit}
-/* Preserve the legacy transformation palette; dark ink keeps every fill readable. */
+/* Preserve the production transformation palette, including white highlighted text. */
 .reader-text .span_s,[data-transformation=s]{--reader-variant:var(--reader-deletion)}
 .reader-text .span_i,[data-transformation=i]{--reader-variant:var(--reader-insertion)}
 .reader-text .span_r,[data-transformation=r]{--reader-variant:var(--reader-replacement)}
 .reader-text .span_d,[data-transformation=d]{--reader-variant:var(--reader-movement)}
-.reader-text .span_s,.reader-text .span_i,.reader-text .span_r,.reader-text .span_d{--reader-variant-text:#171717;background:var(--reader-variant);color:var(--reader-variant-text);text-decoration:none}
+.reader-text .span_s,.reader-text .span_i,.reader-text .span_r,.reader-text .span_d{--reader-variant-text:#fff;background:var(--reader-variant);color:var(--reader-variant-text);text-decoration:none}
 .reader-text .page-marker{display:inline-flex;align-items:center;gap:3px;margin:0 .35em;font-size:.8em;vertical-align:baseline}
 .reader-text .page-marker img{width:17px;height:20px;object-fit:contain}
 .reader-text .page-number{font-variant-numeric:tabular-nums}
@@ -277,10 +277,13 @@
 .reader-text .page-marker[role=button]{text-decoration:none}
 @media(min-width:1000px) and (min-height:600px){
  .reader-enhanced{--reader-upper-height:min(70dvh,calc(100dvh - 220px))}
- .reader-enhanced .reader-shell{width:100%;max-width:none;height:100dvh;margin:0;padding:0;grid-template-columns:clamp(220px,26vw,420px) minmax(0,1fr);gap:1px}
- .reader-enhanced .reader-sidebar{gap:0;border-right:1px solid var(--tool)}
- .reader-enhanced .reader-columns{gap:1px}
- .reader-enhanced .reader-pane{gap:0;border-right:1px solid var(--reader-border)}
+ /* Width and column geometry must be present before deferred scripts execute. */
+ .reader-page .reader-shell{width:100%;max-width:none;height:100dvh;margin:0;padding:0;grid-template-columns:clamp(220px,26vw,420px) minmax(0,1fr);gap:1px}
+ .reader-page .reader-sidebar{border-right:1px solid var(--tool)}
+ .reader-enhanced .reader-sidebar{gap:0}
+ .reader-page .reader-columns{gap:1px}
+ .reader-page .reader-pane{border-right:1px solid var(--reader-border)}
+ .reader-enhanced .reader-pane{gap:0}
  .reader-enhanced .reader-facsimile-zone{overflow:hidden}
  .reader-enhanced .reader-facsimile{margin:0;overflow:hidden}
  .reader-enhanced [data-image-panel]{position:relative;display:block;height:100%}

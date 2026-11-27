@@ -7,9 +7,9 @@
     <link rel="icon" type="image/svg+xml" href="/variance-design/Favicon.svg">
     <link rel="preload" href="/variance-design/ISCitadel-Regular.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/variance-design/entry.css">
-    <link rel="stylesheet" href="/variance-design/reader.css?v=reader-banner-1">
-    <script src="/variance-design/reader-copy.js?v=reader-banner-1" defer></script>
-    <script src="/variance-design/reader.js?v=reader-banner-1" defer></script>
+    <link rel="stylesheet" href="/variance-design/reader.css?v=reader-first-render-1">
+    <script src="/variance-design/reader-copy.js?v=reader-first-render-1" defer></script>
+    <script src="/variance-design/reader.js?v=reader-first-render-1" defer></script>
 </head>
 <body class="variance-entry reader-page">
     @if($content !== null)

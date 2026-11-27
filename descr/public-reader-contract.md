@@ -527,8 +527,9 @@ behaviour. Without JavaScript, copying retains the browser's normal formatting.
 
 Transformation highlights retain the legacy semantic palette in both contrast
 modes and rich copied text: deletion red `#cd6d69`, insertion green `#6ead6e`,
-replacement blue `#6293b2`, movement ochre `#b2b162`. Dark text (`#171717`) is
-readable on all four fills. The four labelled transformation buttons carry matching
+replacement blue `#6293b2`, movement ochre `#b2b162`. White text (`#ffffff`) matches
+production on all four highlighted fills, including active selections and rich-text
+copies. The four labelled transformation buttons carry matching
 colour rules. Selected transformations retain their type colour with an added
 outline; muted variants have no background unless selected. The copy handler reads
 only the dedicated transformation colour properties, excluding page controls,
@@ -651,11 +652,21 @@ Expansion increases only that pane's image row while retaining 160px for text.
 Close removes the image zone and shows the page-marker finger cue. Without JavaScript,
 close/expansion remain hidden, metadata stays visible and first images readable.
 
-The enhanced desktop shell fills the viewport without a maximum width, outside
-padding or page-level scrolling. One-pixel column separators preserve the six
-zones. The sidebar is bounded to 220–420px (26vw); source and target share the
+The desktop shell fills the available viewport width from the initial CSS render,
+without waiting for deferred JavaScript. Its column widths, gutters and borders
+remain the same when interactive enhancement starts. The enhanced shell has no
+maximum width, outside padding or page-level scrolling. One-pixel column separators
+preserve the six zones. The sidebar is bounded to 220–420px (26vw); source and target share the
 remaining width equally. The common upper row uses up to 70dvh, retaining at
 least 220px for text in the standard view. Individual text/image lists scroll.
+
+`ops/local-lane/reader-first-render-check.cjs` holds the deferred reader script
+while measuring the CSS-only frame, then compares shell and column positions
+once initialization finishes. It uses the installed public Cousine Bette demo,
+checks desktop/phone widths and a no-JavaScript fallback, and writes private
+receipts to `READER_FIRST_RENDER_OUTPUT` with the usual Playwright/browser settings.
+This verifies horizontal stability; font loading and vertical progressive
+enhancement are separate from the width contract.
 
 The top information bar follows the legacy four-column layout: **Auteur**,
 **Œuvre**, **Comparaisons**, **Notice**, with small labels and readable sans-serif
