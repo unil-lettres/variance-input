@@ -626,7 +626,7 @@ quota; do not clear unrelated cache entries or change the quota to hide a failur
 On November 27 the local reader gained Catalogue and Tutoriel panels in the same
 upper-left drawer as transformations, chapters and settings. Ordinary activation
 of either menu link opens its panel. Unmodified Enter works; modified clicks and
-no-JavaScript navigation retain the full-page href. Variance, À propos, Contact and
+no-JavaScript navigation retain the full-page href. Variance, À propos, Partenaires, Direction scientifique, Contact and
 Admin remain normal page links. Small Catalogue/Tutoriel buttons inside the drawer
 allow returning after trying a tool without losing the tutorial section.
 

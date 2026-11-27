@@ -21,7 +21,7 @@
                                 @endif
                                 <div>{!! $work['w_desc'] !!}</div>
                                 @if($work['notice'])
-                                    <a class="notice-link" href="{{ $work['notice'] }}" target="_blank" rel="noopener">Notice <span class="visually-hidden">(nouvel onglet)</span></a>
+                                    <a class="notice-link" href="{{ $work['notice'] }}" target="_blank" rel="noopener">Notice (PDF) <span class="visually-hidden">(nouvel onglet)</span></a>
                                 @endif
                             </aside>
                         @endif

@@ -154,3 +154,15 @@ html[data-page-type~="content-page"]{scrollbar-gutter:stable}
  .content-page .public-signature{margin-top:auto;padding-top:32px}
 }
 @media(max-width:899px){.content-page .public-signature{grid-column:1 / -1;margin-top:8px}}
+
+/* Work information replaces the catalogue illustration on wide screens. */
+.catalogue-work-preview[hidden],.content-page .entry-pictogram[hidden]{display:none}
+.content-page .catalogue-work-preview{width:100%;min-width:0;margin-top:32px}
+.catalogue-work-preview header{display:flex;justify-content:flex-end;align-items:flex-start;margin-bottom:8px}
+.content-page .catalogue-work-preview h2{flex:1;min-width:0;font-size:22px;line-height:1.25;margin:0;overflow-wrap:anywhere}
+.catalogue-work-preview button{flex:none;width:32px;height:32px;border:1px solid #49754a55;background:white;color:inherit;font:inherit;cursor:pointer}
+.catalogue-work-preview button:focus-visible{outline:1px solid currentColor;outline-offset:3px}
+.catalogue-work-preview-content{max-height:480px;max-height:min(50svh,480px);overflow:auto;padding:4px}
+.content-page .catalogue-work-preview .work-information{font-size:18px;margin:0;padding:0;border:0}
+.content-page .catalogue-work-preview .work-information img{max-width:160px;max-height:180px}
+@media(min-width:900px){.catalogue-preview-ready .catalogue-work>.work-information{display:none}}

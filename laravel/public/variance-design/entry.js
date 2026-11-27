@@ -28,3 +28,58 @@ document.querySelectorAll('.catalogue-tree details').forEach(item => {
         });
     });
 });
+
+// Move the existing public work information rather than duplicating its markup.
+// Without JavaScript, and on narrow screens, it remains next to its comparisons.
+const workPreview = document.querySelector('.catalogue-work-preview');
+if (workPreview) {
+    const wideCatalogue = window.matchMedia('(min-width: 900px)');
+    const artwork = document.querySelector('.entry-menu .entry-pictogram');
+    const previewContent = workPreview.querySelector('[data-work-preview-content]');
+    const previewTitle = workPreview.querySelector('h2');
+    const information = new Map();
+    let selectedWork = null;
+    document.querySelectorAll('.catalogue-work').forEach(work => {
+        const details = work.querySelector('.work-information');
+        if (details) {
+            const position = document.createComment('work information position');
+            details.before(position);
+            information.set(work, { details, position });
+        }
+        const show = () => {
+            if (!wideCatalogue.matches || work === selectedWork) return;
+            clearPreview();
+            const item = information.get(work);
+            if (!item) return;
+            selectedWork = work;
+            previewTitle.textContent = work.querySelector('summary').textContent;
+            previewContent.append(item.details);
+            previewContent.scrollTop = 0;
+            artwork.hidden = true;
+            workPreview.hidden = false;
+        };
+        work.addEventListener('mouseenter', show);
+        work.addEventListener('focusin', show);
+        work.querySelector('summary').addEventListener('click', show);
+    });
+    function clearPreview() {
+        if (selectedWork) {
+            const item = information.get(selectedWork);
+            item.position.after(item.details);
+        }
+        selectedWork = null;
+        workPreview.hidden = true;
+        artwork.hidden = false;
+    }
+    workPreview.querySelector('[data-work-preview-close]').addEventListener('click', () => {
+        clearPreview();
+        document.querySelector('.entry-menu a[href="/catalogue"]').focus({ preventScroll: true });
+    });
+    document.querySelectorAll('.catalogue-author').forEach(author => {
+        author.addEventListener('toggle', () => {
+            if (!author.open && selectedWork && author.contains(selectedWork)) clearPreview();
+        });
+    });
+    wideCatalogue.addEventListener('change', clearPreview);
+    document.body.classList.add('catalogue-preview-ready');
+}

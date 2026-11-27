@@ -202,11 +202,25 @@ long pages. Grid rows align at the start so short content does not introduce
 extra space above the second row on tablet/mobile. Long comparison labels retain
 the wider space; narrow screens wrap without clipping.
 Author/work/comparison hierarchy and native keyboard disclosures are preserved;
-work descriptions and notices follow comparisons inline. Information pages now
+on desktop, hovering/focusing/clicking a work with presentation metadata replaces
+the left-column artwork with its existing vignette, description and notice PDF.
+The selection persists while the pointer reaches the notice; a close control
+restores the artwork. Closing the author or switching to a work without metadata
+clears the preview. The original DOM nodes are moved, not copied. On narrow
+screens or without JavaScript, descriptions and notices stay inline with the
+comparisons. Existing copied works without presentation metadata keep the icon. Information pages now
 scroll with the document instead of inside fixed-height panels. Tutorial section
 headings use h2 beneath the page h1, with existing prose and illustrations
 preserved. Contact is left aligned with larger role/name headings. Reader drawer
 styles, routes and data are independent of this presentation change.
+
+Public-page and reader menus retain Variance/Catalogue, then the legacy order
+À propos, Tutoriel, Partenaires, Direction scientifique, Admin and Contact; the
+local demonstration link follows. Partenaires and Direction scientifique use
+their existing `/partenaires.php` and `/direction-scientifique.php` destinations.
+Their legacy content is retained; migrating those full pages to the shared
+Laravel layout is separate from this menu restoration. Reader Catalogue/Tutoriel
+links retain their existing drawer behavior; other links remain full-page links.
 
 All five public pages include a black UNIL vector signature at the foot of the
 first navigation column, below the designer artwork. It is 100px wide. On desktop
