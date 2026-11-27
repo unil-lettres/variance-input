@@ -119,7 +119,8 @@
 .reader-tool-icon[data-tool-icon=Deplacement]{--reader-tool-icon:url("Deplacement.svg")}
 
 /* Six desktop zones; the drawer is bounded by the upper-left zone. */
-.reader-sidebar-upper{position:relative;min-width:0;min-height:0}
+.reader-sidebar-upper{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column}
+.reader-sidebar-tray{position:relative;flex:1;min-height:0;min-width:0}
 .reader-sidebar-base{min-height:0}
 .reader-transformation-buttons[hidden],.reader-drawer[hidden],.reader-inventory[hidden]{display:none}
 .reader-page .reader-sidebar{display:grid;grid-template-rows:var(--reader-sidebar-upper-height,var(--reader-upper-height)) minmax(0,1fr);gap:0;overflow:visible}
@@ -245,8 +246,8 @@
 .reader-context-bar .reader-comparisons ul{margin:8px 0;padding:4px 8px;max-height:35dvh;border:1px solid var(--reader-border);font-size:16px}
 .reader-context-bar .reader-comparisons li{margin:0}
 .reader-context-bar .reader-comparisons a{padding:8px 4px;overflow-wrap:anywhere}
-.reader-banner-reports{display:flex;flex-wrap:wrap;gap:4px 16px}
-.reader-context-bar .reader-report-link{font-size:12px;margin:3px 0 0}
+.reader-sidebar-reports{flex:none;display:flex;flex-wrap:wrap;gap:2px 16px;padding:8px 12px;background:var(--reader-sidebar-surface)}
+.reader-sidebar-reports .reader-report-link{font-size:14px;line-height:1.4;margin:0;min-height:24px;display:inline-flex;align-items:center}
 .reader-banner-notice .reader-notice-link,.reader-notice-unavailable{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
 .reader-banner-notice .reader-tool-icon{width:32px;height:32px;margin:0}
 .reader-notice-unavailable{opacity:.45}

@@ -698,7 +698,9 @@ target labels. A native disclosure menu lists the existing checked reader links;
 no URL is constructed from user selection and no route changes. The current item
 is marked, and a single available comparison stays a plain value. The book icon
 opens the existing checked notice link; unavailable notices have a labelled inert
-icon. Reporting links remain below the comparison. Hidden version labels preserve
+icon. Reporting links occupy a footer at the bottom of the upper-left sidebar, just
+above the transformation divider. The footer remains visible outside the menu
+and drawer, preserving source/target selection and visible-page prefill. Hidden version labels preserve
 text-region accessible names. On narrow screens fields wrap without truncating
 names or introducing horizontal scrolling.
 

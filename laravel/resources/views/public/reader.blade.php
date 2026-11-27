@@ -7,10 +7,10 @@
     <link rel="icon" type="image/svg+xml" href="/variance-design/Favicon.svg">
     <link rel="preload" href="/variance-design/ISCitadel-Regular.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/variance-design/entry.css">
-    <link rel="stylesheet" href="/variance-design/reader.css?v=reader-info-position-1">
-    <noscript><link rel="stylesheet" href="/variance-design/reader-no-script.css?v=reader-info-position-1"></noscript>
-    <script src="/variance-design/reader-copy.js?v=reader-info-position-1" defer></script>
-    <script src="/variance-design/reader.js?v=reader-info-position-1" defer></script>
+    <link rel="stylesheet" href="/variance-design/reader.css?v=reader-report-footer-1">
+    <noscript><link rel="stylesheet" href="/variance-design/reader-no-script.css?v=reader-report-footer-1"></noscript>
+    <script src="/variance-design/reader-copy.js?v=reader-report-footer-1" defer></script>
+    <script src="/variance-design/reader.js?v=reader-report-footer-1" defer></script>
 </head>
 <body class="variance-entry reader-page">
     @if($content !== null)
@@ -22,6 +22,7 @@
     <div class="reader-shell">
         <aside class="reader-sidebar">
             <div class="reader-sidebar-upper">
+            <div class="reader-sidebar-tray">
             <button type="button" class="reader-context-toggle" data-context-toggle hidden aria-expanded="true" aria-controls="reader-context-bar" aria-label="Masquer les informations de la comparaison" title="Masquer les informations de la comparaison">i</button>
             <div class="reader-sidebar-base" data-sidebar-base>
             <div class="reader-sidebar-information">
@@ -48,6 +49,14 @@
                     </header>
                     <div class="reader-drawer-content" data-drawer-content></div>
                 </section>
+            @endif
+            </div>
+            @if($content !== null)
+                <div class="reader-sidebar-reports">
+                    @foreach(['source' => 'source', 'target' => 'cible'] as $role => $label)
+                        <a class="reader-report-link" data-reader-report="{{ $role }}" href="{{ '/reader-preview'.$resolved->href.'/signaler?side='.$role }}" target="_blank" rel="noopener">Signaler une erreur : {{ $label }}<span class="visually-hidden"> (nouvel onglet)</span></a>
+                    @endforeach
+                </div>
             @endif
             </div>
             <div class="reader-sidebar-lower">
@@ -161,13 +170,6 @@
                     @else
                         <p class="reader-banner-value">{{ $currentSource }} → {{ $resolved->target['name'] }}</p>
                         @if($comparisons['state'] === 'unavailable')<p class="reader-comparison-help">Les autres comparaisons ne sont pas disponibles dans cet aperçu.</p>@endif
-                    @endif
-                    @if($content !== null)
-                        <div class="reader-banner-reports">
-                            @foreach(['source' => 'source', 'target' => 'cible'] as $role => $label)
-                                <a class="reader-report-link" data-reader-report="{{ $role }}" href="{{ '/reader-preview'.$resolved->href.'/signaler?side='.$role }}" target="_blank" rel="noopener">Signaler une erreur : {{ $label }}<span class="visually-hidden"> (nouvel onglet)</span></a>
-                            @endforeach
-                        </div>
                     @endif
                 </div>
                 <div class="reader-banner-field reader-banner-notice">

@@ -22,9 +22,9 @@ async function closeInfo(p){if(await p.locator('[data-context-bar]').isVisible()
  const hiddenFlow=await flowGeometry(p);check('Timed hide moves both reading panes up',initialFlow.panes.every((r,i)=>r.y>hiddenFlow.panes[i].y&&hiddenFlow.panes[i].y===0));check('Timed hide leaves sidebar in place',initialFlow.sidebar.y===hiddenFlow.sidebar.y&&initialFlow.sidebar.h===hiddenFlow.sidebar.h);
  await info.click();await p.mouse.move(900,800);await info.evaluate(e=>e.blur());await p.waitForTimeout(5200);
  check('Explicit reopening remains visible for reading',await bar.isVisible()&&await info.getAttribute('aria-expanded')==='true');
- await bar.locator('[data-reader-report=source]').focus();await p.keyboard.press('Escape');
+ await bar.evaluate(e=>{e.tabIndex=-1;e.focus();});await p.keyboard.press('Escape');
  check('Escape closes information and returns focus',await bar.isHidden()&&await info.evaluate(e=>document.activeElement===e));
- await p.goto(url,{waitUntil:'networkidle'});await bar.locator('[data-reader-report=source]').focus();await p.waitForTimeout(5200);
+ await p.goto(url,{waitUntil:'networkidle'});await bar.evaluate(e=>{e.tabIndex=-1;e.focus();});await p.waitForTimeout(5200);
  check('Automatic hiding never removes focused information',await bar.isVisible());
  await p.locator('[data-reader-media=source] [data-image-next]').focus();check('Resuming keyboard reading restores space without stealing focus',await bar.isHidden()&&await p.locator('[data-reader-media=source] [data-image-next]').evaluate(e=>document.activeElement===e));
  check('Text regions keep accessible names while metadata is hidden',await p.getByRole('region',{name:'Texte source v1',exact:true}).count()===1&&await p.getByRole('region',{name:'Texte cible v2',exact:true}).count()===1);
@@ -45,7 +45,7 @@ async function closeInfo(p){if(await p.locator('[data-context-bar]').isVisible()
  await p.setViewportSize({width:1440,height:1000});
  await source.locator('[data-image-toggle]').click();check('Closing facsimile releases space to its text',await p.locator('[data-reader-text=source]').evaluate(e=>e.clientHeight)>900);
  await p.locator('[data-reader-text=source] .page-marker[role=button]').first().click();check('Gutter icon reopens facsimile',await source.locator('[data-image-panel]').isVisible());
- await p.locator('[data-transformation=r]').click();check('Drawer remains bounded to upper-left zone',await p.locator('[data-transformation-drawer]').evaluate(d=>{const a=d.getBoundingClientRect(),b=document.querySelector('.reader-sidebar-upper').getBoundingClientRect();return Math.abs(a.height-b.height)<2&&Math.abs(a.width-b.width)<2;}));
+ await p.locator('[data-transformation=r]').click();check('Drawer remains bounded to upper-left zone',await p.locator('[data-transformation-drawer]').evaluate(d=>{const a=d.getBoundingClientRect(),b=document.querySelector('.reader-sidebar-tray').getBoundingClientRect();return Math.abs(a.height-b.height)<2&&Math.abs(a.width-b.width)<2;}));
  check('Four transformation selectors stay visible',await p.locator('[data-transformation]').evaluateAll(bs=>bs.length===4&&bs.every(b=>b.getBoundingClientRect().bottom<=innerHeight)));
  await p.keyboard.press('Escape');
  for(const size of [{width:390,height:844},{width:320,height:700}]){await p.setViewportSize(size);check('Narrow layout has no horizontal overflow '+size.width,await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await info.click();check('Narrow information remains readable '+size.width,await bar.evaluate(e=>e.scrollWidth<=e.clientWidth));await info.click();}
