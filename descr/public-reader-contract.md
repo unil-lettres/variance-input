@@ -641,3 +641,24 @@ separate navigation rows without losing the qualified larger-image baseline.
 This preserves the six-zone structure, not exact pixel parity with every mockup.
 The local check `ops/local-lane/reader-controls-check.cjs` uses PLAYWRIGHT_MODULE,
 ENGINE, BROWSER_BIN and optional READER_CONTROLS_CHECK_OUTPUT for private evidence.
+
+## Direct keyboard access to comparison texts
+
+The first two skip links address the source and target text regions directly.
+The in-reader source/target links use the same destinations. Native fragment
+navigation focuses each `tabindex="0"` text region, including without JavaScript;
+it does not stop at the surrounding facsimile/report controls. When text is
+unavailable the single skip link still addresses the main message. Existing pane
+IDs remain for compatibility.
+
+Text-region accessible names include source/target plus the version title, so
+identical version titles remain distinguishable. The focus outline sits inside
+the text region to avoid clipping by the containing panel. Corpus markup, copying,
+routes and six-zone placement are unchanged.
+
+`ops/local-lane/reader-keyboard-check.cjs` checks actual Enter navigation, direct
+skip-link traversal, focus/visibility at three viewport sizes, no-JavaScript
+fallback and drawer interaction. It uses PLAYWRIGHT_MODULE, ENGINE, BROWSER_BIN
+and optional READER_KEYBOARD_CHECK_OUTPUT. The local macOS WebKit build skips
+links on Tab; the test uses its verified Option-Tab link traversal. This does not
+qualify actual Safari preferences, a screen reader or final user acceptance.

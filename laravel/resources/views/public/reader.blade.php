@@ -7,12 +7,17 @@
     <link rel="icon" type="image/svg+xml" href="/variance-design/Favicon.svg">
     <link rel="preload" href="/variance-design/ISCitadel-Regular.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/variance-design/entry.css">
-    <link rel="stylesheet" href="/variance-design/reader.css?v=reader-facsimile-controls-1">
-    <script src="/variance-design/reader-copy.js?v=reader-facsimile-controls-1" defer></script>
-    <script src="/variance-design/reader.js?v=reader-facsimile-controls-1" defer></script>
+    <link rel="stylesheet" href="/variance-design/reader.css?v=reader-keyboard-text-1">
+    <script src="/variance-design/reader-copy.js?v=reader-keyboard-text-1" defer></script>
+    <script src="/variance-design/reader.js?v=reader-keyboard-text-1" defer></script>
 </head>
 <body class="variance-entry reader-page">
-    <a class="skip-link" href="#reader-main">Aller aux textes</a>
+    @if($content !== null)
+        <a class="skip-link" href="#reader-source-text">Aller au texte source</a>
+        <a class="skip-link" href="#reader-target-text">Aller au texte cible</a>
+    @else
+        <a class="skip-link" href="#reader-main">Aller au contenu</a>
+    @endif
     <div class="reader-shell">
         <aside class="reader-sidebar">
             <div class="reader-sidebar-upper">
@@ -157,15 +162,15 @@
                 </article>
             @else
                 <nav class="reader-pane-links" aria-label="Accéder aux textes">
-                    <a href="#reader-source-pane">Texte source</a>
-                    <a href="#reader-target-pane">Texte cible</a>
+                    <a href="#reader-source-text">Texte source</a>
+                    <a href="#reader-target-text">Texte cible</a>
                 </nav>
                 <div class="reader-columns">
                     @foreach(['source' => ['Texte source', $resolved->source], 'target' => ['Texte cible', $resolved->target]] as $role => [$label, $version])
                         <section id="reader-{{ $role }}-pane" class="reader-pane" aria-labelledby="reader-{{ $role }}-label">
                             <div class="reader-facsimile-zone">
                             <header class="reader-pane-heading">
-                                <p>{{ $label }}</p>
+                                <p id="reader-{{ $role }}-role">{{ $label }}</p>
                                 <h2 id="reader-{{ $role }}-label">{{ $version['name'] }}</h2>
                                 <a class="reader-report-link" data-reader-report="{{ $role }}" href="{{ '/reader-preview'.$resolved->href.'/signaler?side='.$role }}" target="_blank" rel="noopener">Signaler une erreur<span class="visually-hidden"> dans le texte {{ $role === 'source' ? 'source' : 'cible' }} (nouvel onglet)</span></a>
                             </header>
@@ -201,7 +206,7 @@
                                 <p class="reader-image-missing">Aucun fac-similé disponible pour ce texte dans cet aperçu.</p>
                             @endif
                             </div>
-                            <div class="reader-text" data-reader-text="{{ $role }}" tabindex="0" role="region" aria-labelledby="reader-{{ $role }}-label">{!! $content->componentHtml($role.'.xhtml') !!}</div>
+                            <div id="reader-{{ $role }}-text" class="reader-text" data-reader-text="{{ $role }}" tabindex="0" role="region" aria-labelledby="reader-{{ $role }}-role reader-{{ $role }}-label">{!! $content->componentHtml($role.'.xhtml') !!}</div>
                         </section>
                     @endforeach
                 </div>

@@ -29,7 +29,8 @@
 .reader-unavailable{max-width:640px;border-top:1px solid var(--tool);padding:24px 0;line-height:1.4}
 .reader-unavailable h2{max-width:none;font:inherit;font-style:italic;margin:0 0 20px}
 .reader-unavailable a{text-decoration:underline}
-.reader-text:focus-visible,.reader-page [role=link]:focus-visible{outline:1px solid currentColor;outline-offset:3px}
+.reader-text:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+.reader-page [role=link]:focus-visible{outline:1px solid currentColor;outline-offset:3px}
 .reader-facsimile{flex:none;margin:0 0 16px;min-width:0}
 .reader-image-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:15px;margin-bottom:8px}
 .reader-page button,.reader-page input{font:inherit;color:inherit;background:var(--reader-surface);border:1px solid var(--reader-border);border-radius:0;padding:3px 6px}
