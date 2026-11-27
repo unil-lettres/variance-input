@@ -13,8 +13,10 @@ from pathlib import Path
 import tempfile
 import platform
 import importlib.metadata
+from artifact_paths import ArtifactPaths
 
 SCRIPT_DIFF = Path(__file__).resolve().parent / "variance" / "scripts" / "diff.py"
+ARTIFACT_PATHS = ArtifactPaths()
 
 app = Flask(__name__)
 app.config['UPLOAD_FOLDER'] = 'uploads'
@@ -159,14 +161,14 @@ def run_diff_script(
 
         html_candidates = []
         if comparison_id:
-            public_root = Path('/app/storage_public/uploads/comparisons')
+            public_root = ARTIFACT_PATHS.comparison_exports
             public_root.mkdir(parents=True, exist_ok=True)
 
             if output_path.exists():
-                public_xml = public_root / f"{comparison_id}.xml"
+                public_xml = ARTIFACT_PATHS.comparison_artifact(comparison_id, '.xml')
                 shutil.copy2(output_path, public_xml)
                 shared_files.append(str(public_xml))
-                public_urls['xml'] = f"/storage/uploads/comparisons/{comparison_id}.xml"
+                public_urls['xml'] = ARTIFACT_PATHS.comparison_url(comparison_id, '.xml')
 
             # copy a primary HTML view if we can locate one
             fallback_sources = []
@@ -179,14 +181,14 @@ def run_diff_script(
             for candidate in html_candidates:
                 if candidate.suffix.lower() not in {'.html', '.xhtml'}:
                     continue
-                public_html = public_root / f"{comparison_id}{candidate.suffix.lower()}"
+                public_html = ARTIFACT_PATHS.comparison_artifact(comparison_id, candidate.suffix.lower())
                 shutil.copy2(candidate, public_html)
                 shared_files.append(str(public_html))
-                public_urls['html'] = f"/storage/uploads/comparisons/{comparison_id}{candidate.suffix.lower()}"
+                public_urls['html'] = ARTIFACT_PATHS.comparison_url(comparison_id, candidate.suffix.lower())
                 break
 
             if 'html' not in public_urls:
-                fallback = public_root / f"{comparison_id}.html"
+                fallback = ARTIFACT_PATHS.comparison_artifact(comparison_id, '.html')
                 try:
                     artifact_names = sorted(
                         {Path(path).name for path in (*produced_files, *fallback_sources)}
@@ -202,7 +204,7 @@ def run_diff_script(
                         "</ul></body>",
                         encoding='utf-8'
                     )
-                    public_urls['html'] = f"/storage/uploads/comparisons/{comparison_id}.html"
+                    public_urls['html'] = ARTIFACT_PATHS.comparison_url(comparison_id, '.html')
                     shared_files.append(str(fallback))
                     meta['html_fallback'] = True
                 except Exception as err:
@@ -213,13 +215,8 @@ def run_diff_script(
             # Mirror XHTML components to shared storage so Laravel can access them directly
             if xhtml_output_dir:
                 out_dir = Path(xhtml_output_dir)
-                try:
-                    rel = out_dir.relative_to(Path('/app/uploads'))
-                except ValueError:
-                    rel = None
-
-                if rel:
-                    shared_dir = Path('/app/storage_public/uploads') / rel
+                shared_dir = ARTIFACT_PATHS.component_mirror(out_dir)
+                if shared_dir is not None:
                     shared_dir.mkdir(parents=True, exist_ok=True)
                     print(f"[run_diff_script] Mirroring components to {shared_dir}")
                     components = ['d.xhtml', 'i.xhtml', 'r.xhtml', 's.xhtml', 'source.xhtml', 'target.xhtml']

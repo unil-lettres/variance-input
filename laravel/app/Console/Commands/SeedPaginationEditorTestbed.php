@@ -267,14 +267,14 @@ class SeedPaginationEditorTestbed extends Command
 
     private function mirrorToPublic(string $relative, string $contents): void
     {
-        $path = public_path($relative);
+        $path = app(ArtifactPaths::class)->publicAliasPath($relative);
         File::ensureDirectoryExists(dirname($path));
         File::put($path, $contents);
     }
 
     private function mirrorToLegacy(string $relative, string $contents): void
     {
-        $path = base_path('../variance/' . ltrim($relative, '/'));
+        $path = app(ArtifactPaths::class)->legacyMirrorPath(ltrim($relative, '/'));
         File::ensureDirectoryExists(dirname($path));
         File::put($path, $contents);
     }
@@ -284,8 +284,8 @@ class SeedPaginationEditorTestbed extends Command
         Storage::disk('public')->delete(app(ArtifactPaths::class)->versionSourceRelative($folder, 'txt'));
         Storage::disk('public')->delete(app(ArtifactPaths::class)->versionSourceRelative($folder, 'xml'));
 
-        $publicTxt = public_path(app(ArtifactPaths::class)->versionSourceRelative($folder, 'txt'));
-        $publicXml = public_path(app(ArtifactPaths::class)->versionSourceRelative($folder, 'xml'));
+        $publicTxt = app(ArtifactPaths::class)->publicAliasPath(app(ArtifactPaths::class)->versionSourceRelative($folder, 'txt'));
+        $publicXml = app(ArtifactPaths::class)->publicAliasPath(app(ArtifactPaths::class)->versionSourceRelative($folder, 'xml'));
         @unlink($publicTxt);
         @unlink($publicXml);
 
@@ -300,7 +300,7 @@ class SeedPaginationEditorTestbed extends Command
         $relative = "uploads/" . self::AUTHOR_FOLDER . "/" . self::WORK_FOLDER;
         Storage::disk('public')->deleteDirectory($relative);
 
-        $legacyPath = base_path('../variance/' . $relative);
+        $legacyPath = app(ArtifactPaths::class)->legacyMirrorPath($relative);
         if (is_dir($legacyPath)) {
             File::deleteDirectory($legacyPath);
         }

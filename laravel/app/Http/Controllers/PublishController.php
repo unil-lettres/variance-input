@@ -558,7 +558,7 @@ class PublishController extends Controller
         $workFolder    = $version->work->folder;
         $versionFolder = $version->folder;
 
-        $sourcePrefix = "uploads/{$authorFolder}/{$workFolder}/{$versionFolder}";
+        $sourcePrefix = $this->artifactPaths->facsimileRelative($authorFolder, $workFolder, $versionFolder);
         $disk = Storage::disk('public');
 
         $files = $disk->exists($sourcePrefix)
@@ -569,7 +569,7 @@ class PublishController extends Controller
                 ->toArray()
             : [];
 
-        $destDir = $this->artifactPaths->legacyMirrorPath("uploads/{$authorFolder}/{$workFolder}/{$versionFolder}");
+        $destDir = $this->artifactPaths->legacyMirrorPath($this->artifactPaths->facsimileRelative($authorFolder, $workFolder, $versionFolder));
 
         return [
             'source_prefix' => $sourcePrefix,
@@ -671,7 +671,7 @@ class PublishController extends Controller
         }
 
         $numbers = [];
-        $sourcePrefix = "uploads/{$authorFolder}/{$workFolder}/{$versionFolder}";
+        $sourcePrefix = $this->artifactPaths->facsimileRelative($authorFolder, $workFolder, $versionFolder);
         $disk = Storage::disk('public');
         if ($disk->exists($sourcePrefix)) {
             foreach ($disk->files($sourcePrefix) as $path) {
@@ -686,7 +686,7 @@ class PublishController extends Controller
         }
 
         if (empty($numbers)) {
-            $legacyDir = $this->artifactPaths->legacyMirrorPath("uploads/{$authorFolder}/{$workFolder}/{$versionFolder}");
+            $legacyDir = $this->artifactPaths->legacyMirrorPath($this->artifactPaths->facsimileRelative($authorFolder, $workFolder, $versionFolder));
             if (is_dir($legacyDir)) {
                 foreach (File::files($legacyDir) as $file) {
                     $name = $file->getFilename();
@@ -728,7 +728,7 @@ class PublishController extends Controller
             return ['status' => 'skipped'];
         }
 
-        $legacyRoot = base_path('../variance/uploads');
+        $legacyRoot = $this->artifactPaths->legacyMirrorPath('uploads');
         $legacyDir = $legacyRoot . DIRECTORY_SEPARATOR . $authorFolder . DIRECTORY_SEPARATOR . $workFolder . DIRECTORY_SEPARATOR . 'comparisons' . DIRECTORY_SEPARATOR . $comparison->id;
 
         $sourceReal = realpath($sourceDir);
@@ -818,7 +818,7 @@ class PublishController extends Controller
                 continue;
             }
 
-            $relativeDir = "uploads/{$authorFolder}/{$workFolder}/{$versionFolder}";
+            $relativeDir = $this->artifactPaths->facsimileRelative($authorFolder, $workFolder, $versionFolder);
             $filename    = sprintf('images_%s_%s.json', $type, $baseName);
             $storagePath = "{$relativeDir}/{$filename}";
 
@@ -871,7 +871,7 @@ class PublishController extends Controller
                 continue;
             }
 
-            $relativeDir = "uploads/{$authorFolder}/{$workFolder}/{$versionFolder}";
+            $relativeDir = $this->artifactPaths->facsimileRelative($authorFolder, $workFolder, $versionFolder);
             $filename    = sprintf('images_%s_%s.json', $type, $baseName);
             $storagePath = "{$relativeDir}/{$filename}";
 
@@ -933,7 +933,7 @@ class PublishController extends Controller
     private function collectManifestEntries(string $authorFolder, string $workFolder, string $versionFolder): array
     {
         $disk = Storage::disk('public');
-        $prefix = "uploads/{$authorFolder}/{$workFolder}/{$versionFolder}";
+        $prefix = $this->artifactPaths->facsimileRelative($authorFolder, $workFolder, $versionFolder);
 
         $files = $disk->exists($prefix)
             ? collect($disk->files($prefix))->map(fn ($path) => basename($path))

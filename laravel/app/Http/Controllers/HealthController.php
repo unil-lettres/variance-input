@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ArtifactPaths;
 use App\Models\Comparison;
 use App\Services\AdminMaintenanceMode;
 use Illuminate\Database\Migrations\Migrator;
@@ -141,9 +142,9 @@ class HealthController extends Controller
         $storagePath = storage_path();
         $storageCheck = $this->diskCheck('laravel_storage', 'Stockage Laravel local', $storagePath, $warnGb, $critGb);
         $mediaDiskChecks = [
-            $this->diskCheck('uploads_nas', 'Médias uploads (NAS)', public_path('uploads'), $warnGb, $critGb),
-            $this->diskCheck('uploads_images_nas', 'Images de couverture (NAS)', public_path('uploads_images'), $warnGb, $critGb),
-            $this->diskCheck('uploads_pdf_nas', 'Notices PDF (NAS)', public_path('uploads/pdf'), $warnGb, $critGb),
+            $this->diskCheck('uploads_nas', 'Médias uploads (NAS)', app(ArtifactPaths::class)->publicAliasPath('uploads'), $warnGb, $critGb),
+            $this->diskCheck('uploads_images_nas', 'Images de couverture (NAS)', app(ArtifactPaths::class)->publicAliasPath('uploads_images'), $warnGb, $critGb),
+            $this->diskCheck('uploads_pdf_nas', 'Notices PDF (NAS)', app(ArtifactPaths::class)->publicAliasPath('uploads/pdf'), $warnGb, $critGb),
         ];
         $diskChecks = [$storageCheck, ...$mediaDiskChecks];
 
@@ -717,37 +718,37 @@ class HealthController extends Controller
         $paths = [
             [
                 'label' => 'storage_public',
-                'path' => storage_path('app/public'),
+                'path' => app(ArtifactPaths::class)->editorialRoot(),
                 'writable' => true,
             ],
             [
                 'label' => 'uploads_public',
-                'path' => storage_path('app/public/uploads'),
+                'path' => app(ArtifactPaths::class)->editorialPath('uploads'),
                 'writable' => true,
             ],
             [
                 'label' => 'uploads_legacy',
-                'path' => base_path('../variance/uploads'),
+                'path' => app(ArtifactPaths::class)->legacyMirrorPath('uploads'),
                 'writable' => true,
             ],
             [
                 'label' => 'uploads_images_public',
-                'path' => public_path('uploads_images'),
+                'path' => app(ArtifactPaths::class)->publicAliasPath('uploads_images'),
                 'writable' => true,
             ],
             [
                 'label' => 'uploads_images_legacy',
-                'path' => base_path('../variance/uploads_images'),
+                'path' => app(ArtifactPaths::class)->legacyMirrorPath('uploads_images'),
                 'writable' => true,
             ],
             [
                 'label' => 'uploads_pdf_legacy',
-                'path' => base_path('../variance/uploads/pdf'),
+                'path' => app(ArtifactPaths::class)->legacyMirrorPath('uploads/pdf'),
                 'writable' => true,
             ],
             [
                 'label' => 'variance_data',
-                'path' => storage_path('app/private/variance_data'),
+                'path' => app(ArtifactPaths::class)->privatePath('variance_data'),
                 'writable' => true,
             ],
         ];

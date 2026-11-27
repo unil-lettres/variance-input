@@ -138,7 +138,7 @@ class VersionReaderService
             }
         }
 
-        $dirRel = "uploads/{$authorFolder}/{$workFolder}/{$version->folder}";
+        $dirRel = $this->artifactPaths->facsimileRelative($authorFolder, $workFolder, $version->folder);
         $disk = Storage::disk('public');
         $legacyDir = $this->artifactPaths->legacyMirrorPath($dirRel);
         $useLegacy = false;
@@ -243,7 +243,7 @@ class VersionReaderService
             return null;
         }
 
-        $dirRel = "uploads/{$authorFolder}/{$workFolder}/{$version->folder}";
+        $dirRel = $this->artifactPaths->facsimileRelative($authorFolder, $workFolder, $version->folder);
         $disk = Storage::disk('public');
         $legacyDir = $this->artifactPaths->legacyMirrorPath($dirRel);
 

@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\ArtifactPaths;
 use App\Models\Comparison;
 use App\Models\Version;
 use App\Services\PageMarkerService;
@@ -182,12 +183,12 @@ class RebuildMissingLegacySidecars extends Command
     {
         $version->loadMissing('work.author');
         $paths = [];
-        $stored = storage_path("app/private/lignes/{$version->id}.txt");
+        $stored = app(ArtifactPaths::class)->privatePath("lignes/{$version->id}.txt");
         if (is_file($stored)) {
             $paths[] = ['path' => $stored, 'kind' => 'stored', 'priority' => 0];
         }
 
-        $legacyDir = base_path("../variance/uploads/{$version->work->author->folder}/{$version->work->folder}");
+        $legacyDir = app(ArtifactPaths::class)->legacyMirrorPath("uploads/{$version->work->author->folder}/{$version->work->folder}");
         $direct = "{$legacyDir}/{$version->folder}_lignes.txt";
         if (is_file($direct)) {
             $paths[] = ['path' => $direct, 'kind' => 'direct', 'priority' => 0];

@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 use App\Jobs\ProcessFacsimileImage;
 use App\Models\Version;
 use App\Services\PageMarkerService;
+use App\Services\ArtifactPaths;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -15,7 +16,10 @@ use Illuminate\Support\Facades\Storage;
 
 class FacsimileController extends Controller
 {
-    public function __construct(private PageMarkerService $pageMarkerService)
+    public function __construct(
+        private PageMarkerService $pageMarkerService,
+        private ArtifactPaths $artifactPaths = new ArtifactPaths(),
+    )
     {
     }
 
@@ -48,7 +52,7 @@ class FacsimileController extends Controller
             ], 403);
         }
 
-        $dirRel  = "uploads/{$author->folder}/{$work->folder}/{$version->folder}";
+        $dirRel  = $this->artifactPaths->facsimileRelative($author->folder, $work->folder, $version->folder);
         $disk    = Storage::disk('public');           // = storage/app/public
 
         if (! $request->boolean('reset') && $this->hasCancelMarker($version->id)) {
@@ -63,7 +67,7 @@ class FacsimileController extends Controller
             $this->backupPreviousSeries($version, $dirRel);
             $this->clearCancelMarker($version->id);
             $disk->deleteDirectory($dirRel);
-            $legacyDir = base_path('../variance/' . $dirRel);
+            $legacyDir = $this->artifactPaths->legacyMirrorPath($dirRel);
             if (is_dir($legacyDir)) {
                 File::deleteDirectory($legacyDir);
             }
@@ -76,7 +80,7 @@ class FacsimileController extends Controller
 
         $queueDiskName = 'local';
         $queueDisk     = Storage::disk($queueDiskName);
-        $queueDir      = "facsimile_queue/{$author->folder}/{$work->folder}/{$version->folder}";
+        $queueDir      = $this->artifactPaths->facsimileQueueRelative($author->folder, $work->folder, $version->folder);
         if ($request->boolean('reset')) {
             $queueDisk->deleteDirectory($queueDir);
         }
@@ -220,8 +224,8 @@ class FacsimileController extends Controller
 
         $restorePrevious = $request->boolean('restore_previous', true);
         $author = $work->author;
-        $dirRel = "uploads/{$author->folder}/{$work->folder}/{$version->folder}";
-        $queueDir = "facsimile_queue/{$author->folder}/{$work->folder}/{$version->folder}";
+        $dirRel = $this->artifactPaths->facsimileRelative($author->folder, $work->folder, $version->folder);
+        $queueDir = $this->artifactPaths->facsimileQueueRelative($author->folder, $work->folder, $version->folder);
 
         $removed = false;
         $publicDisk = Storage::disk('public');
@@ -229,7 +233,7 @@ class FacsimileController extends Controller
             $removed = true;
         }
 
-        $legacyDir = base_path('../variance/' . $dirRel);
+        $legacyDir = $this->artifactPaths->legacyMirrorPath($dirRel);
         if (is_dir($legacyDir)) {
             File::deleteDirectory($legacyDir);
             $removed = true;
@@ -275,9 +279,9 @@ class FacsimileController extends Controller
         $author  = $work->author;
 
         // Dossier relatif (dans storage/app/public)
-        $dirRel = "uploads/{$author->folder}/{$work->folder}/{$version->folder}";
+        $dirRel = $this->artifactPaths->facsimileRelative($author->folder, $work->folder, $version->folder);
         $disk   = Storage::disk('public');
-        $legacyDir = base_path('../variance/' . $dirRel);
+        $legacyDir = $this->artifactPaths->legacyMirrorPath($dirRel);
         $useLegacy = false;
 
         if ($disk->exists($dirRel)) {
@@ -353,7 +357,7 @@ class FacsimileController extends Controller
         $required = (int) $request->query('required_bytes', 0);
         $required = max(0, $required);
 
-        $path = public_path('uploads');
+        $path = $this->artifactPaths->publicAliasPath('uploads');
         $free = @disk_free_space($path);
         $total = @disk_total_space($path);
 
@@ -401,7 +405,7 @@ class FacsimileController extends Controller
 
     private function backupRootPath(int $versionId): string
     {
-        return storage_path('app/private/facsimile_backups/' . $versionId);
+        return $this->artifactPaths->facsimileBackup($versionId);
     }
 
     private function backupPreviousSeries(Version $version, string $dirRel): void
@@ -420,7 +424,7 @@ class FacsimileController extends Controller
             $hadPrevious = true;
         }
 
-        $legacySource = base_path('../variance/' . $dirRel);
+        $legacySource = $this->artifactPaths->legacyMirrorPath($dirRel);
         $backupLegacy = $backupRoot . '/legacy';
         if (is_dir($legacySource)) {
             File::copyDirectory($legacySource, $backupLegacy);
@@ -453,7 +457,7 @@ class FacsimileController extends Controller
 
         $backupLegacy = $backupRoot . '/legacy';
         if (is_dir($backupLegacy)) {
-            $legacyTarget = base_path('../variance/' . $dirRel);
+            $legacyTarget = $this->artifactPaths->legacyMirrorPath($dirRel);
             File::ensureDirectoryExists(dirname($legacyTarget));
             File::copyDirectory($backupLegacy, $legacyTarget);
             $restored = true;
@@ -472,7 +476,7 @@ class FacsimileController extends Controller
 
     private function cancelMarkerPath(int $versionId): string
     {
-        return storage_path('app/private/facsimile_cancel/' . $versionId . '.flag');
+        return $this->artifactPaths->facsimileCancelMarker($versionId);
     }
 
     private function setCancelMarker(int $versionId): void

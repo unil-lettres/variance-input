@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Services\ArtifactPaths;
 use App\Models\Comparison;
 use App\Models\Version;
 use App\Services\PageMarkerService;
@@ -111,7 +112,7 @@ class InjectComparisonPaginationJob implements ShouldQueue, ShouldBeUnique
                 continue;
             }
 
-            $relativeDir = "uploads/{$authorFolder}/{$workFolder}/{$versionFolder}";
+            $relativeDir = app(ArtifactPaths::class)->facsimileRelative($authorFolder, $workFolder, $versionFolder);
             $filename = sprintf('images_%s_%s.json', $roleKey, $baseName);
             $storagePath = "{$relativeDir}/{$filename}";
 
@@ -139,7 +140,7 @@ class InjectComparisonPaginationJob implements ShouldQueue, ShouldBeUnique
             }
         }
 
-        $legacyPath = base_path('../variance/' . $relativePath);
+        $legacyPath = app(ArtifactPaths::class)->legacyMirrorPath($relativePath);
         if (is_file($legacyPath)) {
             $entries = json_decode(File::get($legacyPath), true);
             if (json_last_error() === JSON_ERROR_NONE && is_array($entries)) {
@@ -152,7 +153,7 @@ class InjectComparisonPaginationJob implements ShouldQueue, ShouldBeUnique
 
     private function mirrorToLegacy(string $relativeDir, string $fileName, string $contents): void
     {
-        $legacyDir = base_path('../variance/' . $relativeDir);
+        $legacyDir = app(ArtifactPaths::class)->legacyMirrorPath($relativeDir);
         if (!is_dir($legacyDir)) {
             File::makeDirectory($legacyDir, 0775, true, true);
         }

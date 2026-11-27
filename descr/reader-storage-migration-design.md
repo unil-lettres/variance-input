@@ -109,10 +109,40 @@ Flask HTTP is faked in these tests: they do not qualify an actual Medite job or
 mounted-image parity. Dated evidence is in unil-ops
 `docs/reports/variance-editorial-paths-2026-11-27/`.
 
-Stage A and #136 are still incomplete. Dedicated media/facsimile upload, reset,
-cancellation and image-job paths, remaining command/health/backup paths, and
-Python's mirror handling require review and adaptation before physical relocation.
-The original design sequence and all runtime/migration gates below remain.
+The third compatibility slice centralizes facsimile series/queue names, recovery
+directories and cancellation flags across upload/reset, restore/cancel, image and
+manifest jobs, version deletion, publication, export and reader cache fingerprints.
+Cover/PDF mirror paths, artifact health checks, database-backup default and legacy
+import/testbed defaults also use the adapters. CLI overrides still take precedence.
+The historical fixed `/var/www/variance` mount remains distinct from the
+app-relative mirror. Queued image jobs retain their scalar disk/path payloads;
+the provider is resolved when checking cancellation, not serialized into jobs.
+Framework heartbeats, sessions, logs and rebuildable caches remain runtime paths.
+
+Python's `artifact_paths.py` names the unchanged shared export locations, result
+URLs and component mirror mapping. It deliberately preserves lexical path
+mapping; this does not implement #135 canonical-path/authentication hardening.
+One actual synthetic Medite task was run synchronously in a disposable container
+using the pinned local image and reviewed Flask/provider overlays, first with the
+previous Flask code and then with the new code. All 15 generated/mirrored files
+matched by hash, including the six XHTML components; inputs and result URLs were
+unchanged. This proves that bounded task body, not Celery/Redis dispatch, deployed
+image parity, large-corpus behavior or a complete cross-service editorial journey.
+The retained lane's Medite image was not rebuilt or replaced.
+
+The full PHP workflow suite passes 242 tests/2,071 assertions. Added tests execute
+real image processing after job serialization, reset/cancel/restore, late-job
+cancellation, version cleanup preserving neighbouring recovery files, and work
+media replacement/deletion. Four Python mapping tests also pass. Evidence:
+unil-ops `docs/reports/variance-media-paths-2026-11-27/`.
+
+The main compatibility adapters are in place; stage A still needs a final
+path/disk/mount inventory reconciliation and a connected disposable editorial
+journey before claiming closure. Filesystem disk definitions, public URLs,
+manifest formats, import protocols and framework runtime paths must retain an
+explicit disposition in that inventory. Configurable roots, private relocation
+(#136), task ownership, atomic publication and service retirement are not
+implemented by these adapters. The original sequence and recovery gates remain.
 
 ## Current to target storage map
 

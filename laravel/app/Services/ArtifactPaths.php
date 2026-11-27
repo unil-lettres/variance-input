@@ -14,6 +14,11 @@ final class ArtifactPaths
         return storage_path('app/public/'.$relative);
     }
 
+    public function editorialRoot(): string
+    {
+        return storage_path('app/public');
+    }
+
     public function publicAliasPath(string $relative): string
     {
         return public_path($relative);
@@ -22,6 +27,43 @@ final class ArtifactPaths
     public function legacyMirrorPath(string $relative): string
     {
         return base_path('../variance/'.$relative);
+    }
+
+    /** Default input for the historical import command; --assets-root still wins. */
+    public function legacyImportRoot(): string
+    {
+        return base_path('../variance');
+    }
+
+    /** Historical fixed mount alias; do not merge with the app-relative mirror. */
+    public function legacyRuntimePath(string $relative): string
+    {
+        return '/var/www/variance/'.$relative;
+    }
+
+    public function privatePath(string $relative): string
+    {
+        return storage_path('app/private/'.$relative);
+    }
+
+    public function facsimileRelative(?string $author, ?string $work, ?string $version): string
+    {
+        return "uploads/{$author}/{$work}/{$version}";
+    }
+
+    public function facsimileQueueRelative(?string $author, ?string $work, ?string $version): string
+    {
+        return "facsimile_queue/{$author}/{$work}/{$version}";
+    }
+
+    public function facsimileCancelMarker(int $versionId): string
+    {
+        return $this->privatePath('facsimile_cancel/'.$versionId.'.flag');
+    }
+
+    public function facsimileBackup(int $versionId): string
+    {
+        return $this->privatePath('facsimile_backups/'.$versionId);
     }
 
     public function versionSourceRelative(?string $folder, string $extension): string

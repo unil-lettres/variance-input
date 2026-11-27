@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\ArtifactPaths;
 use App\Models\Author;
 use App\Models\Comparison;
 use App\Models\Version;
@@ -29,7 +30,7 @@ class ImportLegacy extends Command
             return self::FAILURE;
         }
 
-        $assetsRoot = (string) ($this->option('assets-root') ?: base_path('../variance'));
+        $assetsRoot = (string) ($this->option('assets-root') ?: app(ArtifactPaths::class)->legacyImportRoot());
         $tables = ['authors', 'works', 'versions', 'comparisons', 'chapters'];
         $data = $this->parseDump($dumpPath, $tables);
 
@@ -457,7 +458,7 @@ class ImportLegacy extends Command
 
     private function writeWorkMap(array $workModels): void
     {
-        $outputDir = storage_path('app/private/legacy_import');
+        $outputDir = app(ArtifactPaths::class)->privatePath('legacy_import');
         if (!is_dir($outputDir)) {
             File::makeDirectory($outputDir, 0775, true);
         }

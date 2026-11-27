@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Services\ArtifactPaths;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -120,7 +121,7 @@ class ProcessFacsimileImage implements ShouldQueue
 
     private function isCancelled(): bool
     {
-        $flag = storage_path('app/private/facsimile_cancel/' . $this->versionId . '.flag');
+        $flag = app(ArtifactPaths::class)->facsimileCancelMarker($this->versionId);
         return File::exists($flag);
     }
 

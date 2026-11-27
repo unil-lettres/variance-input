@@ -322,7 +322,7 @@ class LegacyExportService
             return null;
         }
 
-        $relative = "uploads/{$authorFolder}/{$workFolder}/{$versionFolder}";
+        $relative = $this->artifactPaths->facsimileRelative($authorFolder, $workFolder, $versionFolder);
 
         return Storage::disk('public')->exists($relative) ? $relative : null;
     }
@@ -425,7 +425,7 @@ class LegacyExportService
             return 0;
         }
 
-        $relativeDir = "uploads/{$authorFolder}/{$workFolder}/{$versionFolder}";
+        $relativeDir = $this->artifactPaths->facsimileRelative($authorFolder, $workFolder, $versionFolder);
         $baseName = strtolower(sprintf('%s--%s--%s', $authorFolder, $workFolder, $comparisonFolder));
         $manifestRelative = "{$relativeDir}/images_{$role}_{$baseName}.json";
 

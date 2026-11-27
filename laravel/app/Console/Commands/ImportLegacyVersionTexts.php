@@ -20,7 +20,7 @@ class ImportLegacyVersionTexts extends Command
 
     public function handle(): int
     {
-        $assetsRoot = (string) ($this->option('assets-root') ?: base_path('../variance/uploads'));
+        $assetsRoot = (string) ($this->option('assets-root') ?: app(ArtifactPaths::class)->legacyMirrorPath('uploads'));
         if (!is_dir($assetsRoot)) {
             $this->components->error("Legacy uploads root not found: {$assetsRoot}");
             return self::FAILURE;

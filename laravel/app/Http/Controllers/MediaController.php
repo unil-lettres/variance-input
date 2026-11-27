@@ -3,12 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Models\Work;
+use App\Services\ArtifactPaths;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class MediaController extends Controller
 {
+    public function __construct(private ArtifactPaths $artifactPaths = new ArtifactPaths())
+    {
+    }
+
     /**
      * Retourne les URL relatives de la vignette et du PDF d’une œuvre.
      */
@@ -61,9 +66,9 @@ class MediaController extends Controller
             \Log::debug('Uploading vignette', [
                 'work_id'    => $work->id,
                 'filename'   => $name,
-                'target_dir' => public_path('uploads_images'),
-                'is_dir'     => is_dir(public_path('uploads_images')),
-                'is_writable'=> is_writable(public_path('uploads_images')),
+                'target_dir' => $this->artifactPaths->publicAliasPath('uploads_images'),
+                'is_dir'     => is_dir($this->artifactPaths->publicAliasPath('uploads_images')),
+                'is_writable'=> is_writable($this->artifactPaths->publicAliasPath('uploads_images')),
             ]);
             Storage::disk('uploads_images')->putFileAs('', $img, $name);
             $work->image_url = $name;
@@ -134,12 +139,12 @@ class MediaController extends Controller
 
     private function mirrorToLegacy(string $fileName): void
     {
-        $source = public_path('uploads_images/' . $fileName);
+        $source = $this->artifactPaths->publicAliasPath('uploads_images/' . $fileName);
         if (!is_file($source)) {
             return;
         }
 
-        $legacyRoot = base_path('../variance/uploads_images');
+        $legacyRoot = $this->artifactPaths->legacyMirrorPath('uploads_images');
         $legacyExists = is_dir($legacyRoot);
         \Log::debug('Mirror legacy image path', [
             'legacy_root' => $legacyRoot,
@@ -165,7 +170,7 @@ class MediaController extends Controller
 
     private function deleteLegacyImage(string $fileName): void
     {
-        $legacyPath = base_path('../variance/uploads_images/' . $fileName);
+        $legacyPath = $this->artifactPaths->legacyMirrorPath('uploads_images/'.$fileName);
         if (is_file($legacyPath)) {
             @unlink($legacyPath);
         }
@@ -173,12 +178,12 @@ class MediaController extends Controller
 
     private function mirrorPdfToLegacy(string $fileName): void
     {
-        $source = public_path('uploads/pdf/' . $fileName);
+        $source = $this->artifactPaths->publicAliasPath('uploads/pdf/' . $fileName);
         if (!is_file($source)) {
             return;
         }
 
-        $legacyRoot = base_path('../variance/uploads/pdf');
+        $legacyRoot = $this->artifactPaths->legacyMirrorPath('uploads/pdf');
         if (!is_dir($legacyRoot)) {
             if (!@mkdir($legacyRoot, 0775, true) && !is_dir($legacyRoot)) {
                 \Log::warning('Failed to create legacy uploads/pdf directory', ['path' => $legacyRoot]);
@@ -197,7 +202,7 @@ class MediaController extends Controller
 
     private function deleteLegacyPdf(string $fileName): void
     {
-        $legacyPath = base_path('../variance/uploads/pdf/' . $fileName);
+        $legacyPath = $this->artifactPaths->legacyMirrorPath('uploads/pdf/'.$fileName);
         if (is_file($legacyPath)) {
             @unlink($legacyPath);
         }

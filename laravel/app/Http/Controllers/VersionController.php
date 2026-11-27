@@ -997,7 +997,7 @@ class VersionController extends Controller
     {
         $paths = $this->facsimilePaths($version);
         $sourceFiles = $paths['source_files'];
-        $legacyDir = base_path('../variance/'.$paths['source_prefix']);
+        $legacyDir = $this->artifactPaths->legacyMirrorPath($paths['source_prefix']);
 
         if (empty($sourceFiles) && $version->is_legacy && File::isDirectory($legacyDir)) {
             $sourceFiles = $this->listLegacyFacsimileFiles($legacyDir);
@@ -1056,7 +1056,7 @@ class VersionController extends Controller
         $workFolder = $version->work->folder;
         $versionFolder = $version->folder;
 
-        $sourcePrefix = "uploads/{$authorFolder}/{$workFolder}/{$versionFolder}";
+        $sourcePrefix = $this->artifactPaths->facsimileRelative($authorFolder, $workFolder, $versionFolder);
         $disk = Storage::disk('public');
 
         $files = $disk->exists($sourcePrefix)
@@ -1067,7 +1067,7 @@ class VersionController extends Controller
                 ->toArray()
             : [];
 
-        $destDir = "/var/www/variance/uploads/{$authorFolder}/{$workFolder}/{$versionFolder}";
+        $destDir = $this->artifactPaths->legacyRuntimePath($this->artifactPaths->facsimileRelative($authorFolder, $workFolder, $versionFolder));
 
         return [
             'source_prefix' => $sourcePrefix,
@@ -1113,15 +1113,15 @@ class VersionController extends Controller
         }
 
         $removed = false;
-        $sourcePrefix = "uploads/{$authorFolder}/{$workFolder}/{$versionFolder}";
-        $destDir = "/var/www/variance/uploads/{$authorFolder}/{$workFolder}/{$versionFolder}";
+        $sourcePrefix = $this->artifactPaths->facsimileRelative($authorFolder, $workFolder, $versionFolder);
+        $destDir = $this->artifactPaths->legacyRuntimePath($this->artifactPaths->facsimileRelative($authorFolder, $workFolder, $versionFolder));
         $disk = Storage::disk('public');
 
         if ($disk->deleteDirectory($sourcePrefix)) {
             $removed = true;
         }
 
-        $legacySourceDir = base_path('../variance/'.$sourcePrefix);
+        $legacySourceDir = $this->artifactPaths->legacyMirrorPath($sourcePrefix);
         if (is_dir($legacySourceDir)) {
             File::deleteDirectory($legacySourceDir);
             $removed = true;
@@ -1145,12 +1145,12 @@ class VersionController extends Controller
         }
 
         $this->filesystemCleanupService->pruneEmptyDirectories([
-            storage_path("app/public/uploads/{$authorFolder}/{$workFolder}"),
-            storage_path("app/public/uploads/{$authorFolder}"),
-            base_path("../variance/uploads/{$authorFolder}/{$workFolder}"),
-            base_path("../variance/uploads/{$authorFolder}"),
-            storage_path("app/private/facsimile_queue/{$authorFolder}/{$workFolder}"),
-            storage_path("app/private/facsimile_queue/{$authorFolder}"),
+            $this->artifactPaths->editorialPath("uploads/{$authorFolder}/{$workFolder}"),
+            $this->artifactPaths->editorialPath("uploads/{$authorFolder}"),
+            $this->artifactPaths->legacyMirrorPath("uploads/{$authorFolder}/{$workFolder}"),
+            $this->artifactPaths->legacyMirrorPath("uploads/{$authorFolder}"),
+            $this->artifactPaths->privatePath("facsimile_queue/{$authorFolder}/{$workFolder}"),
+            $this->artifactPaths->privatePath("facsimile_queue/{$authorFolder}"),
         ]);
 
         return $removed;
@@ -1158,7 +1158,7 @@ class VersionController extends Controller
 
     private function facsimileCancelMarkerPath(int $versionId): string
     {
-        return storage_path('app/private/facsimile_cancel/'.$versionId.'.flag');
+        return $this->artifactPaths->facsimileCancelMarker($versionId);
     }
 
     private function setFacsimileCancelMarker(int $versionId): void
@@ -1179,12 +1179,12 @@ class VersionController extends Controller
 
     private function queuePrefixFromFolders(string $authorFolder, string $workFolder, string $versionFolder): string
     {
-        return trim(sprintf('facsimile_queue/%s/%s/%s', $authorFolder, $workFolder, $versionFolder), '/');
+        return trim($this->artifactPaths->facsimileQueueRelative($authorFolder, $workFolder, $versionFolder), '/');
     }
 
     private function deleteVersionPrivateArtifacts(int $versionId): void
     {
-        $backupRoot = storage_path('app/private/facsimile_backups/'.$versionId);
+        $backupRoot = $this->artifactPaths->facsimileBackup($versionId);
         if (is_dir($backupRoot)) {
             File::deleteDirectory($backupRoot);
         }
@@ -1195,8 +1195,8 @@ class VersionController extends Controller
         }
 
         $this->filesystemCleanupService->pruneEmptyDirectories([
-            storage_path('app/private/facsimile_backups'),
-            storage_path('app/private/facsimile_cancel'),
+            $this->artifactPaths->privatePath('facsimile_backups'),
+            $this->artifactPaths->privatePath('facsimile_cancel'),
         ]);
     }
 
@@ -1241,7 +1241,7 @@ class VersionController extends Controller
         }
 
         $baseName = strtolower(sprintf('%s--%s--%s', $authorFolder, $workFolder, $comparison->folder));
-        $relativeDir = "uploads/{$authorFolder}/{$workFolder}/{$versionFolder}";
+        $relativeDir = $this->artifactPaths->facsimileRelative($authorFolder, $workFolder, $versionFolder);
         $filename = sprintf('images_%s_%s.json', $role, $baseName);
 
         return "{$relativeDir}/{$filename}";
@@ -1271,7 +1271,7 @@ class VersionController extends Controller
             $exists = true;
             $updatedAt = $disk->lastModified($relativePath);
         } else {
-            $legacyPath = base_path('../variance/'.$relativePath);
+            $legacyPath = $this->artifactPaths->legacyMirrorPath($relativePath);
             if (is_file($legacyPath)) {
                 $raw = File::get($legacyPath);
                 $exists = true;
@@ -1325,7 +1325,7 @@ class VersionController extends Controller
             return null;
         }
 
-        $relativeDir = "uploads/{$authorFolder}/{$workFolder}/{$versionFolder}";
+        $relativeDir = $this->artifactPaths->facsimileRelative($authorFolder, $workFolder, $versionFolder);
         $disk = Storage::disk('public');
         $imageRel = "{$relativeDir}/{$fileName}";
         if (! $disk->exists($imageRel)) {
@@ -1342,7 +1342,7 @@ class VersionController extends Controller
 
     private function mirrorToLegacy(string $relativeDir, string $fileName, string $contents): void
     {
-        $legacyDir = base_path('../variance/'.$relativeDir);
+        $legacyDir = $this->artifactPaths->legacyMirrorPath($relativeDir);
         if (! is_dir($legacyDir)) {
             File::makeDirectory($legacyDir, 0775, true, true);
         }

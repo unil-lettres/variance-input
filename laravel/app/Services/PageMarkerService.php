@@ -674,7 +674,7 @@ class PageMarkerService
      */
     private function candidateImageDirectories(string $authorFolder, string $workFolder, string $versionFolder): array
     {
-        $relative = "uploads/{$authorFolder}/{$workFolder}/{$versionFolder}";
+        $relative = $this->artifactPaths->facsimileRelative($authorFolder, $workFolder, $versionFolder);
 
         $dirs = [
             $this->artifactPaths->editorialPath($relative),
@@ -1221,8 +1221,7 @@ class PageMarkerService
     {
         $version->loadMissing('work.author');
 
-        $facsimilesPath = storage_path(sprintf(
-            'app/public/uploads/%s/%s/%s',
+        $facsimilesPath = $this->artifactPaths->editorialPath($this->artifactPaths->facsimileRelative(
             $version->work->author->folder,
             $version->work->folder,
             $version->folder

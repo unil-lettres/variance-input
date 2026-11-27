@@ -11,6 +11,50 @@ class MediaWorkflowTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_replacement_and_deletion_remove_only_the_selected_work_media(): void
+    {
+        $user = $this->signInEditor();
+        $work = $this->createEditableWork($user);
+        $directories = [public_path('uploads_images'), base_path('../variance/uploads_images'),
+            public_path('uploads/pdf'), base_path('../variance/uploads/pdf')];
+        $sentinels = [];
+        foreach ($directories as $directory) {
+            File::ensureDirectoryExists($directory);
+            $sentinel = $directory.'/other-'.bin2hex(random_bytes(6));
+            File::put($sentinel, 'other work');
+            $sentinels[] = $sentinel;
+        }
+        $oldPaths = [];
+        for ($generation = 0; $generation < 2; $generation++) {
+            $this->post('/api/works/'.$work->id.'/media', [
+                'vignette' => UploadedFile::fake()->image('cover.png', 20, 20),
+                'pdf' => UploadedFile::fake()->create('notice.pdf', 8, 'application/pdf'),
+            ])->assertOk();
+            $work->refresh();
+            foreach ($oldPaths as $path) {
+                $this->assertFileDoesNotExist($path);
+            }
+            $oldPaths = [
+                $directories[0].'/'.$work->image_url, $directories[1].'/'.$work->image_url,
+                $directories[2].'/'.$work->pdf_url, $directories[3].'/'.$work->pdf_url,
+            ];
+            $this->assertSame(hash_file('sha256', $oldPaths[0]), hash_file('sha256', $oldPaths[1]));
+            $this->assertSame(hash_file('sha256', $oldPaths[2]), hash_file('sha256', $oldPaths[3]));
+        }
+        foreach (['vignette', 'pdf'] as $type) {
+            $this->deleteJson('/api/works/'.$work->id.'/media/'.$type)->assertOk();
+        }
+        foreach ($oldPaths as $path) {
+            $this->assertFileDoesNotExist($path);
+        }
+        $this->assertNull($work->fresh()->image_url);
+        $this->assertNull($work->fresh()->pdf_url);
+        foreach ($sentinels as $path) {
+            $this->assertSame('other work', File::get($path));
+            unlink($path);
+        }
+    }
+
     public function test_media_uploads_are_mirrored_to_legacy_public_paths(): void
     {
         $user = $this->signInEditor();

@@ -115,7 +115,7 @@ class Version extends Model
     public function collectManifestEntries(): array
     {
         $disk = Storage::disk('public');
-        $prefix = "uploads/{$this->work->author->folder}/{$this->work->folder}/{$this->folder}";
+        $prefix = app(ArtifactPaths::class)->facsimileRelative($this->work->author->folder, $this->work->folder, $this->folder);
         if (!$disk->exists($prefix)) {
             return [];
         }

@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\ArtifactPaths;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\File;
@@ -82,7 +83,7 @@ class BackupDatabase extends Command
 
         return $dir !== ''
             ? $dir
-            : storage_path('app/private/db_backups');
+            : app(ArtifactPaths::class)->privatePath('db_backups');
     }
 
     private function backupFileName(string $database): string
