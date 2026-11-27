@@ -283,7 +283,7 @@ labels/numbering, comparison switching, notices, marker alignment and chapter/to
 navigation as separately verified contracts. New tutorial instructions follow the
 actual implemented reader; current instructions remain valid for the legacy reader.
 
-The current preview adopts the supplied brown reader colour, Citadel fonts and
+The current preview adopts the supplied brown interface colour, Citadel fonts and
 compact sidebar/two-pane layout. It provides pane jump links and scoped fragment
 correspondence: source/target IDs are indexed only inside the reader panes, with
 legacy `corresp` and comma-separated fragment links handled without constructing
@@ -385,13 +385,14 @@ screens use document flow and bounded image heights. Zoom instructions overlay
 the desktop image (and reserve space in narrow layouts), so revealing them does
 not change fitted image dimensions. See the current screen-space contract below.
 
-Hiding keeps a visible, labelled reopening button and removes the image controls
-from keyboard navigation. The selected image, expansion and zoom remain in memory;
+Hiding removes the entire image zone, including its close control, with no
+reopening banner or reserved strip. Text page markers reopen the image. The selected image, expansion and zoom remain in memory;
 reopening restores image scroll offsets within the current region's bounds.
 Expansion and hiding retain the text's scroll offset where its new scroll range
-allows it. Focus stays on the activating button; any focused descendant of a panel
-being hidden is moved to that panel's visible toggle. Neither text is removed or
-rewritten, and the opposite panel is independent.
+allows it. Focus on the close button or inside the disappearing panel moves to
+its text region without scrolling. A pane without usable page markers keeps its
+image visible and has no close control, avoiding a one-way action. Neither text
+is removed or rewritten, and the opposite panel is independent.
 
 Following a valid text page marker or chapter reopens its image panel before
 selecting the corresponding image. This preserves the existing promise to display
@@ -521,20 +522,26 @@ reader surface are excluded. The original published DOM and files are untouched.
 Mixed interface/text selections and editing fields retain the browser's normal
 behaviour. Without JavaScript, copying retains the browser's normal formatting.
 
-Transformation highlights use a fixed light-document palette independent of dark
-mode: pale burgundy and underline for visible variants, burgundy/white for an
-active transformation, no background for muted variants. Context/focus outlines
-are not transformation formatting. HTML styles are constructed through CSS
+Transformation highlights retain the legacy semantic palette in both contrast
+modes and rich copied text: deletion red `#cd6d69`, insertion green `#6ead6e`,
+replacement blue `#6293b2`, movement ochre `#b2b162`. Dark text (`#171717`) is
+readable on all four fills. The four labelled transformation buttons carry matching
+colour rules. Selected transformations retain their type colour with an added
+outline; muted variants have no background unless selected. The copy handler reads
+only the dedicated transformation colour properties, excluding page controls,
+reader surface/background and context/focus outlines. HTML styles are constructed through CSS
 properties to preserve the existing strict CSP; no clipboard read permission or
 asynchronous clipboard API is needed. Word's paste policy can still discard
 formatting: actual Word acceptance with Keep Source Formatting remains necessary.
 
-Closing a facsimile reveals a visible **Afficher le fac-similé** label. A five-second
-hint with a gently moving downward hand points to the first fully visible usable
-page marker in that text pane after layout settles. The hint stays outside the
+Closing a facsimile leaves only a five-second animated finger pointing to the
+first fully visible usable page marker after layout settles. There is no visible
+instruction box or reopening banner; its short instruction remains available to
+assistive technology. The hint stays outside the
 copied text, does not take focus or intercept clicks, and disappears on reopening,
 scrolling, resizing or Escape. Reduced motion keeps the hand still. No cue is
-shown when there is no usable visible marker; the labelled reopen button remains.
+shown when no usable marker is visible. Valid markers elsewhere in the text
+remain available for reopening after scrolling.
 The hand is a Unicode UI glyph, not an additional designer-supplied asset.
 
 The isolated browser check is `ops/local-lane/reader-usability-check.cjs`. Supply
@@ -638,7 +645,7 @@ without cropping. On narrower layouts, navigation uses the original separate row
 Number entry, the original-image link and expansion are in a native Options
 disclosure at the lower right. Escape closes it and restores summary focus.
 Expansion increases only that pane's image row while retaining 160px for text.
-Close retains labelled reopening and the page-marker cue. Without JavaScript,
+Close removes the image zone and shows the page-marker finger cue. Without JavaScript,
 close/expansion remain hidden, metadata stays visible and first images readable.
 
 The enhanced desktop shell fills the viewport without a maximum width, outside

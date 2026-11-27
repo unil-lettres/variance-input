@@ -15,8 +15,8 @@ check('No horizontal overflow '+size.width,await p.evaluate(()=>document.documen
 }
 await box.locator('[data-image-next]').focus();await p.keyboard.press('Enter');check('Keyboard next changes image',await box.locator('[data-image-index]').inputValue()==='2');
 await box.locator('[data-image-prev]').focus();await p.keyboard.press('Space');check('Keyboard previous changes image',await box.locator('[data-image-index]').inputValue()==='1');
-await box.locator('[data-image-toggle]').click();check('Closed panel retains labelled reopen',await box.locator('[data-control-label]').first().isVisible()&&(await box.locator('[data-image-toggle]').innerText()).includes('Afficher'));
-await box.locator('[data-image-toggle]').click();check('Reopen restores image and navigation',await box.locator('[data-image-viewport]').isVisible()&&await box.locator('[data-image-next]').isVisible());
+await box.locator('[data-image-toggle]').click();check('Closed panel removes image zone and banner',await box.isHidden());
+await p.locator('[data-reader-text=source] .page-marker[role=button]').first().click();check('Reopen restores image and navigation',await box.locator('[data-image-viewport]').isVisible()&&await box.locator('[data-image-next]').isVisible());
 await p.setViewportSize({width:1440,height:1000});if(engine==='firefox')await p.screenshot({path:path.join(root,'controls-desktop.png')});
 const plain=await ctx.browser().newContext({javaScriptEnabled:false});try{const q=await plain.newPage();await q.goto(p.url(),{waitUntil:'networkidle'});check('No-JavaScript hides close and expansion',await q.locator('[data-image-expand]').evaluateAll(es=>es.length===2&&es.every(e=>e.hidden))&&await q.locator('[data-image-layout-controls]').evaluateAll(es=>es.every(e=>e.hidden)));check('No-JavaScript retains readable first images',await q.locator('[data-facsimile-image]').evaluateAll(es=>es.length===2&&es.every(e=>e.complete&&e.naturalWidth>0)));}finally{await plain.close();}
 check('No JS errors',r.errors.length===0);check('No CSP violations',r.csp.length===0);r.passed=true;

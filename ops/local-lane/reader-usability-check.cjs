@@ -17,10 +17,11 @@ const url='http://127.0.0.1:18182/reader-preview/lane_fixture/reader_fixture/com
 await page.goto(url,{waitUntil:'networkidle'});await page.locator('[data-context-toggle]').click();
 check('Reader responds with both texts',await page.locator('[data-reader-text]').count()===2);
 const source=page.locator('[data-reader-text=source]'),toggle=page.locator('[data-reader-media=source] [data-image-toggle]');
+const reopen=async()=>{const marker=source.locator('.page-marker[role=button]').first();await marker.focus();await page.keyboard.press('Enter');};
 const baseline=await source.innerHTML();
 // Event-level clipboard contracts exercise the actual loaded handler, including
 // partial ancestor selections, rich/plain payloads and native-copy compatibility.
-await source.evaluate(p=>{const fixture=document.createElement('div');fixture.id='copy-fixture';fixture.innerHTML='<p id="copy-p">Avant <em id="copy-em">italique <span id="copy-r" class="span_r">remplacement</span></em> après<span class="page-marker"><span class="page-number">99</span><img src="/variance-design/Navigation-02.svg" alt="page"></span>.</p><p id="copy-second"><strong>Deuxième</strong><br>ligne &amp; fin <span class="span_i reader-variation-muted">atténuée</span><span class="span_d reader-marker-active">active</span><sup>2</sup></p>';p.append(fixture);});
+await source.evaluate(p=>{const fixture=document.createElement('div');fixture.id='copy-fixture';fixture.innerHTML='<p id="copy-p">Avant <em id="copy-em">italique <span id="copy-r" class="span_r">remplacement</span></em> après<span class="page-marker"><span class="page-number">99</span><img src="/variance-design/Navigation-02.svg" alt="page"></span>.</p><p id="copy-second"><strong>Deuxième</strong><br>ligne &amp; fin <span class="span_i reader-variation-muted">atténuée</span><span class="span_d reader-marker-active">active</span><sup>2</sup></p><p id="copy-colours"><span class="span_s">deletion</span> <span class="span_i">insertion</span> <span class="span_r">replacement</span> <span class="span_d">movement</span></p>';p.append(fixture);});
 const original=await source.innerHTML();
 async function copy(spec){return page.evaluate(spec=>{
 const s=window.getSelection();s.removeAllRanges();const r=document.createRange();
@@ -34,14 +35,24 @@ check('Page icon and page number absent',!c.plain.includes('99')&&!c.html.includ
 check('Paragraph and line boundaries retained',c.plain.includes('.\nDeuxième\nligne & fin'));
 check('Original text/emphasis retained',c.html.includes('<em>')&&c.html.includes('<strong>')&&c.html.includes('<sup>2</sup>'));
 check('Highlights preserved without outer grey background',c.marks.some(x=>x.text==='remplacement'&&x.style.includes('background-color'))&&c.html.startsWith('<div style="color: rgb(0, 0, 0);">'));
-check('Active transformation keeps legible highlight',c.marks.some(x=>x.text==='active'&&x.style.includes('color: rgb(255, 255, 255)')));
+check('Active transformation keeps legible highlight',c.marks.some(x=>x.text==='active'&&x.style.includes('color: rgb(23, 23, 23)')));
 check('Muted transformation has no copied highlight',!c.marks.some(x=>x.text==='atténuée'&&x.style.includes('background')));
 check('Clipboard excludes links/IDs/UI attributes',!/<a[ >]|\bid=|\bclass=|\bhref=|\brole=|\bdata-|\baria-/.test(c.html));
 c=await copy({start:'#copy-r',partial:true,a:2,b:8});
 check('Partial selection contains only selected letters',c.plain==='mplace');
 check('Partial selection retains ancestral emphasis and highlight',c.em==='mplace'&&c.marks.some(x=>x.text==='mplace'&&x.style.includes('background')));
+const palette=['rgb(205, 109, 105)','rgb(110, 173, 110)','rgb(98, 147, 178)','rgb(178, 177, 98)'];
+const visibleColours=()=>page.locator('#copy-colours span').evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundColor));
+check('Four legacy transformation colours on screen',JSON.stringify(await visibleColours())===JSON.stringify(palette));
+const coloured=await copy({start:'#copy-colours'});
+check('All four colours preserved in rich copy',palette.every(colour=>coloured.html.includes('background-color: '+colour)));
+await page.locator('#copy-colours .span_r').evaluate(e=>e.classList.add('reader-marker-active'));
+check('Selection outline preserves type colour',JSON.stringify(await visibleColours())===JSON.stringify(palette));
+await page.locator('#copy-colours .span_r').evaluate(e=>e.classList.remove('reader-marker-active'));
+c=await copy({start:'#copy-r',partial:true,a:2,b:8});
 const light=c.html;await page.evaluate(()=>document.body.dataset.readerContrast='dark');c=await copy({start:'#copy-r',partial:true,a:2,b:8});
 check('Dark theme produces same readable document colours',c.html===light);
+check('Dark mode retains four distinct type colours',JSON.stringify(await visibleColours())===JSON.stringify(palette));
 await page.evaluate(()=>delete document.body.dataset.readerContrast);
 c=await copy({start:'.reader-context h1'});check('Selections outside text retain native copy',!c.prevented);
 c=await copy({start:'.reader-context h1',end:'#copy-p'});check('Mixed UI/text selection retains native copy',!c.prevented);
@@ -52,11 +63,13 @@ await page.evaluate(()=>{window.nativeCopy=null;document.addEventListener('copy'
 await page.keyboard.press('Meta+c');await page.waitForTimeout(250);
 const native=await page.evaluate(()=>window.nativeCopy);check('Native Command-C uses cleaned clipboard',native?.plain==='mplace'&&native.prevented&&native.html.includes('background-color'));
 await page.evaluate(()=>{document.querySelector('#copy-fixture').remove();window.getSelection().removeAllRanges();});check('Synthetic copy fixture removed',await source.innerHTML()===baseline);
-await source.evaluate(p=>p.scrollTop=0);await toggle.click();
+await source.evaluate(p=>p.scrollTop=0);await toggle.focus();await page.keyboard.press('Enter');
 await page.waitForTimeout(200);
 let hint=page.locator('.reader-facsimile-hint:not([hidden])');
 check('Closing image shows one temporary hint',await hint.count()===1);
-check('Closed panel has visible labelled reopen control',await toggle.locator('[data-control-label]').isVisible()&&(await toggle.innerText()).includes('Afficher le fac-similé'));
+check('Closed panel leaves no banner or reserved image zone',await toggle.isHidden()&&await page.locator('#reader-source-pane .reader-facsimile-zone').isHidden()&&await source.evaluate(e=>e.clientHeight>=innerHeight-2));
+check('Keyboard closing transfers focus safely to text',await source.evaluate(e=>document.activeElement===e));
+check('Hint has only a visible finger and no box',await hint.evaluate(e=>getComputedStyle(e).borderStyle==='none'&&getComputedStyle(e.querySelector('span:not(.reader-hint-finger)')).position==='absolute'));
 check('Hint points at first visible usable source marker',await source.locator('.reader-hinted-page').count()===1&&await source.locator('.page-marker[role=button]').first().evaluate(n=>n.classList.contains('reader-hinted-page')));
 check('Hint remains outside copied text',await source.locator('.reader-facsimile-hint').count()===0);
 check('Hint does not capture pointer or keyboard',await hint.evaluate(n=>getComputedStyle(n).pointerEvents==='none'&&!n.querySelector('button,a,input')));
@@ -64,13 +77,19 @@ check('Finger animates with normal motion preference',await hint.locator('.reade
 if(engine==='firefox')await page.screenshot({path:path.join(root,'hint-desktop.png')});
 await source.locator('.reader-hinted-page').click();check('Clicking suggested page reopens image and dismisses hint',await page.locator('#reader-image-panel-source').isVisible()&&await hint.count()===0);
 await toggle.click();await page.waitForTimeout(150);await page.keyboard.press('Escape');check('Escape dismisses hint without reopening image',await hint.count()===0&&await page.locator('#reader-image-panel-source').isHidden());
-await toggle.click();// The hint must remain readable without motion.
+await reopen();// The hint must remain readable without motion.
 await page.emulateMedia({reducedMotion:'reduce'});await toggle.click();await page.waitForTimeout(150);
 check('Reduced motion keeps finger still',await hint.locator('.reader-hint-finger').evaluate(n=>getComputedStyle(n).animationName==='none'));
 await page.waitForTimeout(5100);check('Hint expires after five seconds',await hint.count()===0&&await source.locator('.reader-hinted-page').count()===0);
-await toggle.click();await toggle.click();await page.waitForTimeout(150);await source.evaluate(p=>p.dispatchEvent(new Event('scroll')));check('Scrolling dismisses stale pointer',await hint.count()===0);
-await toggle.click();await source.evaluate(p=>p.querySelectorAll('.page-marker').forEach(n=>n.setAttribute('role','presentation')));await toggle.click();await page.waitForTimeout(150);check('No hint when visible markers cannot open images',await hint.count()===0);
+await reopen();await toggle.click();await page.waitForTimeout(150);await source.evaluate(p=>p.dispatchEvent(new Event('scroll')));check('Scrolling dismisses stale pointer',await hint.count()===0);
+await reopen();await source.evaluate(p=>p.querySelectorAll('.page-marker').forEach(n=>n.setAttribute('role','presentation')));await toggle.click();await page.waitForTimeout(150);check('No hint when visible markers cannot open images',await hint.count()===0);
 await page.goto(url,{waitUntil:'networkidle'});await page.locator('[data-context-toggle]').click();await page.setViewportSize({width:390,height:844});await toggle.scrollIntoViewIfNeeded();await toggle.click();await page.waitForTimeout(150);check('Phone layout has no horizontal overflow',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-check('Phone retains explicit reopen control',await toggle.locator('[data-control-label]').isVisible());
+check('Phone has no reopening banner',await toggle.isHidden()&&await page.locator('#reader-source-pane .reader-facsimile-zone').isHidden());
+await reopen();check('Phone page marker reopens image by keyboard',await page.locator('#reader-image-panel-source').isVisible());
+// Browser-only response fixture: a panel without usable markers must not offer
+// a close action from which the user cannot recover. No corpus file is changed.
+await page.route(url,async route=>{const response=await route.fetch();await route.fulfill({response,body:(await response.text()).replaceAll('class="page-marker"','class="inert-test-marker"')});});
+await page.goto(url,{waitUntil:'networkidle'});
+check('No-marker panel keeps image and omits one-way close',await page.locator('#reader-image-panel-source').isVisible()&&await toggle.isHidden());
 check('No JavaScript errors',out.errors.length===0);check('No CSP violations',out.csp.length===0);check('No external requests',out.external.length===0);out.passed=true;
 }finally{if(context)await context.close();check('Owned browser exited',owned().length===0);fs.writeFileSync(path.join(root,engine+'.json'),JSON.stringify(out,null,2));console.log(JSON.stringify({engine,checks:out.checks.length,errors:out.errors,csp:out.csp}));}})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -17,6 +17,9 @@ for(let n=0;n<receipt.database.views.length;n++){
  const detail={href:view.href,textLengths:{},pages:view.pages};
  for(const role of ['source','target']){
   const text=p.locator('[data-reader-text='+role+']'),box=p.locator('[data-reader-media='+role+']'),img=box.locator('[data-facsimile-image]');
+  const colours=await text.evaluate(e=>Object.fromEntries(['s','i','r','d'].map(k=>[k,[...e.querySelectorAll('.span_'+k)].find(n=>!n.classList.contains('reader-variation-muted'))]).filter(([,n])=>n).map(([k,n])=>[k,getComputedStyle(n).backgroundColor])));
+  const expected={s:'rgb(205, 109, 105)',i:'rgb(110, 173, 110)',r:'rgb(98, 147, 178)',d:'rgb(178, 177, 98)'};
+  check(n+' '+role+' real transformation colours',Object.entries(colours).length>0&&Object.entries(colours).every(([k,v])=>v===expected[k]));
   detail.textLengths[role]=(await text.innerText()).length;check(n+' '+role+' substantial text',detail.textLengths[role]>10000);
   check(n+' '+role+' first facsimile',await img.evaluate(i=>i.complete&&i.naturalWidth>0&&!i.hidden));
   await box.locator('summary').click();
@@ -26,7 +29,7 @@ for(let n=0;n<receipt.database.views.length;n++){
    check(n+' '+role+' image '+index,true);
   }
   await box.locator('summary').click();await box.locator('[data-image-toggle]').click();
-  check(n+' '+role+' image closes',!await box.locator('[data-image-panel]').isVisible());
+  check(n+' '+role+' image closes without banner',!await box.locator('[data-image-panel]').isVisible()&&await box.isHidden());
   const marker=text.locator('.page-marker[role=button]').first();const index=await marker.getAttribute('data-image-name');await marker.click();
   await p.waitForFunction(role=>{const b=document.querySelector('[data-reader-media='+role+']'),i=b.querySelector('[data-facsimile-image]');return !b.querySelector('[data-image-panel]').hidden&&i.complete&&i.naturalWidth>0&&!i.hidden;},role);
   check(n+' '+role+' page marker restores matching image',await box.locator('[data-image-index]').inputValue()===String(Number(index)));

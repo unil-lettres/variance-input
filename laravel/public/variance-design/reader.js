@@ -162,6 +162,7 @@
         const finger = document.createElement('span');
         finger.className = 'reader-hint-finger';finger.textContent = '☟';finger.setAttribute('aria-hidden', 'true');
         const hintLabel = document.createElement('span');
+        hintLabel.className = 'visually-hidden';
         hintLabel.textContent = 'Cliquez sur un numéro de page pour afficher le fac-similé.';
         hint.append(hintLabel, finger);document.body.append(hint);
         const clearHint = () => {
@@ -199,13 +200,13 @@
             clearHint();
             updateLayout(() => {
                 // Keep keyboard focus outside the subtree being hidden.
-                if (!visible && panel.contains(document.activeElement)) visibility.focus({preventScroll:true});
+                if (!visible && (panel.contains(document.activeElement) || document.activeElement === visibility)) text.focus({preventScroll:true});
                 panel.hidden = !visible;
                 visibility.setAttribute('aria-expanded', String(visible));
                 const label = visible ? 'Masquer le fac-similé' : 'Afficher le fac-similé';
                 visibility.querySelector('[data-control-label]').textContent = label+' ';
                 visibility.title = label;
-                visibility.querySelector('[data-control-label]').classList.toggle('visually-hidden', visible);
+                visibility.hidden = !visible;
                 visibility.dataset.imageHidden = String(!visible);
                 expand.disabled = !visible;
             });
@@ -310,6 +311,10 @@
                 marker.setAttribute('aria-label', `Afficher le fac-similé ${role === 'source' ? 'source' : 'cible'}, image ${index}`);
             }
         }
+        // Without a valid page marker there is no way to reopen this pane.
+        // Keep its facsimile visible rather than offering a one-way close.
+        const close = document.querySelector(`[data-reader-media="${role}"] [data-image-toggle]`);
+        if (close && !pane.querySelector('.page-marker[role=button]')) close.hidden = true;
         for (const element of pane.querySelectorAll('[id]')) {
             if (!markers.has(element.id)) markers.set(element.id, []);
             markers.get(element.id).push(element);

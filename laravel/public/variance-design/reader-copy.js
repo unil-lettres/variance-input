@@ -5,7 +5,7 @@
     const blocks = new Set(['P', 'DIV', 'SECTION', 'BLOCKQUOTE', 'H1', 'H2', 'H3', 'H4']);
     // Build a separate clipboard tree from the selected source nodes. Starting at
     // the pane preserves formatting inherited from a partially selected ancestor.
-    // No source attributes, links, page controls or display palette are exported.
+    // No source attributes, links, page controls or reader surface styling are exported.
     const excerpt = (node, range, output) => {
         if (!range.intersectsNode(node)) return '';
         if (node.nodeType === Node.TEXT_NODE) {
@@ -19,10 +19,11 @@
         if (node.tagName === 'BR') {output.append(document.createElement('br'));return '\n';}
         const tag = emphasis.has(node.tagName) ? node.tagName.toLowerCase() : blocks.has(node.tagName) ? (['DIV', 'SECTION'].includes(node.tagName) ? 'div' : 'p') : 'span';
         const copy = document.createElement(tag);
-        if (node.matches('.reader-marker-active') && node.matches('.span_s, .span_i, .span_d, .span_r')) {
-            copy.style.backgroundColor = '#663030';copy.style.color = '#ffffff';
-        } else if (node.matches('.span_s, .span_i, .span_d, .span_r') && !node.classList.contains('reader-variation-muted')) {
-            copy.style.backgroundColor = '#f4e9e9';copy.style.textDecoration = 'underline';
+        if (node.matches('.span_s, .span_i, .span_d, .span_r')
+            && (!node.classList.contains('reader-variation-muted') || node.classList.contains('reader-marker-active'))) {
+            const style = getComputedStyle(node);
+            copy.style.backgroundColor = style.getPropertyValue('--reader-variant').trim();
+            copy.style.color = style.getPropertyValue('--reader-variant-text').trim();
         }
         let plain = '';
         for (const child of node.childNodes) plain += excerpt(child, range, copy);
