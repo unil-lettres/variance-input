@@ -5,7 +5,7 @@
   "productionTarget": false,
   "dataKind": "synthetic-only",
   "runtimeImages": {
-    "laravel": "sha256:091ab34723c901dbee85734ddc801658547179333a5e9890fc5b7a5890bf273d",
+    "laravel": "sha256:62262f35f8a0239d04cfdf265a385f980b80e56c41b238e76dccbb9adf1b1b93",
     "medite": "sha256:bfadd8f89d1ea7682fcbf862c27d7d57177448cf24a0f99b52cdabce239f0a3b",
     "reader": "sha256:695ac4410ffc4ceef9c99a7b4238016224a672499a85ce3d0228e0481d9527ce",
     "web": "sha256:8868acb3a21fb06f2c0b633972b5861d35563ac52dde29d029f45d09d7449387",

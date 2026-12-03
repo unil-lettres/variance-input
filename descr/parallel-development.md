@@ -6,11 +6,20 @@ not authorize a production/staging rollout, data migration or legacy retirement.
 
 ## Two independent worktrees
 
+The durable remote tracks are `maintenance/production` and
+`refactor/laravel-reader-20261124`. December 3 maintenance includes the accepted
+HTTP Foundation 7.4.23 hotfix; the refactor already includes that version.
+Commit source changes on the appropriate track and publish the branch explicitly.
+Do not merge the refactor into production to deliver a hotfix. Existing `main`
+and `development` references are historical integration/release lines with image
+publishing workflows; branch publication alone does not authorize a deployment.
+
+
 Paths below are relative to the canonical `variance-input` checkout.
 
 | Purpose | Worktree | Branch | Local address |
 | --- | --- | --- | --- |
-| Current production hotfixes | `.worktrees/production-maintenance` | `maintenance/production-baseline-20261124` | `http://127.0.0.1:18181` |
+| Current production hotfixes | `.worktrees/production-maintenance` | `maintenance/production` | `http://127.0.0.1:18181` |
 | Laravel reader replacement | `.worktrees/reader-refactor` | `refactor/laravel-reader-20261124` | `http://127.0.0.1:18182` |
 
 Maintenance combines the production Laravel source `230e09e`, Medite source
@@ -24,7 +33,8 @@ The refactor worktree starts from development `6795960` with the source changes
 from the separately tested November 24 #108 candidate, including PHP 8.3.37 and
 the legacy upload-progress pool setting. This is a development baseline, not a
 production-approved release or complete security clearance. The legacy reader
-still runs in this lane for comparison; its Laravel replacement is not implemented.
+still runs in this lane for comparison; the Laravel replacement is implemented
+locally and remains under development and qualification.
 
 The two worktrees share Git object history only. Each has separate container
 names, private application network, MariaDB volume, Redis, queue workers,
@@ -32,6 +42,11 @@ scheduler, credentials, session namespace, runtime files and upload trees.
 Application containers have no external default route. Only a credential-free
 relay joins an ingress network and publishes a localhost port. The explicit
 subnets avoid the local Docker daemon's exhausted automatic address pool.
+
+The maintenance lane now selects the December 3 Symfony-only candidate image
+verified in production (native config68c1efb9; Desktop representation62262f35).
+Its runtime/source baseline retains PHP8.3.36 and the captured production overlays.
+Existing local data is preserved; the next explicit lane start applies these pins.
 
 ## Start, check and stop
 
