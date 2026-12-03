@@ -6,11 +6,20 @@ not authorize a production/staging rollout, data migration or legacy retirement.
 
 ## Two independent worktrees
 
+The durable remote tracks are `maintenance/production` and
+`refactor/laravel-reader-20261124`. December 3 maintenance includes the accepted
+HTTP Foundation 7.4.23 hotfix; the refactor already includes that version.
+Commit source changes on the appropriate track and publish the branch explicitly.
+Do not merge the refactor into production to deliver a hotfix. Existing `main`
+and `development` references are historical integration/release lines with image
+publishing workflows; branch publication alone does not authorize a deployment.
+
+
 Paths below are relative to the canonical `variance-input` checkout.
 
 | Purpose | Worktree | Branch | Local address |
 | --- | --- | --- | --- |
-| Current production hotfixes | `.worktrees/production-maintenance` | `maintenance/production-baseline-20261124` | `http://127.0.0.1:18181` |
+| Current production hotfixes | `.worktrees/production-maintenance` | `maintenance/production` | `http://127.0.0.1:18181` |
 | Laravel reader replacement | `.worktrees/reader-refactor` | `refactor/laravel-reader-20261124` | `http://127.0.0.1:18182` |
 
 Maintenance combines the production Laravel source `230e09e`, Medite source
