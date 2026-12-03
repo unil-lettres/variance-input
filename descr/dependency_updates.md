@@ -96,18 +96,28 @@ docker compose up -d
 
 The authoritative cadence is in unil-ops `data/operations/schedules.json`:
 
-- `variance-dependency-triage-weekly`: review security alerts, new/stale Dependabot PRs, failed checks, paused updates and unresolved upstream advisories. Escalate urgent security fixes when discovered rather than waiting for the monthly cycle.
-- `variance-dependency-maintenance-monthly`: review the monthly update batches, Laravel 13.x releases and runtime support windows; audit Composer, npm, Poetry and the complete installed Medite package set, including pip and any Flask/Celery/Redis or tooling packages outside the selected lock. Check container and GitHub Actions changes too.
+- `variance-dependency-triage-weekly`: briefly classify security alerts, new/stale Dependabot PRs, failed checks, paused updates and unresolved upstream advisories into no action, next routine batch, or urgent work. Escalate urgent security fixes when discovered rather than waiting for the quarterly cycle.
+- `variance-dependency-maintenance-monthly` (legacy ID retained): quarterly review of accumulated compatible update batches, Laravel 13.x releases and runtime support windows; audit Composer, npm, Poetry and the complete installed Medite package set, including pip and any Flask/Celery/Redis or tooling packages outside the selected lock. Check container and GitHub Actions changes too.
+
+Operator decision November 16, 2026: use March 1, June 1, September 1 and
+December 1 review/preparation anchors, first December 1, 2026, staggered from
+Lumières. See unil-ops `docs/runbooks/projects.md#application-dependency-cadence`.
+These are planning anchors, not deployment appointments. Existing security work
+under #108/#283 retains its urgency. Dependabot's monthly PR generation and its
+runtime constraints remain unchanged; monthly generation is not a monthly
+merge/deployment obligation.
 
 These are attended review obligations displayed by Operations, not unattended merge/deployment jobs or notification subscriptions. Keep successful automated runs in their normal logs. Reuse the existing operation for unresolved work; create a later dated operation only for an actual attended release or exceptional finding. Record completion and advance the next due date only after the review is performed.
 
 A routine review with no changes needs no rebuild or deployment. For a candidate, run CI and the relevant browser/editorial checks, deploy to staging, and promote its exact tested image digests through an agreed production window with recovery prepared. Preserve service identity when reviewing internal image references: Laravel and Medite use different artifacts in the same registry repository. Never treat a digest update as proof of compatibility.
 
-## Monthly Operating Procedure
+<a id="monthly-operating-procedure"></a>
 
-Use this sequence for the normal monthly cycle:
+## Quarterly Operating Procedure
 
-1. Let Dependabot open the `application` and `infrastructure` PRs against `development`.
+Use this sequence for the quarterly routine batch, or an earlier security batch:
+
+1. Review the current `application` and `infrastructure` PRs generated monthly by Dependabot against `development`; reconcile superseded candidates before qualification.
 2. Review release notes and lockfile changes before merging.
 3. Merge the lower-risk PR first:
    `infrastructure` when it is limited to patch/minor base image or action bumps, otherwise `application` first.

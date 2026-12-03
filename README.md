@@ -20,6 +20,23 @@ Useful documentation:
 - `descr/deployment_notes.md`
 - `descr/laravel_current_code_map.md`
 
+## Production maintenance and refactor tracks
+
+Use the separate worktrees for current maintenance and development:
+
+| Purpose | Branch | Worktree | Local port |
+| --- | --- | --- | --- |
+| Production hotfixes | `maintenance/production` | `.worktrees/production-maintenance` | 18181 |
+| Laravel reader refactor | `refactor/laravel-reader-20261124` | `.worktrees/reader-refactor` | 18182 |
+
+Each lane has its own private state and database volume. Follow
+`descr/parallel-development.md` **in the selected worktree** and its
+`ops/local-lane/lane.py` launcher. Preserve `.lane/` and the database volumes;
+never substitute production credentials or data. The maintenance source records
+the December 3 HTTP Foundation 7.4.23 hotfix; refactor readiness is separate.
+`main` and `development` retain image-publishing workflows: do not use them as
+shortcuts for the two active tracks. Publishing a branch does not deploy a VM.
+
 ## Quick Start
 
 ```bash
