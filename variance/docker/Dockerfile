@@ -68,6 +68,7 @@ RUN export CFLAGS="$PHP_CFLAGS" CPPFLAGS="$PHP_CPPFLAGS" LDFLAGS="$PHP_LDFLAGS" 
  && make -j2 && make install INSTALL_ROOT=/tmp/php-install
 
 FROM legacy_base
+COPY config/zz-upload-progress.conf /usr/local/etc/php-fpm.d/zz-upload-progress.conf
 RUN rm /usr/local/lib/php/extensions/no-debug-non-zts-20190902/*.so
 COPY --from=php259_builder /tmp/php-install/usr/local/bin/ /usr/local/bin/
 COPY --from=php259_builder /tmp/php-install/usr/local/sbin/ /usr/local/sbin/
