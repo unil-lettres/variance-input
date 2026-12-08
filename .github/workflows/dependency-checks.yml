@@ -218,4 +218,4 @@ jobs:
         run: |
           image=$(cat "$RUNNER_TEMP/variance-image.id")
           docker run --rm --network none --entrypoint php-fpm "$image" -tt > "$RUNNER_TEMP/reader-fpm.txt" 2>&1
-          grep -E 'php_admin_flag\[session.upload_progress.enabled\] = (off|0|false)' "$RUNNER_TEMP/reader-fpm.txt"
+          grep -E 'php_admin_value\[session[.]upload_progress[.]enabled\] = 0$' "$RUNNER_TEMP/reader-fpm.txt"
