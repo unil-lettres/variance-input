@@ -202,4 +202,20 @@ jobs:
         run: |
           image=$(cat "$RUNNER_TEMP/variance-image.id")
           docker run --rm --network none --entrypoint python "$image" -m pip check
-          docker run --rm --network none --entrypoint python "$image" -c 'import ssl; assert ssl.OPENSSL_VERSION.split()[1] == "3.5.10"; ssl.create_default_context(); assert ssl.RAND_status(); print(ssl.OPENSSL_VERSION)'
+          docker run --rm --network none --entrypoint /opt/poetry/venv/bin/python "$image" -m pip check
+          docker run --rm --network none --entrypoint /opt/poetry/venv/bin/python "$image" -c 'import filelock; assert filelock.__version__ == "4.3.0"'
+          docker run --rm --network none --entrypoint python "$image" -c 'import platform, ssl; assert platform.python_version() == "3.12.16"; assert ssl.OPENSSL_VERSION.split()[1] == "3.5.10"; ssl.create_default_context(); assert ssl.RAND_status(); print(ssl.OPENSSL_VERSION)'
+
+      - name: Check built Laravel runtime and worker signal support
+        if: matrix.name == 'laravel'
+        run: |
+          image=$(cat "$RUNNER_TEMP/variance-image.id")
+          docker run --rm --network none --entrypoint php "$image" -r 'exit(PHP_VERSION === "8.3.37" && extension_loaded("pcntl") ? 0 : 1);'
+          docker run --rm --network none --entrypoint php-fpm "$image" -t
+
+      - name: Check integrated reader upload-progress containment
+        if: matrix.name == 'variance-app'
+        run: |
+          image=$(cat "$RUNNER_TEMP/variance-image.id")
+          docker run --rm --network none --entrypoint php-fpm "$image" -tt > "$RUNNER_TEMP/reader-fpm.txt" 2>&1
+          grep -E 'php_admin_flag\[session.upload_progress.enabled\] = (off|0|false)' "$RUNNER_TEMP/reader-fpm.txt"
