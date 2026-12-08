@@ -33,18 +33,31 @@ Follow `descr/parallel-development.md` and `ops/local-lane/lane.py` in the selec
 worktree. Each lane owns its private state and database volume; preserve `.lane/`
 and never substitute production credentials, queues or mounts.
 
-The accepted December 8 maintenance hotfix is recorded in source commit
-`eaf48013879754bc71f880538fa235c0c6082a88`: Laravel 13.45.0, HTTP Foundation/kernel 7.4.25,
-routing/mailer/mime 7.4.24 and prompts 0.3.25. Its exact lockfile and regression
-fixtures passed 167 tests / 893 assertions in local and native AMD64 qualification.
-The delivered image was derived from the existing runtime; a rebuild from source
-must still reconcile the deployed overlays and pass its own qualification.
+The afternoon December 8 production promotion uses accepted source
+`b5cc2bb06c1d228c8ef0aae03b8d5cd1db0aeb3a`: Laravel 13.45.0/PHP 8.3.37,
+Medite Python 3.12.16 and the PHP 7.4.33 reader with its minimal security backport,
+Composer autostart disabled and upload-progress protection. Main merge
+`7a5d6e3559eabcdb38b8af05e8edfd0872fb342f` (PR #40) has the same source tree.
+Production uses the exact immutable images accepted in staging, not substituted
+post-merge rebuilds. Operational validation and recovery evidence belong to #108.
 
-The reader-refactor and documentation tracks retain their distinct dependency
-locks. They are not the accepted production baseline; reconcile maintenance
-security fixes before a future release. Existing draft PRs are not completed by
-this hotfix. `main` and `development` retain image-publishing workflows and are
-not shortcuts for these worktrees. Branch publication does not deploy a VM.
+This checkout remains the **documentation track**. The maintenance worktree
+retains the morning hotfix source `eaf48013879754bc71f880538fa235c0c6082a88` and
+its isolated local runtime; reconcile it against the newly promoted baseline
+before preparing another hotfix. Do not treat an unchanged local image as the
+current production image or reset local data to synchronize a checkout.
+
+The reader-refactor branch received its separately qualified security updates
+through PRs #38 and #39 and is at `bf93337ee03690a0e5c2781921dbb0774c49600f`.
+It retains its own dependency lock, reader changes and isolated data. That work
+has not been deployed. Continue from its existing worktree and reconcile future
+maintenance changes explicitly; production promotion does not validate the new
+reader's migration or native user journeys.
+
+`main` and `development` trigger image publication. Publishing a branch does not
+deploy a VM; do not merge merely to refresh a local checkout. Keep source commits,
+image digests, host overlays and local lane state distinct. Internal recovery
+coordinates are in the private operations documentation.
 
 ## Quick Start
 

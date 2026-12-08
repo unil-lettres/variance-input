@@ -1,5 +1,12 @@
 # Variance: PHP runtime reconciliation
 
+This file preserves the PHP259 construction history of this documentation branch.
+The current December 8 promoted baseline is source `b5cc2bb` / main `7a5d6e3`,
+with Laravel PHP 8.3.37 and separately qualified Medite/reader images. See the
+root README and Operations #108 for the current release; references below to
+PHP 8.3.36, older application releases or staged candidates are historical.
+Do not replay those pins or overlays over the current production runtime.
+
 Operations #259 records deployment and acceptance. This branch reconciles the
 application and construction sources; it does not deploy them. The PHP 8.3
 Dockerfile uses the verified 8.3.36 official manifest digest and asserts the
