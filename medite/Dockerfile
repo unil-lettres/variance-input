@@ -20,11 +20,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 # ---------- system deps + Poetry ----------
 RUN apt-get update && \
     # Preserve the reviewed security-library baseline of this pinned base.
-    # Debian trixie security versions reviewed on 2026-11-24.
+    # Debian trixie security versions rechecked on 2026-12-08.
     apt-get install -y --no-install-recommends \
-        openssl=3.5.9-1~deb13u1 \
-        libssl3t64=3.5.9-1~deb13u1 \
-        openssl-provider-legacy=3.5.9-1~deb13u1 \
+        openssl=3.5.10-1~deb13u1 \
+        libssl3t64=3.5.10-1~deb13u1 \
+        openssl-provider-legacy=3.5.10-1~deb13u1 \
         libpcre2-8-0=10.46-1~deb13u3 \
         git build-essential curl default-jre-headless && \
     # Refresh inherited/runtime packages within the same Debian release.
