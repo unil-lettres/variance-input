@@ -2,8 +2,10 @@
 
 Operations #259 records deployment and acceptance. This branch reconciles the
 application and construction sources; it does not deploy them. The PHP 8.3
-Dockerfile uses the verified 8.3.36 official manifest digest and asserts the
-version. The separately retained runtime-overlay.Dockerfile documents the
+Dockerfile now uses the verified 8.3.37 official manifest digest and asserts the
+version. This security refresh supersedes 8.3.36 for new builds while retaining
+the earlier PHP259 remediation. Historical deployment/recovery identities below
+remain unchanged. The separately retained runtime-overlay.Dockerfile documents the
 source-verified binary overlay used in the attended maintenance. A fresh source
 build has a different image identity and must be qualified before deployment.
 
@@ -48,3 +50,15 @@ authoritative in Operations. Equivalent source trees in this repository:
 | `9ef9cb804a27d741b02e2c339eac9f06ea133eb2` | `21e29bcb8483112fad5f4ca732adfb676afd3fd2` |
 | `b89a28bb79da4497e00f0a761717d05fdd792872` | `2e354e20b672d2c7fe42595f805cab1c0b060342` |
 | `44da0651107a614de7601f075217a109066b4479` | `d9e4be7b69b88f27ed103123a4180640422450d2` |
+
+## Temporary upload-progress containment
+
+The integrated reader FPM pool disables `session.upload_progress.enabled` with
+an administrative flag in `variance/docker/config/zz-upload-progress.conf`.
+Ordinary multipart uploads and explicit application sessions remain separate
+features. This closes the unused upload-progress input path described in
+[CVE-2026-126714](https://github.com/php/php-src/security/advisories/GHSA-fm2m-fjf5-v3cp);
+it does not patch PHP, make file-based sessions atomic, or restore PHP7.4 support.
+Existing deployments require explicit configuration delivery and FPM request-SAPI
+verification; a repository edit alone does not change a running pool. Preserve
+the October backport and use the current Operations recovery boundary.

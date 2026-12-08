@@ -1,11 +1,12 @@
 ############################################################
 #  Laravel PHP-FPM + Node 22 image, ready for MariaDB
 ############################################################
-FROM php:8.3.36-fpm@sha256:d0dea3f5d95314eac94a732469f4cf0ee658a22c2ce3f2612272b9d5b42d1a72
-RUN php -r 'exit(PHP_VERSION === "8.3.36" ? 0 : 1);'
+FROM php:8.3.37-fpm@sha256:bcd9567f14a6e324bab4cef05ed58011687064402dec1920a83f56e54e79756b
+RUN php -r 'exit(PHP_VERSION === "8.3.37" ? 0 : 1);'
 
 # 1) System packages + Node + PHP extensions
-RUN apt-get update && apt-get install -y \
+# Refresh packages inherited from the pinned PHP base within Debian trixie.
+RUN apt-get update && apt-get upgrade -y && apt-get install -y \
       git unzip curl mariadb-client \
       libzip-dev libjpeg-dev libpng-dev libfreetype6-dev \
       libmagickwand-dev imagemagick \
@@ -17,6 +18,9 @@ RUN apt-get update && apt-get install -y \
   && docker-php-ext-install gd zip pdo pdo_mysql \
   && pecl install imagick \
   && docker-php-ext-enable imagick
+
+# Queue workers need pcntl for graceful signals and configured job timeouts.
+RUN docker-php-ext-install pcntl
 
 # 2) Composer (copied from official image)
 COPY --from=composer:2.9.8@sha256:b09bccd91a78fe8a9ab4b33d707b862e8fe54fec17782e32683ad2a69c46867d /usr/bin/composer /usr/bin/composer

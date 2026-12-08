@@ -1,7 +1,8 @@
 # ─────────────────────────────────────────
 #  medite/Dockerfile
 # ─────────────────────────────────────────
-FROM python:3.12.14-slim@sha256:44ff437bba879d4941b710a369a8f19266aea34b29002807f0c487fabc9eec9b
+FROM python:3.12.16-slim@sha256:37fc60d303cb9294d3718b5b48998a0210bb1c73611c1399ef5eb7964c0536e5
+RUN python -c 'import platform; assert platform.python_version() == "3.12.16"'
 
 # Refresh the installer inherited from the base image before installing packages.
 # pip is outside poetry.lock; keep its security baseline explicit.
@@ -18,15 +19,16 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 # ---------- system deps + Poetry ----------
 RUN apt-get update && \
-    # Refresh the four vulnerable binaries inherited from the pinned base.
+    # Preserve the reviewed security-library baseline of this pinned base.
     # Debian trixie security versions rechecked on 2026-12-08.
-    # The earlier OpenSSL security revision is no longer in the live archive.
     apt-get install -y --no-install-recommends \
         openssl=3.5.10-1~deb13u1 \
         libssl3t64=3.5.10-1~deb13u1 \
         openssl-provider-legacy=3.5.10-1~deb13u1 \
         libpcre2-8-0=10.46-1~deb13u3 \
         git build-essential curl default-jre-headless && \
+    # Refresh inherited/runtime packages within the same Debian release.
+    apt-get upgrade -y && \
     rm -rf /var/lib/apt/lists/*
 
 # Separate, fully pinned build tooling; no moving installer script.

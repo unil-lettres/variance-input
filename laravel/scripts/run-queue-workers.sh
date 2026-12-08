@@ -77,6 +77,7 @@ write_heartbeat() {
 }
 
 cleanup() {
+  trap '' SIGINT SIGTERM
   shutdown_requested=1
   echo "Stopping queue workers..." >&2
   for pid in "${worker_pids[@]:-}"; do
@@ -94,6 +95,7 @@ cleanup() {
   fi
   rm -f "${HEARTBEAT_FILE}" 2>/dev/null || true
   wait || true
+  exit 0
 }
 
 trap cleanup SIGINT SIGTERM
@@ -102,6 +104,17 @@ start_worker() {
   local index="$1"
   local worker_name="laravel-queue-${index}"
   local restart_delay="${QUEUE_WORKER_RESTART_DELAY:-2}"
+  local wp=""
+
+  stop_worker() {
+    trap '' SIGINT SIGTERM
+    shutdown_requested=1
+    if [ -n "${wp}" ] && kill -0 "${wp}" 2>/dev/null; then
+      kill -TERM "${wp}" 2>/dev/null || true
+      wait "${wp}" || true
+    fi
+  }
+  trap stop_worker SIGINT SIGTERM
 
   while true; do
     if [ "${shutdown_requested}" -eq 1 ]; then
@@ -110,7 +123,7 @@ start_worker() {
 
     log "Starting ${worker_name}..."
     "${PHP_BIN}" "${PHP_INI_ARGS[@]}" artisan queue:work "${ARGS[@]}" --name="${worker_name}" &
-    local wp="$!"
+    wp="$!"
     worker_pids[$index]="${wp}"
 
     set +e
@@ -145,4 +158,11 @@ write_heartbeat
 ) &
 heartbeat_pid="$!"
 
+set +e
 wait
+status=$?
+set -e
+if [ "${shutdown_requested}" -eq 1 ]; then
+  exit 0
+fi
+exit "${status}"
