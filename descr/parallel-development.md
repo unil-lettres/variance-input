@@ -7,8 +7,11 @@ not authorize a production/staging rollout, data migration or legacy retirement.
 ## Two independent worktrees
 
 The durable remote tracks are `maintenance/production` and
-`refactor/laravel-reader-20261124`. December 3 maintenance includes the accepted
-HTTP Foundation 7.4.23 hotfix; the refactor already includes that version.
+`refactor/laravel-reader-20261124`. The accepted December 8 maintenance hotfix
+is recorded in `eaf48013879754bc71f880538fa235c0c6082a88`: Laravel 13.45.0,
+HTTP Foundation/kernel 7.4.25 and routing/mailer/mime 7.4.24. The refactor retains
+its separately qualified November dependency lock; it is not the production
+baseline and must reconcile these fixes before a later release.
 Commit source changes on the appropriate track and publish the branch explicitly.
 Do not merge the refactor into production to deliver a hotfix. Existing `main`
 and `development` references are historical integration/release lines with image
@@ -43,10 +46,13 @@ Application containers have no external default route. Only a credential-free
 relay joins an ingress network and publishes a localhost port. The explicit
 subnets avoid the local Docker daemon's exhausted automatic address pool.
 
-The maintenance lane now selects the December 3 Symfony-only candidate image
-verified in production (native config68c1efb9; Desktop representation62262f35).
-Its runtime/source baseline retains PHP8.3.36 and the captured production overlays.
-Existing local data is preserved; the next explicit lane start applies these pins.
+The maintenance lane selects the accepted December 8 Laravel hotfix image
+(native configuration `9a25a023`, Docker Desktop OCI index `e513e7a9`). The index,
+platform manifest and configuration digest were checked against the qualified
+archive. PHP 8.3.36 and the captured production overlays remain unchanged.
+The December 3 image is retained for recovery. Local configuration validation
+passed without restarting containers; the next explicit maintenance-lane start
+applies the new pin while preserving local data.
 
 ## Start, check and stop
 
