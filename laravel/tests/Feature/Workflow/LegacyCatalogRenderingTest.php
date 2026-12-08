@@ -281,6 +281,17 @@ class LegacyCatalogRenderingTest extends TestCase
         $this->defineLegacyCatalogConstants();
 
         $cnx = DB::connection()->getPdo();
+        if ($cnx->getAttribute(\PDO::ATTR_DRIVER_NAME) === 'sqlite') {
+            // The deployed catalogue uses MariaDB's PCRE REGEXP_SUBSTR.
+            // Supply that SQL function only for the SQLite rendering fixture.
+            $cnx->sqliteCreateFunction('REGEXP_SUBSTR', static function (?string $subject, string $pattern): ?string {
+                if ($subject === null) {
+                    return null;
+                }
+                return preg_match('~' . str_replace('~', '\\~', $pattern) . '~u', $subject, $matches) === 1
+                    ? $matches[0] : '';
+            }, 2);
+        }
         $catalogSectionTitle = $catalogGroup === 'allographic' ? 'Réécritures allographiques' : 'Catalogue';
         $catalogWorkIds = $workIds;
         $catalogPageParam = 'page';
