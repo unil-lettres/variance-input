@@ -7,8 +7,11 @@ not authorize a production/staging rollout, data migration or legacy retirement.
 ## Two independent worktrees
 
 The durable remote tracks are `maintenance/production` and
-`refactor/laravel-reader-20261124`. December 3 maintenance includes the accepted
-HTTP Foundation 7.4.23 hotfix; the refactor already includes that version.
+`refactor/laravel-reader-20261124`. The accepted December 8 maintenance hotfix
+is recorded in `eaf48013879754bc71f880538fa235c0c6082a88`: Laravel 13.45.0,
+HTTP Foundation/kernel 7.4.25 and routing/mailer/mime 7.4.24. The refactor retains
+its separately qualified November dependency lock; it is not the production
+baseline and must reconcile these fixes before a later release.
 Commit source changes on the appropriate track and publish the branch explicitly.
 Do not merge the refactor into production to deliver a hotfix. Existing `main`
 and `development` references are historical integration/release lines with image
