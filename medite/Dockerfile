@@ -19,11 +19,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 # ---------- system deps + Poetry ----------
 RUN apt-get update && \
     # Refresh the four vulnerable binaries inherited from the pinned base.
-    # Debian security backports reviewed on 2026-10-30; no distribution upgrade.
+    # Debian trixie security versions rechecked on 2026-12-08.
+    # The earlier OpenSSL security revision is no longer in the live archive.
     apt-get install -y --no-install-recommends \
-        openssl=3.5.7-1~deb13u3 \
-        libssl3t64=3.5.7-1~deb13u3 \
-        openssl-provider-legacy=3.5.7-1~deb13u3 \
+        openssl=3.5.10-1~deb13u1 \
+        libssl3t64=3.5.10-1~deb13u1 \
+        openssl-provider-legacy=3.5.10-1~deb13u1 \
         libpcre2-8-0=10.46-1~deb13u3 \
         git build-essential curl default-jre-headless && \
     rm -rf /var/lib/apt/lists/*
